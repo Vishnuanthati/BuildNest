@@ -1,0 +1,8 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {browserDb,configured} from '@/lib/supabase-browser';
+export default function ListingEvidence({id,admin}:{id:string;admin:boolean}){
+ const [rows,setRows]=useState<{check_name:string;source:string;reviewed_on:string}[]>([]),[message,tell]=useState(''),[version,refresh]=useState(0);
+ useEffect(()=>{let current=true;if(configured)browserDb().from('listing_evidence').select('check_name,source,reviewed_on').eq('property_id',id).order('reviewed_on',{ascending:false}).then(({data,error})=>{if(current){setRows(data??[]);tell(error?'Verification evidence unavailable.':'')}});return()=>{current=false}},[id,version]);
+ return <div><h3>Listing verification</h3><p>{rows.length} of 3 checks documented · {rows[0]?'Updated '+rows[0].reviewed_on:'Awaiting review'}</p>{rows.map(r=><p key={r.check_name}>{r.check_name} · <a href={r.source} target="_blank" rel="noreferrer">Evidence</a></p>)}{admin&&<form onSubmit={async e=>{e.preventDefault();const d=new FormData(e.currentTarget);const {error}=await browserDb().from('listing_evidence').upsert({property_id:id,check_name:d.get('check'),source:d.get('source'),reviewed_on:new Date().toISOString().slice(0,10)});if(error)tell(error.message);else refresh(n=>n+1)}}><label>Verified item<select name="check"><option>Listing authority</option><option>Location</option><option>Price</option></select></label><label>Public evidence URL<input required type="url" pattern="https://.*" name="source"/></label><button className="button secondary">Record check</button></form>}<small role="status">{message}</small></div>
+}

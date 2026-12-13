@@ -1,0 +1,27 @@
+[
+  {
+    "file": "public\\images\\plot.svg",
+    "check": "XML parses",
+    "status": "pass"
+  },
+  {
+    "file": "public\\images\\terrace.svg",
+    "check": "XML parses",
+    "status": "pass"
+  },
+  {
+    "file": "public\\images\\villa.svg",
+    "check": "XML parses",
+    "status": "pass"
+  },
+  {
+    "file": "public\\models\\courtyard.glb",
+    "check": "GLB header, length and JSON structure",
+    "status": "pass"
+  },
+  {
+    "file": "public\\models\\linear.glb",
+    "check": "GLB header, length and JSON structure",
+    "status": "pass"
+  }
+]

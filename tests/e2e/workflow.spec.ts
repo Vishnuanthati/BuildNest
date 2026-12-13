@@ -1,0 +1,33 @@
+import {test,expect} from '@playwright/test';
+test('sample studio → timeline → buyer visit → assigned seller response',async({page})=>{
+ await page.goto('/studio');
+ await page.getByRole('button',{name:'Try buyer demo'}).click();
+ await page.getByLabel(/I confirm these sample dimensions/).check();
+ await expect(page.getByText('Fits Checked Limits',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'2D Plan',exact:true}).click();
+ await expect(page.getByRole('img',{name:/Dimensioned plot/}).first()).toBeVisible();
+ await page.getByRole('button',{name:'Compare designs',exact:true}).click();
+ await expect(page.getByText('Exceeds Checked Limits',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Estimate Construction Time',exact:true}).click();
+ await expect(page.getByText('Estimated construction completion',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Your design',exact:true}).click();
+ await page.getByRole('button',{name:'Save concept',exact:true}).click();
+ await page.getByRole('button',{name:'Request a site visit',exact:true}).click();
+ await page.getByLabel('Preferred date').fill('2027-02-12');
+ await page.getByLabel(/Share a copy/).check();
+ await page.getByRole('button',{name:'Request site visit',exact:true}).click();
+ await page.getByRole('button',{name:'Assigned seller',exact:true}).click();
+ await expect(page.getByText(/Buyer-shared snapshot/)).toBeVisible();
+ await page.getByLabel('Response',{exact:true}).fill('Confirmed for 10 AM. See you at Plot 24.');
+ await page.getByRole('button',{name:'Send response',exact:true}).click();
+ await page.getByRole('button',{name:'Buyer',exact:true}).click();
+ await expect(page.getByText('Confirmed for 10 AM. See you at Plot 24.')).toBeVisible();
+});
+test('mobile pages have no horizontal overflow and marketplace filters work',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto('/plots');
+ await page.getByRole('textbox',{name:'Search properties'}).fill('Karimnagar');
+ await expect(page.getByRole('button',{name:'Plot 12 · Meadow Park',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Plot 24 · The Grove',exact:true})).toHaveCount(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
+ await page.goto('/studio');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
+});
