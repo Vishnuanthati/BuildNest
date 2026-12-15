@@ -1,2 +1,5 @@
-import StudioApp from '@/components/studio-app';
-export default function Page(){return <StudioApp/>}
+import HomePageView from '@/components/home-page/home-page-view';
+
+export default function Page() {
+  return <HomePageView />;
+}
