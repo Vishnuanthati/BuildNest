@@ -62,7 +62,11 @@ const ASSISTANT_ANSWERS: Record<string, string> = {
     'Yes—switch between 2D dimensioned floor plans and interactive 3D building views in Building Studio before commissioning architect-approved drawings.',
 };
 
-export default function WhatsNewSection() {
+export default function WhatsNewSection({
+  onNavigate,
+}: {
+  onNavigate?: (href: string) => void;
+}) {
   const [filter, setFilter] = useState<'All' | 'Plot' | 'Villa'>('All');
   const [planIdx, setPlanIdx] = useState(1);
   const [climate, setClimate] = useState<'Hot & Dry' | 'Coastal' | 'Moderate'>('Hot & Dry');
@@ -233,6 +237,12 @@ export default function WhatsNewSection() {
               </div>
               <Link
                 href="/studio"
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate('/studio');
+                  }
+                }}
                 className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#EAF4F2] hover:text-[#E85D4A]"
               >
                 <Box size={13} className="text-[#E85D4A]" />

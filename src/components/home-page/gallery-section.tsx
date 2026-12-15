@@ -96,7 +96,11 @@ const GALLERY_ITEMS: GalleryItem[] = [
   },
 ];
 
-export default function GallerySection() {
+export default function GallerySection({
+  onNavigate,
+}: {
+  onNavigate?: (href: string) => void;
+}) {
   return (
     <section
       id="gallery"
@@ -163,6 +167,12 @@ export default function GallerySection() {
 
                 <Link
                   href={item.href}
+                  onClick={(e) => {
+                    if (onNavigate) {
+                      e.preventDefault();
+                      onNavigate(item.href);
+                    }
+                  }}
                   className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-white transition group-hover:text-[#E85D4A]"
                 >
                   <span>Explore Category</span>

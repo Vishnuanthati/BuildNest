@@ -47,8 +47,10 @@ const ABOUT_PILLARS = [
 
 export default function AboutSection({
   reducedMotion,
+  onNavigate,
 }: {
   reducedMotion: boolean;
+  onNavigate?: (href: string) => void;
 }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(reducedMotion);
@@ -256,6 +258,12 @@ export default function AboutSection({
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link
                 href="/studio"
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate('/studio');
+                  }
+                }}
                 className="inline-flex items-center gap-2 rounded-full bg-[#0E8C84] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#E85D4A]"
               >
                 Try the 3D Building Studio
@@ -263,6 +271,12 @@ export default function AboutSection({
               </Link>
               <Link
                 href="/discover"
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate('/discover');
+                  }
+                }}
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2B010B] transition hover:text-[#E85D4A]"
               >
                 Browse Sample Properties

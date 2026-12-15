@@ -106,10 +106,12 @@ const HERO_STAGES: HeroStage[] = [
 export default function HeroSection({
   onExploreGallery,
   onOpenConnect,
+  onGoStudio,
   reducedMotion,
 }: {
   onExploreGallery: () => void;
   onOpenConnect: () => void;
+  onGoStudio?: () => void;
   reducedMotion: boolean;
 }) {
   const containerRef = useRef<HTMLElement>(null);
@@ -296,6 +298,12 @@ export default function HeroSection({
               </button>
               <Link
                 href="/studio"
+                onClick={(e) => {
+                  if (onGoStudio) {
+                    e.preventDefault();
+                    onGoStudio();
+                  }
+                }}
                 className="inline-flex items-center gap-1 rounded-full border border-[#2B010B]/20 bg-white/85 px-3.5 py-2 text-xs font-semibold text-[#2B010B] transition hover:border-[#E85D4A] hover:bg-[#2B010B] hover:text-white"
               >
                 3D Studio

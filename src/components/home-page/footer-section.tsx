@@ -15,9 +15,11 @@ import {
 export default function FooterSection({
   onScrollTo,
   onOpenLegal,
+  onNavigate,
 }: {
   onScrollTo: (id: string) => void;
   onOpenLegal: (topic: 'Privacy Policy' | 'Terms and Conditions') => void;
+  onNavigate?: (href: string) => void;
 }) {
   function backToTop() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -118,12 +120,30 @@ export default function FooterSection({
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-[#EAF4F2]/85">
               <li>
-                <Link href="/discover" className="text-[#EAF4F2]/85 transition hover:text-[#E85D4A]">
+                <Link
+                  href="/discover"
+                  onClick={(e) => {
+                    if (onNavigate) {
+                      e.preventDefault();
+                      onNavigate('/discover');
+                    }
+                  }}
+                  className="text-[#EAF4F2]/85 transition hover:text-[#E85D4A]"
+                >
                   AI Property Discovery
                 </Link>
               </li>
               <li>
-                <Link href="/studio" className="text-[#EAF4F2]/85 transition hover:text-[#E85D4A]">
+                <Link
+                  href="/studio"
+                  onClick={(e) => {
+                    if (onNavigate) {
+                      e.preventDefault();
+                      onNavigate('/studio');
+                    }
+                  }}
+                  className="text-[#EAF4F2]/85 transition hover:text-[#E85D4A]"
+                >
                   2D &amp; 3D Architectural Planning
                 </Link>
               </li>

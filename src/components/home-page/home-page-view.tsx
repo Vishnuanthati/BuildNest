@@ -11,18 +11,30 @@ import GallerySection from './gallery-section';
 import ComparisonSection from './comparison-section';
 import ProcessSection from './process-section';
 import FooterSection from './footer-section';
+import AuthPanel, { type Identity } from '@/components/auth-panel';
+import { browserDb, configured } from '@/lib/supabase-browser';
 
-type ActiveModal =
-  | null
+type NonAuthModal =
   | { kind: 'connect' }
   | { kind: 'requirements' }
   | { kind: 'expert' }
   | { kind: 'legal'; topic: 'Privacy Policy' | 'Terms and Conditions' };
 
+type ActiveModal = null | { kind: 'auth'; promptNote?: string } | NonAuthModal;
+
+type PendingAction =
+  | null
+  | { type: 'route'; href: string }
+  | { type: 'modal'; modal: NonAuthModal };
+
+const DEMO_IDENTITY_KEY = 'buildvista-demo-identity';
+
 export default function HomePageView() {
   const router = useRouter();
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [user, setUser] = useState<Identity | null>(null);
   const [modal, setModal] = useState<ActiveModal>(null);
+  const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [toast, setToast] = useState('');
 
   const [name, setName] = useState('');
@@ -37,6 +49,50 @@ export default function HomePageView() {
     const onChange = () => setReducedMotion(mq.matches);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(DEMO_IDENTITY_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Identity;
+        if (parsed?.id) setUser(parsed);
+      }
+    } catch {}
+
+    void fetch('/api/auth/session', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.user) {
+          setUser({
+            id: d.user.id,
+            name: d.user.name,
+            role: d.user.role,
+            demo: false,
+            email: d.user.email,
+          });
+        }
+      })
+      .catch(() => {});
+
+    if (!configured) return;
+    const db = browserDb();
+    void db.auth.getUser().then(async ({ data: { user: u } }) => {
+      if (!u) return;
+      const { data: profile } = await db.from('profiles').select('*').eq('id', u.id).single();
+      const { data: assignments } = await db
+        .from('assignments')
+        .select('*')
+        .eq('seller_id', u.id)
+        .eq('active', true);
+      setUser({
+        id: u.id,
+        name: profile?.display_name || u.email?.split('@')[0] || 'Member',
+        role: profile?.is_admin ? 'admin' : assignments?.length ? 'seller' : 'buyer',
+        demo: false,
+        email: u.email ?? undefined,
+      });
+    });
   }, []);
 
   useEffect(() => {
@@ -57,6 +113,18 @@ export default function HomePageView() {
     return () => clearTimeout(t);
   }, [toast]);
 
+  useEffect(() => {
+    if (!modal) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setModal(null);
+        setPendingAction(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [modal]);
+
   function scrollTo(id: string) {
     const target = document.getElementById(id);
     if (!target) return;
@@ -64,6 +132,112 @@ export default function HomePageView() {
       behavior: reducedMotion ? 'auto' : 'smooth',
       block: 'start',
     });
+  }
+
+  function openAuth(targetHref?: string, promptNote?: string) {
+    setPendingAction(targetHref ? { type: 'route', href: targetHref } : null);
+    setModal({
+      kind: 'auth',
+      promptNote:
+        promptNote ??
+        (targetHref
+          ? 'Sign in as a User/Buyer, Seller, or Admin before continuing.'
+          : undefined),
+    });
+  }
+
+  function guardRoute(href: string) {
+    if (!user) {
+      openAuth(href, 'Please sign in first as a User/Buyer, Seller, or Admin to open this section.');
+      return;
+    }
+    router.push(href);
+  }
+
+  function guardModal(nextModal: NonAuthModal) {
+    if (!user) {
+      setPendingAction({ type: 'modal', modal: nextModal });
+      setModal({
+        kind: 'auth',
+        promptNote: 'Please sign in first as a User/Buyer, Seller, or Admin to continue.',
+      });
+      return;
+    }
+    setModal(nextModal);
+  }
+
+  async function handleSignOut() {
+    await fetch('/api/auth/session', { method: 'DELETE' }).catch(() => {});
+    try {
+      sessionStorage.removeItem(DEMO_IDENTITY_KEY);
+    } catch {}
+    if (user && !user.demo && configured) {
+      await browserDb().auth.signOut().catch(() => {});
+    }
+    setUser(null);
+    setToast('Signed out.');
+  }
+
+  async function handleAuthDone(u?: Identity, redirectTo?: string) {
+    let resolvedUser = u;
+    if (!resolvedUser && configured) {
+      const db = browserDb();
+      const {
+        data: { user: sbUser },
+      } = await db.auth.getUser();
+      if (sbUser) {
+        const { data: profile } = await db
+          .from('profiles')
+          .select('*')
+          .eq('id', sbUser.id)
+          .single();
+        const { data: assignments } = await db
+          .from('assignments')
+          .select('*')
+          .eq('seller_id', sbUser.id)
+          .eq('active', true);
+        resolvedUser = {
+          id: sbUser.id,
+          name: profile?.display_name || sbUser.email?.split('@')[0] || 'Member',
+          role: profile?.is_admin ? 'admin' : assignments?.length ? 'seller' : 'buyer',
+          demo: false,
+          email: sbUser.email ?? undefined,
+        };
+      }
+    }
+
+    if (resolvedUser) {
+      setUser(resolvedUser);
+      if (resolvedUser.demo) {
+        try {
+          sessionStorage.setItem(DEMO_IDENTITY_KEY, JSON.stringify(resolvedUser));
+        } catch {}
+      } else {
+        try {
+          sessionStorage.removeItem(DEMO_IDENTITY_KEY);
+        } catch {}
+      }
+    }
+
+    const next = pendingAction;
+    setPendingAction(null);
+    setModal(null);
+
+    if (next?.type === 'route') {
+      router.push(next.href);
+      return;
+    }
+    if (next?.type === 'modal') {
+      setModal(next.modal);
+      return;
+    }
+    if (redirectTo) {
+      router.push(`/${redirectTo}`);
+      return;
+    }
+    if (resolvedUser) {
+      setToast(`Signed in as ${resolvedUser.name} (${resolvedUser.role}).`);
+    }
   }
 
   function handleFormSubmit(e: React.FormEvent, message: string) {
@@ -74,41 +248,45 @@ export default function HomePageView() {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#EAF4F2] text-[#152423] selection:bg-[#E85D4A] selection:text-white">
-      {/* Sticky Horizontal Navigation Bar with Home Dropdown */}
+      {/* Sticky Horizontal Navigation Bar with Home & Buy Dropdowns */}
       <HomeNavbar
         onScrollTo={scrollTo}
-        onOpenConnect={() => setModal({ kind: 'connect' })}
+        user={user}
+        onOpenAuth={(targetHref) => openAuth(targetHref)}
+        onSignOut={() => void handleSignOut()}
+        onOpenConnect={() => guardModal({ kind: 'connect' })}
       />
 
       <main>
         {/* 1. First Screen – Hero Section */}
         <HeroSection
           onExploreGallery={() => scrollTo('gallery')}
-          onOpenConnect={() => setModal({ kind: 'connect' })}
+          onOpenConnect={() => guardModal({ kind: 'connect' })}
+          onGoStudio={() => guardRoute('/studio')}
           reducedMotion={reducedMotion}
         />
 
         {/* 2. About the Application */}
-        <AboutSection reducedMotion={reducedMotion} />
+        <AboutSection reducedMotion={reducedMotion} onNavigate={guardRoute} />
 
         {/* 3. What's New in Our Application? */}
-        <WhatsNewSection />
+        <WhatsNewSection onNavigate={guardRoute} />
 
         {/* 4. Image Cards Section */}
-        <GallerySection />
+        <GallerySection onNavigate={guardRoute} />
 
         {/* 5. Comparison with Other Applications ("What Makes Us Different?") */}
         <ComparisonSection
           reducedMotion={reducedMotion}
-          onStartProject={() => setModal({ kind: 'requirements' })}
+          onStartProject={() => guardModal({ kind: 'requirements' })}
         />
 
         {/* 6. Working Process */}
         <ProcessSection
-          onOpenConnect={() => setModal({ kind: 'connect' })}
-          onOpenRequirements={() => setModal({ kind: 'requirements' })}
-          onOpenExpert={() => setModal({ kind: 'expert' })}
-          onGoStudio={() => router.push('/studio')}
+          onOpenConnect={() => guardModal({ kind: 'connect' })}
+          onOpenRequirements={() => guardModal({ kind: 'requirements' })}
+          onOpenExpert={() => guardModal({ kind: 'expert' })}
+          onGoStudio={() => guardRoute('/studio')}
           reducedMotion={reducedMotion}
         />
       </main>
@@ -117,6 +295,7 @@ export default function HomePageView() {
       <FooterSection
         onScrollTo={scrollTo}
         onOpenLegal={(topic) => setModal({ kind: 'legal', topic })}
+        onNavigate={guardRoute}
       />
 
       {/* Status Toast */}
@@ -137,25 +316,49 @@ export default function HomePageView() {
         </div>
       )}
 
-      {/* Interactive Modals for Working Process & Legal Info */}
+      {/* Interactive Modals (Inline Sign In, Working Process & Legal Info) */}
       {modal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#152423]/55 p-4 backdrop-blur-sm"
-          onClick={() => setModal(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#152423]/55 p-4 backdrop-blur-sm"
+          onClick={() => {
+            setModal(null);
+            setPendingAction(null);
+          }}
         >
           <div
             role="dialog"
             aria-modal="true"
+            aria-label={modal.kind === 'auth' ? 'Sign in' : 'Dialog'}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-lg rounded-3xl border border-[#CFE3E0] bg-[#EAF4F2] p-7 text-[#152423] shadow-2xl"
+            className={`relative my-auto w-full rounded-3xl border border-[#CFE3E0] bg-[#EAF4F2] text-[#152423] shadow-2xl ${
+              modal.kind === 'auth' ? 'max-w-[500px] overflow-hidden bg-white p-0' : 'max-w-lg p-7'
+            }`}
           >
             <button
-              onClick={() => setModal(null)}
+              onClick={() => {
+                setModal(null);
+                setPendingAction(null);
+              }}
               aria-label="Close modal"
-              className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full border border-[#CFE3E0] bg-white text-[#0E8C84] hover:border-[#E85D4A] hover:bg-[#E85D4A] hover:text-white"
+              className="absolute right-5 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#CFE3E0] bg-white text-[#0E8C84] hover:border-[#E85D4A] hover:bg-[#E85D4A] hover:text-white"
             >
               <X size={16} />
             </button>
+
+            {modal.kind === 'auth' && (
+              <div className="max-h-[88vh] overflow-y-auto">
+                <AuthPanel
+                  promptNote={modal.promptNote}
+                  tell={(msg) => setToast(msg)}
+                  onGoRegister={() => {
+                    setModal(null);
+                    setPendingAction(null);
+                    router.push('/sell');
+                  }}
+                  onDone={(u, redirectTo) => void handleAuthDone(u, redirectTo)}
+                />
+              </div>
+            )}
 
             {modal.kind === 'connect' && (
               <form
@@ -329,7 +532,7 @@ export default function HomePageView() {
             {modal.kind === 'legal' && (
               <div>
                 <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E85D4A]">
-                  BuildNest Studio
+                  Buildvista Studio
                 </span>
                 <h3 className="mt-2 text-2xl font-semibold text-[#152423]">
                   {modal.topic}

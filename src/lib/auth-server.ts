@@ -10,7 +10,7 @@ export interface SessionUser {
   id: string;
   name: string;
   email: string;
-  role: 'seller' | 'admin';
+  role: 'buyer' | 'seller' | 'admin';
   exp: number;
 }
 
@@ -131,7 +131,7 @@ export function verifySessionToken(token: string | undefined): SessionUser | nul
   try {
     const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as SessionUser;
     if (!parsed.exp || parsed.exp < Math.floor(Date.now() / 1000)) return null;
-    if (parsed.role !== 'seller' && parsed.role !== 'admin') return null;
+    if (parsed.role !== 'buyer' && parsed.role !== 'seller' && parsed.role !== 'admin') return null;
     return parsed;
   } catch {
     return null;
@@ -142,4 +142,17 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE_NAME)?.value;
   return verifySessionToken(token);
+}
+
+export function getSessionCookieOptions(req: Request) {
+  const isHttps =
+    req.url.startsWith('https://') ||
+    req.headers.get('x-forwarded-proto') === 'https';
+  return {
+    httpOnly: true,
+    sameSite: 'lax' as const,
+    secure: isHttps,
+    path: '/',
+    maxAge: SESSION_TTL_SECONDS,
+  };
 }
