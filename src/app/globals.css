@@ -897,8 +897,8 @@ footer:not(.bn-footer)>button {
 }
 
 .studio-page {
-  padding: 36px 4.5% 50px;
-  max-width: 1700px;
+  padding: 20px 2.5% 40px;
+  max-width: 100%;
   margin: auto;
 }
 
@@ -943,8 +943,8 @@ footer:not(.bn-footer)>button {
 
 .studio-grid {
   display: grid;
-  grid-template-columns: minmax(255px, 320px) minmax(0, 1fr);
-  gap: 22px;
+  grid-template-columns: minmax(420px, 44%) minmax(0, 1fr);
+  gap: 20px;
   align-items: start;
   min-width: 0;
 }
@@ -1244,7 +1244,7 @@ details p {
 }
 
 .studio-preview {
-  height: 440px;
+  height: clamp(420px, 50vh, 560px);
   background: #e7eff5;
   position: relative;
   overflow: hidden;
@@ -1309,7 +1309,7 @@ details p {
 
 .metrics {
   display: grid;
-  grid-template-columns: repeat(4,1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   padding: 22px 10px;
   border-bottom: 1px solid var(--line);
 }
@@ -2550,7 +2550,7 @@ td {
     height: 370px;
   }
   .studio-grid {
-    grid-template-columns: 250px minmax(0,1fr);
+    grid-template-columns: minmax(320px, 43%) minmax(0,1fr);
     gap: 15px;
   }
   .site-panel {
@@ -3034,6 +3034,8 @@ td {
   }
   .studio-page {
     padding: 28px 5%;
+    overflow-x: clip;
+    max-width: 100%;
   }
   .studio-heading {
     flex-direction: column;
@@ -3052,11 +3054,15 @@ td {
     font-size: 12px;
   }
   .studio-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
+  .site-panel, .studio-main {
+    min-width: 0;
+    max-width: 100%;
+  }
   .site-panel {
-    padding: 22px;
+    padding: 18px;
   }
   .site-panel .form-grid {
     grid-template-columns: 1fr 1fr;
@@ -3089,8 +3095,9 @@ td {
     height: 370px;
   }
   .metrics {
-    grid-template-columns: 1fr 1fr;
-    padding: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 16px;
   }
   .metrics span {
     font-size: 12px;
@@ -3392,8 +3399,14 @@ td {
 .interior-toolbar button {border-radius:8px;padding:9px 14px;border:1px solid var(--line);font-weight:600;font-size:13px;}
 .interior-toolbar button[aria-pressed=true] {background:#0e8c84;color:white;border-color:#0e8c84;}
 .interior-stage {border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#eaf4f2;}
-.interior-stage svg {display:block;width:100%;height:clamp(270px,36vw,440px);padding:22px;}
+.interior-stage > svg {display:block;width:100%;height:clamp(270px,36vw,440px);padding:22px;}
 .room-canvas {height:clamp(270px,36vw,440px);}
+.interior-workspace .room-canvas {height:clamp(460px,64vh,720px);min-height:460px;}
+.interior-workspace .interior-stage > svg {height:clamp(460px,64vh,720px);min-height:460px;}
+@media (max-width:760px) {
+  .interior-workspace .room-canvas {height:clamp(320px,52vh,460px);min-height:320px;}
+  .interior-workspace .interior-stage > svg {height:clamp(320px,52vh,460px);min-height:320px;}
+}
 .room-caption {padding:12px 16px;background:#fffdf8;justify-content:space-between;}
 .room-caption small {display:block;color:var(--muted);}
 .interior-light {justify-content:space-between;margin:12px 0;font-size:12px;color:var(--muted);}
@@ -3454,13 +3467,45 @@ td {
   .discover-kenburns {
     animation: discover-kenburns 16s ease-in-out infinite;
   }
+  @keyframes heart-pop {
+    0% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.28);
+    }
+    70% {
+      transform: scale(0.92);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  .heart-pop {
+    animation: heart-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .discover-accordion-grid {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .discover-accordion-grid.open {
+    grid-template-rows: 1fr;
+  }
+  .discover-accordion-inner {
+    overflow: hidden;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .buildvista-wordmark,
   .buildvista-vista,
-  .discover-kenburns {
+  .discover-kenburns,
+  .heart-pop {
     animation: none;
+  }
+  .discover-accordion-grid {
+    transition: none;
   }
   .buildvista-underline {
     display: none;

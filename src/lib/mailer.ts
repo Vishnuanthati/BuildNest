@@ -34,13 +34,52 @@ BuildVista Team`,
   };
 }
 
-function appendLocalOutbox(entry: {
-  to: string;
-  subject: string;
-  text: string;
-  decision: 'Accepted' | 'Declined';
-  sentAt: string;
-}) {
+export function buildPasswordResetEmail(recipientName: string, resetUrl: string) {
+  return {
+    subject: 'Reset Your Password – BuildVista',
+    text: `Hello ${recipientName || 'there'},
+
+We received a request to reset the password for your BuildVista account.
+
+Open the link below to set a new password (valid for 30 minutes):
+${resetUrl}
+
+If you did not request a password reset, you can safely ignore this email. Your existing password remains unchanged.
+
+Regards,
+BuildVista Team`,
+    html: `
+      <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 560px; margin: 0 auto; background: #EAF4F2; padding: 24px; color: #152423;">
+        <div style="background: #ffffff; border: 1px solid #CFE3E0; border-radius: 12px; padding: 28px;">
+          <p style="margin: 0 0 8px; font-size: 20px; font-weight: 700; color: #152423;">
+            Build<span style="color: #0E8C84;">vista</span>
+          </p>
+          <p style="margin: 0 0 20px; font-size: 12px; color: #2B010B;">Visualize, plan and construct.</p>
+          <h1 style="margin: 0 0 12px; font-size: 20px; color: #152423;">Reset Your Password</h1>
+          <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.6; color: #48605E;">
+            Hello ${recipientName || 'there'}, click the button below to choose a new password for your BuildVista account. This secure link expires in 30 minutes.
+          </p>
+          <p style="margin: 24px 0;">
+            <a href="${resetUrl}" style="display: inline-block; background: #0E8C84; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 14px; padding: 12px 24px; border-radius: 8px;">
+              Reset Password
+            </a>
+          </p>
+          <p style="margin: 0 0 8px; font-size: 12px; color: #48605E;">
+            Or copy and open this URL in your browser:
+          </p>
+          <p style="margin: 0 0 16px; font-size: 12px; word-break: break-all; color: #0E8C84;">
+            ${resetUrl}
+          </p>
+          <p style="margin: 0; font-size: 12px; color: #48605E;">
+            If you did not request a password reset, you can safely ignore this message.
+          </p>
+        </div>
+      </div>
+    `,
+  };
+}
+
+function appendLocalOutbox(entry: Record<string, unknown>) {
   const dataDir = path.join(process.cwd(), '.data');
   const outboxFile = path.join(dataDir, 'email-outbox.json');
   fs.mkdirSync(dataDir, { recursive: true });
@@ -57,15 +96,13 @@ function appendLocalOutbox(entry: {
   fs.writeFileSync(outboxFile, JSON.stringify(list.slice(0, 200), null, 2), 'utf8');
 }
 
-export async function sendSellerDecisionEmail(params: {
+async function deliverEmail(params: {
   to: string;
-  sellerName: string;
-  decision: 'Accepted' | 'Declined';
+  subject: string;
+  text: string;
+  html?: string;
+  outboxMeta?: Record<string, unknown>;
 }): Promise<EmailNotificationMeta> {
-  const email =
-    params.decision === 'Accepted'
-      ? buildApprovalEmail(params.sellerName)
-      : buildDeclinedEmail(params.sellerName);
   const sentAt = new Date().toISOString();
   const fromAddress = process.env.SMTP_FROM || 'BuildVista <no-reply@buildvista.in>';
 
@@ -81,8 +118,9 @@ export async function sendSellerDecisionEmail(params: {
         body: JSON.stringify({
           from: fromAddress,
           to: [params.to],
-          subject: email.subject,
-          text: email.text,
+          subject: params.subject,
+          text: params.text,
+          ...(params.html ? { html: params.html } : {}),
         }),
         signal: AbortSignal.timeout(10000),
       });
@@ -93,14 +131,14 @@ export async function sendSellerDecisionEmail(params: {
       return {
         status: 'sent',
         provider: 'resend',
-        subject: email.subject,
+        subject: params.subject,
         sentAt,
       };
     } catch (err) {
       return {
         status: 'failed',
         provider: 'resend',
-        subject: email.subject,
+        subject: params.subject,
         sentAt,
         error: err instanceof Error ? err.message : 'Resend delivery failed',
       };
@@ -129,40 +167,74 @@ export async function sendSellerDecisionEmail(params: {
       await transporter.sendMail({
         from: fromAddress,
         to: params.to,
-        subject: email.subject,
-        text: email.text,
+        subject: params.subject,
+        text: params.text,
+        ...(params.html ? { html: params.html } : {}),
       });
 
       return {
         status: 'sent',
         provider: 'smtp',
-        subject: email.subject,
+        subject: params.subject,
         sentAt,
       };
     } catch (err) {
       return {
         status: 'failed',
         provider: 'smtp',
-        subject: email.subject,
+        subject: params.subject,
         sentAt,
         error: err instanceof Error ? err.message : 'SMTP delivery failed',
       };
     }
   }
 
-  // 3. Fallback: persist exact notification to local server outbox when no email provider env is set
+  // 3. Fallback: persist notification cleanly to local server outbox when no SMTP env is set
   appendLocalOutbox({
     to: params.to,
-    subject: email.subject,
-    text: email.text,
-    decision: params.decision,
+    subject: params.subject,
+    text: params.text,
+    ...(params.outboxMeta ?? {}),
     sentAt,
   });
 
   return {
     status: 'logged-local-outbox',
     provider: 'local-outbox',
-    subject: email.subject,
+    subject: params.subject,
     sentAt,
   };
+}
+
+export async function sendSellerDecisionEmail(params: {
+  to: string;
+  sellerName: string;
+  decision: 'Accepted' | 'Declined';
+}): Promise<EmailNotificationMeta> {
+  const email =
+    params.decision === 'Accepted'
+      ? buildApprovalEmail(params.sellerName)
+      : buildDeclinedEmail(params.sellerName);
+
+  return deliverEmail({
+    to: params.to,
+    subject: email.subject,
+    text: email.text,
+    outboxMeta: { decision: params.decision },
+  });
+}
+
+export async function sendPasswordResetEmail(params: {
+  to: string;
+  recipientName: string;
+  resetUrl: string;
+}): Promise<EmailNotificationMeta> {
+  const email = buildPasswordResetEmail(params.recipientName, params.resetUrl);
+  return deliverEmail({
+    to: params.to,
+    subject: email.subject,
+    text: email.text,
+    html: email.html,
+    outboxMeta: { type: 'password-reset', resetUrl: params.resetUrl },
+  });
 }

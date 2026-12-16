@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, ArrowUpRight, Eye, EyeOff } from 'lucide-react';
 import { browserDb, configured } from '@/lib/supabase-browser';
 
 export type Identity = {
@@ -17,34 +17,51 @@ export default function AuthPanel({
   tell,
   onGoRegister,
   promptNote,
+  initialError = '',
 }: {
   onDone: (u?: Identity, redirectTo?: string) => void;
   tell: (s: string) => void;
   onGoRegister: () => void;
   promptNote?: string;
+  initialError?: string;
 }) {
   const [role, setRole] = useState<'seller' | 'admin' | 'buyer'>('buyer');
-  const [mode, setMode] = useState<'signin' | 'signup' | 'recovery' | 'password'>('signin');
+  const [mode, setMode] = useState<'signin' | 'signup' | 'recovery'>('signin');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(initialError);
+  const [infoMessage, setInfoMessage] = useState('');
+  const [devResetUrl, setDevResetUrl] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    if (initialError) {
+      setError(initialError);
+    }
+  }, [initialError]);
 
   async function signInWithGoogle() {
     setBusy(true);
     setError('');
+    setInfoMessage('');
     try {
       if (configured) {
-        const { error } = await browserDb().auth.signInWithOAuth({
+        const { error: oauthErr } = await browserDb().auth.signInWithOAuth({
           provider: 'google',
-          options: { redirectTo: `${location.origin}/auth/callback?next=%2Fprojects` },
+          options: {
+            redirectTo: `${window.location.origin}/auth/callback`,
+            queryParams: {
+              prompt: 'select_account',
+            },
+          },
         });
-        if (error) throw error;
+        if (oauthErr) throw oauthErr;
         return;
       }
 
       const checkRes = await fetch('/api/auth/google?check=1', { cache: 'no-store' });
       const checkJson = (await checkRes.json().catch(() => ({}))) as { available?: boolean };
       if (checkJson.available) {
-        window.location.assign('/api/auth/google?next=%2Fprojects');
+        window.location.assign('/api/auth/google?next=%2F');
         return;
       }
 
@@ -52,10 +69,10 @@ export default function AuthPanel({
       const fallbackJson = (await fallbackRes.json().catch(() => ({}))) as { error?: string };
       throw new Error(
         fallbackJson.error ||
-          'Google Sign-In requires NEXT_PUBLIC_SUPABASE_URL & NEXT_PUBLIC_SUPABASE_ANON_KEY or GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET in .env.local.'
+          'Google Sign-In requires Supabase Google authentication or GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET.'
       );
     } catch (e) {
-      setError((e as Error).message);
+      setError(e instanceof Error ? e.message : 'Unable to start Google Sign In.');
       setBusy(false);
     }
   }
@@ -64,9 +81,10 @@ export default function AuthPanel({
     e.preventDefault();
     setBusy(true);
     setError('');
+    setInfoMessage('');
     try {
       const data = new FormData(e.currentTarget);
-      const email = String(data.get('email') ?? '').trim();
+      const email = String(data.get('email') ?? '').trim().toLowerCase();
       const password = String(data.get('password') ?? '');
       const res = await fetch('/api/auth/signin', {
         method: 'POST',
@@ -97,67 +115,60 @@ export default function AuthPanel({
     e.preventDefault();
     setBusy(true);
     setError('');
+    setInfoMessage('');
+    setDevResetUrl('');
+
     try {
       const data = new FormData(e.currentTarget);
       const name = String(data.get('name') ?? '').trim();
-      const email = String(data.get('email') ?? '').trim();
+      const email = String(data.get('email') ?? '').trim().toLowerCase();
       const password = String(data.get('password') ?? '');
 
-      if (!configured) {
-        const res = await fetch('/api/auth/user', {
+      if (mode === 'recovery') {
+        const res = await fetch('/api/auth/forgot-password', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mode, name, email, password }),
+          body: JSON.stringify({ email }),
         });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || 'Unable to complete request.');
-
-        if (mode === 'recovery') {
-          tell(json.message || 'Recovery guidance shown.');
-        } else if (mode === 'password') {
-          tell('Password updated.');
-          setMode('signin');
-        } else {
-          tell(mode === 'signup' ? 'Account created and signed in.' : 'Signed in.');
-          onDone({
-            id: json.user.id,
-            name: json.user.name,
-            role: 'buyer',
-            demo: false,
-            email: json.user.email,
-          });
+        const json = (await res.json()) as {
+          error?: string;
+          message?: string;
+          devResetUrl?: string;
+        };
+        if (!res.ok) {
+          throw new Error(json.error || 'Unable to send password reset email.');
         }
+        const msg =
+          json.message ||
+          'A password reset link has been sent to your registered email address.';
+        setInfoMessage(msg);
+        if (json.devResetUrl) {
+          setDevResetUrl(json.devResetUrl);
+        }
+        tell(msg);
         return;
       }
 
-      const db = browserDb();
-      const response =
-        mode === 'signup'
-          ? await db.auth.signUp({
-              email,
-              password,
-              options: {
-                data: { name },
-                emailRedirectTo: `${location.origin}/auth/callback`,
-              },
-            })
-          : mode === 'recovery'
-          ? await db.auth.resetPasswordForEmail(email, {
-              redirectTo: `${location.origin}/auth/callback`,
-            })
-          : mode === 'password'
-          ? await db.auth.updateUser({ password })
-          : await db.auth.signInWithPassword({ email, password });
-      if (response.error) throw response.error;
-      if (mode === 'signup') tell('Check your email to verify your account, then sign in.');
-      else if (mode === 'recovery') {
-        tell('Password reset email requested. Follow the link, then choose Set new password.');
-      } else {
-        tell(mode === 'password' ? 'Password updated.' : 'Signed in.');
-        onDone();
+      const res = await fetch('/api/auth/user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode, name, email, password }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.error || 'Unable to sign in.');
       }
+
+      tell(mode === 'signup' ? 'Account created and signed in.' : 'Signed in.');
+      onDone({
+        id: json.user.id,
+        name: json.user.name,
+        role: 'buyer',
+        demo: false,
+        email: json.user.email,
+      });
     } catch (e) {
-      setError((e as Error).message);
+      setError(e instanceof Error ? e.message : 'Authentication failed.');
     } finally {
       setBusy(false);
     }
@@ -168,9 +179,14 @@ export default function AuthPanel({
       <div className="mb-5 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <img src="/images/buildvista-icon.png" alt="Buildvista" className="h-11 w-11 object-contain" />
-          <span className="text-lg font-bold tracking-tight text-[#152423]">
-            Build<span style={{ color: '#0E8C84' }}>vista</span>
-          </span>
+          <div className="flex flex-col leading-none">
+            <span className="text-lg font-bold tracking-tight text-[#152423]">
+              Build<span style={{ color: '#0E8C84' }}>vista</span>
+            </span>
+            <span className="mt-[2px] text-[10px] font-medium text-[#2B010B]">
+              Visualize, plan and construct.
+            </span>
+          </div>
         </div>
         <span className="rounded-full border border-[#cfe3e0] bg-[#eaf4f2] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0e8c84]">
           Account Sign In
@@ -189,15 +205,19 @@ export default function AuthPanel({
           : role === 'seller'
           ? 'Seller Sign In'
           : mode === 'signup'
-          ? 'Create Buyer Account'
-          : 'Buyer Sign In'}
+          ? 'Create Account'
+          : mode === 'recovery'
+          ? 'Forgot Password'
+          : 'Sign In'}
       </h2>
       <p className="muted">
         {role === 'admin'
           ? 'Sign in with administrator credentials to verify seller requests.'
           : role === 'seller'
           ? 'Sign in with your approved seller email and password.'
-          : 'Sign in as a buyer/member to explore properties, save designs, and request site visits.'}
+          : mode === 'recovery'
+          ? 'Enter your registered email address to receive a password reset link.'
+          : 'Sign in to explore properties, save designs, and request site visits.'}
       </p>
 
       <div
@@ -212,6 +232,7 @@ export default function AuthPanel({
           onClick={() => {
             setRole('buyer');
             setError('');
+            setInfoMessage('');
           }}
           className={`rounded-lg py-2.5 text-xs font-semibold transition ${
             role === 'buyer'
@@ -228,6 +249,7 @@ export default function AuthPanel({
           onClick={() => {
             setRole('seller');
             setError('');
+            setInfoMessage('');
           }}
           className={`rounded-lg py-2.5 text-xs font-semibold transition ${
             role === 'seller'
@@ -244,6 +266,7 @@ export default function AuthPanel({
           onClick={() => {
             setRole('admin');
             setError('');
+            setInfoMessage('');
           }}
           className={`rounded-lg py-2.5 text-xs font-semibold transition ${
             role === 'admin'
@@ -320,35 +343,69 @@ export default function AuthPanel({
                 <input name="name" required autoComplete="name" maxLength={80} />
               </label>
             )}
-            {mode !== 'password' && (
-              <label>
-                Email address
-                <input
-                  name="email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                />
-              </label>
-            )}
+            <label>
+              Email address
+              <input
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                placeholder="you@example.com"
+              />
+            </label>
             {mode !== 'recovery' && (
-              <label>
-                Password
-                <input
-                  name="password"
-                  type="password"
-                  minLength={8}
-                  required
-                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                  placeholder="At least 8 characters"
-                />
-              </label>
+              <div className="mb-3">
+                <label htmlFor="auth-user-password" className="!mb-1">
+                  Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="auth-user-password"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    minLength={mode === 'signup' ? 8 : 1}
+                    required
+                    autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                    placeholder={
+                      mode === 'signup'
+                        ? 'At least 8 characters (upper, lower & number)'
+                        : 'Enter your password'
+                    }
+                    className="!mt-0 !pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#48605E] hover:text-[#0E8C84]"
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </div>
             )}
             {error && (
               <p className="error" role="alert">
                 {error}
               </p>
+            )}
+            {infoMessage && (
+              <div
+                role="status"
+                className="mt-2 rounded-xl border border-[#0E8C84]/40 bg-[#EAF4F2] px-3 py-2.5 text-xs text-[#152423]"
+              >
+                <p className="!m-0">{infoMessage}</p>
+                {devResetUrl && (
+                  <p className="mt-1.5 !mb-0">
+                    <a
+                      href={devResetUrl}
+                      className="font-semibold text-[#0E8C84] underline hover:text-[#E85D4A]"
+                    >
+                      Open Reset Password Page →
+                    </a>
+                  </p>
+                )}
+              </div>
             )}
             <button className="button primary full" disabled={busy}>
               {busy
@@ -357,22 +414,44 @@ export default function AuthPanel({
                 ? 'Create account'
                 : mode === 'recovery'
                 ? 'Send recovery email'
-                : mode === 'password'
-                ? 'Update password'
                 : 'Sign in'}
               <ArrowRight size={17} />
             </button>
           </form>
           <div className="auth-links">
-            <button type="button" onClick={() => setMode(mode === 'signup' ? 'signin' : 'signup')}>
+            <button
+              type="button"
+              onClick={() => {
+                setMode(mode === 'signup' ? 'signin' : 'signup');
+                setError('');
+                setInfoMessage('');
+              }}
+            >
               {mode === 'signup' ? 'Already have an account? Sign in' : 'Create an account'}
             </button>
-            <button type="button" onClick={() => setMode('recovery')}>
-              Forgot password?
-            </button>
-            <button type="button" onClick={() => setMode('password')}>
-              Set new password
-            </button>
+            {mode !== 'recovery' ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('recovery');
+                  setError('');
+                  setInfoMessage('');
+                }}
+              >
+                Forgot password?
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signin');
+                  setError('');
+                  setInfoMessage('');
+                }}
+              >
+                Back to Sign In
+              </button>
+            )}
           </div>
         </>
       )}

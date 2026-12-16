@@ -145,9 +145,8 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 }
 
 export function getSessionCookieOptions(req: Request) {
-  const isHttps =
-    req.url.startsWith('https://') ||
-    req.headers.get('x-forwarded-proto') === 'https';
+  const origin = getAppOrigin(req);
+  const isHttps = origin.startsWith('https://');
   return {
     httpOnly: true,
     sameSite: 'lax' as const,
@@ -155,4 +154,74 @@ export function getSessionCookieOptions(req: Request) {
     path: '/',
     maxAge: SESSION_TTL_SECONDS,
   };
+}
+
+export function getAppOrigin(req: Request): string {
+  const configuredSite = (
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.SITE_URL ||
+    process.env.APP_URL ||
+    ''
+  )
+    .trim()
+    .replace(/\/+$/, '');
+
+  const forwardedHost = req.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
+  const forwardedProto = req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim();
+  const hostHeader = req.headers.get('host')?.trim();
+
+  if (configuredSite) {
+    try {
+      const parsed = new URL(configuredSite);
+      // Ignore localhost override in configuredSite if an actual non-local host header is serving production traffic
+      const reqHost = forwardedHost || hostHeader || '';
+      const isReqLocal =
+        !reqHost || reqHost.startsWith('localhost') || reqHost.startsWith('127.0.0.1');
+      const isCfgLocal =
+        parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
+      if (!isCfgLocal || isReqLocal) {
+        return parsed.origin;
+      }
+    } catch {
+      // Ignore malformed env URL
+    }
+  }
+
+  if (forwardedHost) {
+    const proto = forwardedProto || (req.url.startsWith('https://') ? 'https' : 'http');
+    return `${proto}://${forwardedHost}`;
+  }
+
+  if (hostHeader) {
+    const proto =
+      forwardedProto ||
+      (req.url.startsWith('https://') && !hostHeader.startsWith('localhost') && !hostHeader.startsWith('127.0.0.1')
+        ? 'https'
+        : 'http');
+    return `${proto}://${hostHeader}`;
+  }
+
+  return new URL(req.url).origin;
+}
+
+export function validatePasswordStrength(password: string): {
+  valid: boolean;
+  error?: string;
+} {
+  if (password.length < 8) {
+    return { valid: false, error: 'Password must be at least 8 characters long.' };
+  }
+  if (!/[a-z]/.test(password) || !/[A-Z]/.test(password)) {
+    return {
+      valid: false,
+      error: 'Password must include both uppercase and lowercase letters.',
+    };
+  }
+  if (!/[0-9!@#$%^&*(),.?":{}|<>_\-+=]/.test(password)) {
+    return {
+      valid: false,
+      error: 'Password must include at least one number or special character.',
+    };
+  }
+  return { valid: true };
 }

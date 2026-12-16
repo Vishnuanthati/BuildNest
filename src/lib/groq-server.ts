@@ -24,7 +24,7 @@ export async function callGroqJson<T>(options: {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(4200),
       body: JSON.stringify({
         model,
         temperature: 0.25,

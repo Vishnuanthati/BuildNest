@@ -20,7 +20,7 @@ type NonAuthModal =
   | { kind: 'expert' }
   | { kind: 'legal'; topic: 'Privacy Policy' | 'Terms and Conditions' };
 
-type ActiveModal = null | { kind: 'auth'; promptNote?: string } | NonAuthModal;
+type ActiveModal = null | { kind: 'auth'; promptNote?: string; errorMessage?: string } | NonAuthModal;
 
 type PendingAction =
   | null
@@ -52,6 +52,33 @@ export default function HomePageView() {
   }, []);
 
   useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const authType = sp.get('type') || hashParams.get('type');
+    const codeParam = sp.get('code');
+    const authErr =
+      sp.get('auth_error') ||
+      sp.get('error_description') ||
+      hashParams.get('error_description') ||
+      sp.get('error') ||
+      hashParams.get('error');
+
+    if (authType === 'recovery' || hashParams.get('type') === 'recovery') {
+      router.replace(`/reset-password${window.location.search}${window.location.hash}`);
+      return;
+    }
+
+    if (codeParam) {
+      window.location.replace(`/auth/callback${window.location.search}`);
+      return;
+    }
+
+    if (authErr) {
+      window.history.replaceState({}, '', window.location.pathname);
+      setToast(authErr);
+      setModal({ kind: 'auth', errorMessage: authErr });
+    }
+
     try {
       const raw = sessionStorage.getItem(DEMO_IDENTITY_KEY);
       if (raw) {
@@ -87,13 +114,28 @@ export default function HomePageView() {
         .eq('active', true);
       setUser({
         id: u.id,
-        name: profile?.display_name || u.email?.split('@')[0] || 'Member',
+        name:
+          profile?.display_name ||
+          String(u.user_metadata?.full_name || u.user_metadata?.name || '').trim() ||
+          u.email?.split('@')[0] ||
+          'Member',
         role: profile?.is_admin ? 'admin' : assignments?.length ? 'seller' : 'buyer',
         demo: false,
         email: u.email ?? undefined,
       });
     });
-  }, []);
+
+    const {
+      data: { subscription },
+    } = db.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        router.push('/reset-password');
+      } else if (event === 'SIGNED_OUT') {
+        setUser((prev) => (prev?.demo ? prev : null));
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [router]);
 
   useEffect(() => {
     const hash = window.location.hash.replace(/^#/, '');
@@ -141,14 +183,14 @@ export default function HomePageView() {
       promptNote:
         promptNote ??
         (targetHref
-          ? 'Sign in as a User/Buyer, Seller, or Admin before continuing.'
+          ? 'Sign in as a User, Seller, or Admin before continuing.'
           : undefined),
     });
   }
 
   function guardRoute(href: string) {
     if (!user) {
-      openAuth(href, 'Please sign in first as a User/Buyer, Seller, or Admin to open this section.');
+      openAuth(href, 'Please sign in first as a User, Seller, or Admin to open this section.');
       return;
     }
     router.push(href);
@@ -159,7 +201,7 @@ export default function HomePageView() {
       setPendingAction({ type: 'modal', modal: nextModal });
       setModal({
         kind: 'auth',
-        promptNote: 'Please sign in first as a User/Buyer, Seller, or Admin to continue.',
+        promptNote: 'Please sign in first as a User, Seller, or Admin to continue.',
       });
       return;
     }
@@ -236,7 +278,11 @@ export default function HomePageView() {
       return;
     }
     if (resolvedUser) {
-      setToast(`Signed in as ${resolvedUser.name} (${resolvedUser.role}).`);
+      setToast(
+        resolvedUser.role === 'buyer'
+          ? `Signed in as ${resolvedUser.name}.`
+          : `Signed in as ${resolvedUser.name} (${resolvedUser.role}).`
+      );
     }
   }
 
@@ -349,6 +395,7 @@ export default function HomePageView() {
               <div className="max-h-[88vh] overflow-y-auto">
                 <AuthPanel
                   promptNote={modal.promptNote}
+                  initialError={modal.errorMessage}
                   tell={(msg) => setToast(msg)}
                   onGoRegister={() => {
                     setModal(null);

@@ -1,189 +1,38 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import {
+  CalendarCheck,
   Compass,
-  Heart,
-  Layers,
-  MapPin,
-  Maximize2,
   Play,
   RotateCcw,
-  Search,
+  SearchX,
+  SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { Listing } from '@/lib/data';
+import { applyDiscoverFilters, normalizeBaseListing } from '@/lib/discover-engine';
+import { ALL_DISCOVER_SAMPLES } from '@/lib/discover-samples';
+import {
+  DEFAULT_DISCOVER_FILTERS,
+  type DiscoverFilters,
+  type DiscoverProperty,
+  clearIncompatibleFilters,
+  normalizeDiscoverFilters,
+} from '@/lib/discover-types';
+import ActiveFilterChips from './discover/active-filter-chips';
+import DiscoverFiltersSidebar from './discover/discover-filters-sidebar';
+import DiscoverPropertyCard from './discover/discover-property-card';
+import VirtualTourModal from './discover/virtual-tour-modal';
 import ListingEvidence from './listing-evidence';
-import { Listing } from '@/lib/data';
-import { configured } from '@/lib/supabase-browser';
-
-type Property = Omit<Listing, 'kind' | 'sample'> & {
-  kind: string;
-  sample: boolean;
-  purpose?: 'Buy' | 'Rent';
-  builder?: string;
-  amenities?: string[];
-  parking?: number;
-  taxes?: number;
-  maintenance?: number;
-  commute?: number;
-  essentials?: string;
-  floorPlan?: string;
-  tour?: string;
-  video?: string;
-  verificationDate?: string;
-  verificationSource?: string;
-};
-
-const discoveryExtraListings: Property[] = [
-  {
-    id: 'sample-apartment',
-    name: 'Courtyard Apartments',
-    kind: 'apartment',
-    purpose: 'Rent',
-    district: 'Rangareddy',
-    locality: 'Kondapur',
-    area: 1250,
-    bedrooms: 2,
-    price: 32000,
-    maintenance: 2500,
-    commute: 25,
-    amenities: ['Lift', 'Parking', 'Landscaped podium'],
-    essentials: 'Sample locality with a school and grocery store.',
-    image: '/images/home/apartments.jpg',
-    sample: true,
-    status: 'Available',
-    width: 0,
-    depth: 0,
-    facing: 'East',
-    highlights: ['2 BHK sunlit corner', '25 min IT corridor', 'Covered parking'],
-    description: 'Fictional rental for discovery with balcony courtyard views and lift access.',
-  },
-  {
-    id: 'sample-office',
-    name: 'Studio Office',
-    kind: 'office',
-    purpose: 'Rent',
-    district: 'Hyderabad',
-    locality: 'Begumpet',
-    area: 860,
-    price: 48000,
-    maintenance: 3400,
-    commute: 18,
-    amenities: ['Lift', 'Power backup', 'Metro link'],
-    essentials: 'Sample locality near a transit stop.',
-    image: '/images/home/commercial.jpg',
-    sample: true,
-    status: 'Available',
-    width: 0,
-    depth: 0,
-    facing: 'North',
-    highlights: ['Metro walk 5 min', '100% power backup', 'Acoustic glazing'],
-    description: 'Fictional commercial studio workspace in central Hyderabad for discovery.',
-  },
-  {
-    id: 'sample-skyline-apt',
-    name: 'Skyline Residences · 3 BHK',
-    kind: 'apartment',
-    purpose: 'Buy',
-    district: 'Rangareddy',
-    locality: 'Gachibowli',
-    area: 1920,
-    bedrooms: 3,
-    price: 12400000,
-    maintenance: 4200,
-    parking: 350000,
-    taxes: 620000,
-    commute: 15,
-    amenities: ['Clubhouse', 'Solar water', 'EV charging', 'Lift'],
-    essentials: 'Walkable to international schools, clinic, and botanical park.',
-    image: '/images/home/interior-design.jpg',
-    sample: true,
-    status: 'Available',
-    width: 0,
-    depth: 0,
-    facing: 'East',
-    highlights: ['3 BHK corner unit', 'Travertine kitchen', 'EV bay included'],
-    description: 'Fictional 3 BHK apartment listing with open-plan living and balcony terrace.',
-  },
-  {
-    id: 'sample-banjara-shop',
-    name: 'Banjara Retail Arcade · Shop 04',
-    kind: 'shop',
-    purpose: 'Buy',
-    district: 'Hyderabad',
-    locality: 'Banjara Hills',
-    area: 1120,
-    price: 16800000,
-    maintenance: 5500,
-    parking: 400000,
-    taxes: 840000,
-    commute: 12,
-    amenities: ['High-street frontage', 'Visitor parking', 'Power backup'],
-    essentials: 'High-footfall avenue retail corridor with café and banking neighbours.',
-    image: '/images/home/commercial.jpg',
-    sample: true,
-    status: 'Available',
-    width: 28,
-    depth: 40,
-    facing: 'North',
-    highlights: ['Double-height facade', 'Main road visibility', 'Shaded colonnade'],
-    description: 'Fictional boutique retail shop space designed for studio showrooms or cafes.',
-  },
-  {
-    id: 'sample-fin-office',
-    name: 'Financial District Workloft',
-    kind: 'office',
-    purpose: 'Buy',
-    district: 'Rangareddy',
-    locality: 'Nanakramguda',
-    area: 2150,
-    price: 19500000,
-    maintenance: 6800,
-    parking: 500000,
-    taxes: 975000,
-    commute: 10,
-    amenities: ['Conference terrace', 'Lift', 'Power backup', 'EV charging'],
-    essentials: 'Positioned inside the western IT & FinTech business district.',
-    image: '/images/home/contemporary-design.jpg',
-    sample: true,
-    status: 'Reserved',
-    width: 0,
-    depth: 0,
-    facing: 'West',
-    highlights: ['Glass atrium floor', '3 reserved bays', '10 min commute'],
-    description: 'Fictional studio-grade commercial floor plate for boutique architectural or tech teams.',
-  },
-  {
-    id: 'sample-jubilee-apt',
-    name: 'Veranda Suites · 2 BHK',
-    kind: 'apartment',
-    purpose: 'Rent',
-    district: 'Hyderabad',
-    locality: 'Jubilee Hills',
-    area: 1480,
-    bedrooms: 2,
-    price: 46000,
-    maintenance: 3200,
-    commute: 20,
-    amenities: ['Lift', 'Parking', 'Garden courtyard', 'Security'],
-    essentials: 'Quiet tree-lined lane close to Jubilee Checkpost metro and parks.',
-    image: '/images/home/sustainable-building.jpg',
-    sample: true,
-    status: 'Available',
-    width: 0,
-    depth: 0,
-    facing: 'South',
-    highlights: ['Timber sun louvers', 'Furnished terrace', '20 min commute'],
-    description: 'Fictional boutique low-rise apartment rental with shaded veranda and greenery.',
-  },
-];
 
 const DISCOVER_SHOWCASE = [
   {
     id: 'plots',
     badge: 'Telangana Plots',
     title: 'Compare Road Widths, Facings & Setbacks',
-    caption: 'Explore corner and avenue plots across Rangareddy, Sangareddy, and Karimnagar with buildability context.',
+    caption:
+      'Explore corner and avenue plots across Kokapet, Mokila, Tellapur, Shamshabad, and Warangal with legal and buildability context.',
     video: '/videos/hero-exterior.mp4',
     poster: '/images/properties/plot-corner.jpg',
   },
@@ -191,7 +40,8 @@ const DISCOVER_SHOWCASE = [
     id: 'villas',
     badge: 'Courtyard & Terrace Villas',
     title: 'Walk Through Ready & Upcoming Residences',
-    caption: 'Filter by bedrooms, commute time, and construction stage before requesting an on-site walkthrough.',
+    caption:
+      'Filter by BHK configuration, private pool & garden, commute distance, and verification checks before scheduling an on-site visit.',
     video: '/videos/hero-pool.mp4',
     poster: '/images/home/luxury-villa.jpg',
   },
@@ -199,27 +49,19 @@ const DISCOVER_SHOWCASE = [
     id: 'urban',
     badge: 'Apartments & Workspaces',
     title: 'Buy or Rent Across Hyderabad Growth Corridors',
-    caption: 'Inspect base price, maintenance, taxes, and neighbourhood essentials side by side.',
+    caption:
+      'Inspect base price, maintenance, estimated taxes, and AI match scores side by side without mixing buy and rent prices.',
     video: '/videos/hero-interior.mp4',
     poster: '/images/home/apartments.jpg',
   },
 ];
 
-const initial = {
-  query: '',
-  purpose: 'All',
-  type: 'All',
-  budget: '',
-  beds: '',
-  area: '',
-  status: 'All',
-  commute: '',
-  amenity: '',
+type SavedSearch = {
+  filters: Partial<DiscoverFilters>;
+  prices: Record<string, string>;
 };
-type Filters = typeof initial;
-type Saved = { filters: Filters; prices: Record<string, string> };
 
-const cost = (p: Property) =>
+const formatCost = (p: DiscoverProperty) =>
   new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
@@ -232,26 +74,114 @@ export default function Discovery({
   favorites,
   onSave,
   admin,
+  onScheduleVisit,
+  onContactSeller,
+  onOpenStudio,
 }: {
   admin: boolean;
   favorites: string[];
   onSave: (p: Listing) => void;
   properties: Listing[];
   onOpen: (p: Listing) => void;
+  onScheduleVisit?: (p: Listing) => void;
+  onContactSeller?: (p: Listing) => void;
+  onOpenStudio?: (p: Listing) => void;
 }) {
-  const [f, set] = useState(initial);
-  const [compare, select] = useState<string[]>([]);
-  const [saved, save] = useState<Saved | null>(null);
-  const [telugu, translate] = useState(false);
-  const [detail, open] = useState<string | null>(null);
-  const [notice, notify] = useState('');
+  const [draftFilters, setDraftFilters] = useState<DiscoverFilters>(DEFAULT_DISCOVER_FILTERS);
+  const [appliedFilters, setAppliedFilters] = useState<DiscoverFilters>(DEFAULT_DISCOVER_FILTERS);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [savedSearch, setSavedSearch] = useState<SavedSearch | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const [tourProperty, setTourProperty] = useState<DiscoverProperty | null>(null);
+  const [notice, setNotice] = useState('');
   const [showcaseIdx, setShowcaseIdx] = useState(0);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [apiError, setApiError] = useState('');
+
+  // Fallback combined normalized catalog for zero-flicker SSR & immediate Load Saved Search
+  const fallbackCatalog = useMemo<DiscoverProperty[]>(() => {
+    const map = new Map<string, DiscoverProperty>();
+    for (const item of properties) {
+      map.set(item.id, normalizeBaseListing(item));
+    }
+    for (const s of ALL_DISCOVER_SAMPLES) {
+      if (!map.has(s.id)) {
+        map.set(s.id, normalizeBaseListing(s));
+      }
+    }
+    return Array.from(map.values());
+  }, [properties]);
+
+  const initialFiltered = useMemo(
+    () => applyDiscoverFilters(fallbackCatalog, appliedFilters),
+    [fallbackCatalog, appliedFilters]
+  );
+
+  const [serverItems, setServerItems] = useState<DiscoverProperty[] | null>(null);
+  const [budgetScopeNote, setBudgetScopeNote] = useState<string>('');
+  const [plotDimensionOptions, setPlotDimensionOptions] = useState<string[]>(() =>
+    Array.from(
+      new Set(
+        fallbackCatalog
+          .filter((x) => x.kind === 'plot' && x.plotDimensionsLabel)
+          .map((x) => x.plotDimensionsLabel as string)
+      )
+    ).sort()
+  );
+
+  const requestSeqRef = useRef(0);
+  const abortCtrlRef = useRef<AbortController | null>(null);
+
+  const fetchFilteredFromApi = useCallback(async (nextFilters: DiscoverFilters) => {
+    const seq = ++requestSeqRef.current;
+    abortCtrlRef.current?.abort();
+    const ctrl = new AbortController();
+    abortCtrlRef.current = ctrl;
+
+    setBusy(true);
+    setApiError('');
+    try {
+      const res = await fetch('/api/discover/properties', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filters: nextFilters }),
+        signal: ctrl.signal,
+      });
+      if (seq !== requestSeqRef.current) return;
+      const json = await res.json();
+      if (seq !== requestSeqRef.current) return;
+      if (!res.ok) {
+        setApiError(json?.error || 'Could not filter listings.');
+        return;
+      }
+      setServerItems(json.items ?? []);
+      setBudgetScopeNote(json.budgetScopeNote ?? '');
+      if (Array.isArray(json.facets?.plotDimensions) && json.facets.plotDimensions.length > 0) {
+        setPlotDimensionOptions(json.facets.plotDimensions);
+      }
+    } catch (err) {
+      if ((err as Error)?.name === 'AbortError' || seq !== requestSeqRef.current) return;
+      setServerItems(null);
+      setApiError('Unable to reach live filter service. Showing cached sample dataset.');
+    } finally {
+      if (seq === requestSeqRef.current) {
+        setBusy(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchFilteredFromApi(DEFAULT_DISCOVER_FILTERS);
+  }, [fetchFilteredFromApi]);
 
   useEffect(() => {
     try {
-      const value = localStorage.getItem('buildnest-search');
-      if (value) save(JSON.parse(value));
-    } catch {}
+      const stored = localStorage.getItem('buildnest-search');
+      if (stored) setSavedSearch(JSON.parse(stored));
+    } catch {
+      // Ignore storage failures
+    }
   }, []);
 
   useEffect(() => {
@@ -263,52 +193,68 @@ export default function Discovery({
     return () => clearInterval(timer);
   }, []);
 
-  const items: Property[] = [
-    ...properties.map((item) => ({
-      ...item,
-      purpose: 'Buy' as const,
-      commute: item.district === 'Rangareddy' ? 22 : item.district === 'Hyderabad' ? 14 : 30,
-      amenities: item.highlights ?? ['Access road', 'Boundary survey'],
-    })),
-    ...(!configured || !properties.some((item) => item.id === 'sample-apartment')
-      ? discoveryExtraListings
-      : []),
-  ];
+  const displayedItems = serverItems ?? initialFiltered.items;
 
-  const filtered = items.filter(
-    (p) =>
-      (p.name + ' ' + p.locality + ' ' + p.district + ' ' + p.kind)
-        .toLowerCase()
-        .includes(f.query.toLowerCase()) &&
-      (f.purpose === 'All' || (p.purpose ?? 'Buy') === f.purpose) &&
-      (f.type === 'All' || p.kind === f.type) &&
-      (!f.budget || p.price <= +f.budget) &&
-      (!f.beds || Number(p.bedrooms) >= +f.beds) &&
-      (!f.area || p.area >= +f.area) &&
-      (f.status === 'All' || p.status === f.status)
+  const commitFilters = useCallback(
+    (next: DiscoverFilters) => {
+      setDraftFilters(next);
+      setAppliedFilters(next);
+      void fetchFilteredFromApi(next);
+    },
+    [fetchFilteredFromApi]
   );
 
-  function reasons(p: Property) {
-    return [
-      f.commute && p.commute && p.commute <= +f.commute ? 'Within preferred commute' : '',
-      f.amenity && p.amenities?.some((a) => a.toLowerCase().includes(f.amenity.toLowerCase()))
-        ? 'Preferred amenity'
-        : '',
-      f.budget ? 'Within budget' : '',
-    ].filter(Boolean);
-  }
-  filtered.sort((a, b) => reasons(b).length - reasons(a).length);
+  const handleReset = useCallback(() => {
+    setNotice('All filters cleared.');
+    commitFilters(DEFAULT_DISCOVER_FILTERS);
+  }, [commitFilters]);
 
-  const update = (key: keyof Filters, value: string) => set({ ...f, [key]: value });
-  const selection = items.filter((p) => compare.includes(p.id));
-  const p = items.find((p) => p.id === detail);
-  const snapshot = Object.fromEntries(filtered.map((p) => [p.id, p.price + '-' + p.status]));
-  const changes =
-    saved && JSON.stringify(saved.filters) === JSON.stringify(f)
-      ? filtered.filter((p) => saved.prices[p.id] !== snapshot[p.id])
+  const handlePatchAppliedFilter = useCallback(
+    (patch: Partial<DiscoverFilters>) => {
+      let next = { ...appliedFilters, ...patch };
+      if (patch.type) {
+        next = clearIncompatibleFilters(next, patch.type);
+      }
+      commitFilters(next);
+    },
+    [appliedFilters, commitFilters]
+  );
+
+  const selection = useMemo(
+    () => displayedItems.filter((item) => compareIds.includes(item.id)),
+    [displayedItems, compareIds]
+  );
+
+  const detailProperty = useMemo(
+    () =>
+      displayedItems.find((item) => item.id === detailId) ??
+      fallbackCatalog.find((item) => item.id === detailId),
+    [displayedItems, fallbackCatalog, detailId]
+  );
+
+  const snapshot = useMemo(
+    () => Object.fromEntries(displayedItems.map((item) => [item.id, `${item.price}-${item.status}`])),
+    [displayedItems]
+  );
+
+  const savedNormalized = useMemo(
+    () => (savedSearch ? normalizeDiscoverFilters(savedSearch.filters) : null),
+    [savedSearch]
+  );
+
+  const changedSinceSaved =
+    savedSearch &&
+    savedNormalized &&
+    JSON.stringify(savedNormalized) === JSON.stringify(appliedFilters)
+      ? displayedItems.filter((item) => savedSearch.prices[item.id] !== snapshot[item.id])
       : [];
 
   const activeShowcase = DISCOVER_SHOWCASE[showcaseIdx];
+  const totalActiveFilters = Object.entries(appliedFilters).reduce((acc, [, v]) => {
+    if (Array.isArray(v)) return acc + v.length;
+    if (typeof v === 'boolean') return acc + (v ? 1 : 0);
+    return acc + (v && v !== 'All' ? 1 : 0);
+  }, 0);
 
   return (
     <section className="section page-section discover-page">
@@ -317,164 +263,81 @@ export default function Discovery({
           <span className="eyebrow">
             <Compass size={14} /> TELANGANA PROPERTY DISCOVERY
           </span>
-          <h1>{telugu ? 'ఆస్తుల అన్వేషణ' : 'Property discovery'}</h1>
+          <h1>Property discovery</h1>
           <p className="muted">
-            Filter plots, villas, apartments, offices and retail spaces across Telangana, compare specifications side by side, and inspect cost breakdowns.
+            Filter plots, villas, apartments, offices and retail spaces across Telangana, compare
+            specifications side by side, and inspect cost breakdowns.
           </p>
         </div>
+
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="tag">{filtered.length} matching properties</span>
+          <span className="tag">{displayedItems.length} matching properties</span>
           <button
             type="button"
-            className="button secondary"
-            onClick={() => translate(!telugu)}
+            onClick={() => setMobileFiltersOpen(true)}
+            className="button secondary inline-flex items-center gap-1.5 lg:hidden"
           >
-            {telugu ? 'English' : 'తెలుగు'}
+            <SlidersHorizontal size={15} />
+            Filter &amp; Match
+            {totalActiveFilters > 0 && (
+              <span className="rounded-full bg-[#0E8C84] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                {totalActiveFilters}
+              </span>
+            )}
           </button>
         </div>
       </div>
 
-      {/* Left-aligned Inputs Sidebar + Right Animated Showcase & Photo Catalogue */}
+      {/* Left Sticky Accordion Sidebar + Right Animated Visuals & Results */}
       <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12">
-        {/* LEFT COLUMN: All Input Fields Arranged Vertically */}
-        <aside
-          aria-label="Property discovery filters"
-          className="rounded-2xl border border-[#CFE3E0] bg-white p-5 shadow-sm lg:sticky lg:top-[92px] lg:col-span-4"
-        >
-          <div className="mb-4 flex items-center justify-between border-b border-[#CFE3E0] pb-3">
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EAF4F2] text-[#0E8C84]">
-                <Search size={16} />
-              </span>
-              <div>
-                <h2 className="!m-0 !text-base !font-semibold text-[#152423]">
-                  {telugu ? 'శోధన ఫిల్టర్లు' : 'Filter & Match'}
-                </h2>
-                <span className="text-[11px] text-[#48605E]">
-                  Refine location, type, budget &amp; commute
-                </span>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                set(initial);
-                notify('Filters reset.');
-              }}
-              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#0E8C84] transition hover:bg-[#EAF4F2] hover:text-[#E85D4A]"
-            >
-              <RotateCcw size={13} />
-              Reset
-            </button>
-          </div>
+        <DiscoverFiltersSidebar
+          filters={draftFilters}
+          onChange={(next) => {
+            setDraftFilters(next);
+            if (next.type !== draftFilters.type) {
+              const cleanedApplied = clearIncompatibleFilters(appliedFilters, next.type);
+              setAppliedFilters(cleanedApplied);
+              setNotice(`Switched filters for ${next.type === 'All' ? 'all property types' : next.type}; incompatible selections cleared.`);
+              void fetchFilteredFromApi(cleanedApplied);
+            }
+          }}
+          onApply={() => {
+            setNotice('Filters applied.');
+            commitFilters(draftFilters);
+          }}
+          onReset={handleReset}
+          onSaveSearch={() => {
+            const payload = { filters: draftFilters, prices: snapshot };
+            try {
+              localStorage.setItem('buildnest-search', JSON.stringify(payload));
+              setSavedSearch(payload);
+              setNotice('Search saved on this device.');
+            } catch {
+              setNotice('Browser storage is unavailable.');
+            }
+          }}
+          onLoadSearch={() => {
+            if (!savedSearch) return;
+            const normalized = normalizeDiscoverFilters(savedSearch.filters);
+            setNotice('Saved search restored.');
+            setDraftFilters(normalized);
+            setAppliedFilters(normalized);
+            setServerItems(applyDiscoverFilters(fallbackCatalog, normalized).items);
+            void fetchFilteredFromApi(normalized);
+          }}
+          hasSavedSearch={Boolean(savedSearch)}
+          plotDimensionsOptions={plotDimensionOptions}
+          busy={busy}
+          statusNotice={notice}
+          mobileOpen={mobileFiltersOpen}
+          onMobileClose={() => setMobileFiltersOpen(false)}
+        />
 
-          <div className="space-y-1">
-            <label>
-              {telugu ? 'ప్రాంతం లేదా ప్రాజెక్ట్' : 'Locality, district or project'}
-              <input
-                value={f.query}
-                placeholder="e.g. Kokapet, Warangal, villa…"
-                onChange={(e) => update('query', e.target.value)}
-              />
-            </label>
-
-            <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-              {(
-                [
-                  ['purpose', telugu ? 'కొనుగోలు / అద్దె' : 'Buy or rent', ['All', 'Buy', 'Rent']],
-                  [
-                    'type',
-                    telugu ? 'ఆస్తి రకం' : 'Property type',
-                    ['All', 'plot', 'villa', 'apartment', 'office', 'shop'],
-                  ],
-                  [
-                    'status',
-                    telugu ? 'లభ్యత' : 'Availability',
-                    ['All', 'Available', 'Reserved', 'Sold'],
-                  ],
-                ] as const
-              ).map(([k, label, options]) => (
-                <label key={k}>
-                  {label}
-                  <select value={f[k]} onChange={(e) => update(k, e.target.value)}>
-                    {options.map((o) => (
-                      <option key={o}>{o}</option>
-                    ))}
-                  </select>
-                </label>
-              ))}
-
-              {(
-                [
-                  ['budget', telugu ? 'గరిష్ఠ ధర' : 'Maximum price or monthly rent (₹)'],
-                  ['area', 'Minimum area (sq ft)'],
-                  ['beds', 'Minimum bedrooms'],
-                  ['commute', 'Preferred commute (minutes)'],
-                ] as const
-              ).map(([k, label]) => (
-                <label key={k}>
-                  {label}
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="Any"
-                    value={f[k]}
-                    onChange={(e) => update(k, e.target.value)}
-                  />
-                </label>
-              ))}
-            </div>
-
-            <label>
-              Preferred amenity
-              <input
-                value={f.amenity}
-                placeholder="e.g. Pool, Lift, Corner, EV"
-                onChange={(e) => update('amenity', e.target.value)}
-              />
-            </label>
-          </div>
-
-          <div className="mt-4 flex flex-col gap-2 border-t border-[#CFE3E0] pt-4">
-            <button
-              type="button"
-              className="button secondary w-full"
-              onClick={() => {
-                const s = { filters: f, prices: snapshot };
-                try {
-                  localStorage.setItem('buildnest-search', JSON.stringify(s));
-                  save(s);
-                  notify('Search saved on this device.');
-                } catch {
-                  notify('Browser storage is unavailable.');
-                }
-              }}
-            >
-              Save search on device
-            </button>
-            {saved && (
-              <button
-                type="button"
-                className="text-button justify-center"
-                onClick={() => set(saved.filters)}
-              >
-                Load saved search
-              </button>
-            )}
-          </div>
-
-          {(notice || changes.length > 0) && (
-            <p className="mt-2 text-xs text-[#0E8C84]" role="status">
-              {notice} {changes.length > 0 && `${changes.length} new or changed matches since saving.`}
-            </p>
-          )}
-        </aside>
-
-        {/* RIGHT COLUMN: Animated Video/Image Hero + Comparison + Rich Real-Image Cards */}
-        <div className="space-y-6 lg:col-span-8">
-          {/* Animated Architectural Video & Visual Showcase */}
+        {/* RIGHT COLUMN */}
+        <div className="space-y-5 lg:col-span-8">
+          {/* Animated Architectural Showcase */}
           <div className="relative overflow-hidden rounded-3xl border border-[#CFE3E0] bg-[#094A46] text-white shadow-[0_22px_50px_rgba(14,140,132,0.16)]">
-            <div className="relative h-[260px] w-full overflow-hidden sm:h-[310px]">
+            <div className="relative h-[240px] w-full overflow-hidden sm:h-[285px]">
               <video
                 key={activeShowcase.video}
                 src={activeShowcase.video}
@@ -532,6 +395,38 @@ export default function Discovery({
             </div>
           </div>
 
+          {/* Removable Active Filter Chips */}
+          <ActiveFilterChips
+            filters={appliedFilters}
+            onPatch={handlePatchAppliedFilter}
+            onClearAll={handleReset}
+          />
+
+          {/* Budget Scope or Changed Matches Info Banners */}
+          {(budgetScopeNote || apiError || changedSinceSaved.length > 0) && (
+            <div className="space-y-1.5">
+              {budgetScopeNote && (
+                <p className="!m-0 rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2 text-xs text-[#0E8C84]">
+                  {budgetScopeNote}
+                </p>
+              )}
+              {apiError && (
+                <p
+                  className="!m-0 rounded-xl border border-[#E85D4A]/40 bg-[#E85D4A]/10 px-3.5 py-2 text-xs font-medium text-[#2B010B]"
+                  role="alert"
+                >
+                  {apiError}
+                </p>
+              )}
+              {changedSinceSaved.length > 0 && (
+                <p className="!m-0 rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2 text-xs text-[#0E8C84]">
+                  {changedSinceSaved.length} new or changed matches since saving.
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Quick Side-by-Side Comparison Table */}
           {selection.length > 1 && (
             <div className="comparison-table">
               <h2>Compare properties</h2>
@@ -542,6 +437,7 @@ export default function Discovery({
                     <th>Price</th>
                     <th>Area</th>
                     <th>Bedrooms</th>
+                    <th>Facing / Road</th>
                     <th>Availability</th>
                   </tr>
                 </thead>
@@ -549,9 +445,13 @@ export default function Discovery({
                   {selection.map((item) => (
                     <tr key={item.id}>
                       <th>{item.name}</th>
-                      <td>{cost(item)}</td>
-                      <td>{item.area} sq ft</td>
+                      <td>{formatCost(item)}</td>
+                      <td>{item.area.toLocaleString('en-IN')} sq ft</td>
                       <td>{item.bedrooms ?? '—'}</td>
+                      <td>
+                        {item.facing}
+                        {item.roadWidthFt ? ` · ${item.roadWidthFt} ft` : ''}
+                      </td>
                       <td>{item.status}</td>
                     </tr>
                   ))}
@@ -560,217 +460,259 @@ export default function Discovery({
             </div>
           )}
 
+          {/* Results Summary Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#48605E]">
-            <p className="!m-0 font-semibold text-[#152423]">{filtered.length} matching properties</p>
+            <p className="!m-0 font-semibold text-[#152423]">
+              {displayedItems.length} matching properties
+            </p>
             <span>Select 2+ properties to compare side by side</span>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            {filtered.map((item) => {
-              const linkedListing = properties.find((entry) => entry.id === item.id);
-              const isSaved = favorites.includes(item.id);
-              return (
-                <article className="property-card flex flex-col justify-between" key={item.id}>
-                  <div>
-                    <div className="property-image">
-                      <button
-                        type="button"
-                        className="image-open"
-                        onClick={() => open(item.id)}
-                        aria-label={`Inspect ${item.name}`}
-                      >
-                        <img
-                          src={item.image}
-                          alt={`${item.name} in ${item.locality}, ${item.district}`}
-                          loading="lazy"
-                        />
-                      </button>
-                      <span className="property-type">
-                        {item.kind.toUpperCase()} · {(item.purpose ?? 'Buy').toUpperCase()}
-                      </span>
-                      {linkedListing && (
-                        <button
-                          type="button"
-                          className={isSaved ? 'save-button saved' : 'save-button'}
-                          onClick={() => onSave(linkedListing)}
-                          aria-label={`${isSaved ? 'Remove from shortlist' : 'Shortlist'} ${item.name}`}
-                        >
-                          <Heart size={17} fill={isSaved ? 'currentColor' : 'none'} />
-                        </button>
-                      )}
-                      <span className="sample-label">
-                        {item.sample ? 'Fictional sample' : 'Verified'}
-                      </span>
-                    </div>
-
-                    <div className="property-content">
-                      <div className="property-top">
-                        <span>
-                          <MapPin size={13} />
-                          {item.locality}, {item.district}
-                        </span>
-                        <span className={`availability ${item.status.toLowerCase()}`}>
-                          <i />
-                          {item.status}
-                        </span>
-                      </div>
-
-                      <h3 className="property-title !mb-2">{item.name}</h3>
-                      <p className="mb-3 line-clamp-2 text-xs leading-relaxed text-[#48605E]">
-                        {item.description}
-                      </p>
-
-                      <div className="property-meta">
-                        <span>
-                          <Maximize2 size={14} />
-                          {item.area.toLocaleString()} sq ft
-                        </span>
-                        {item.bedrooms ? (
-                          <span>{item.bedrooms} bedrooms</span>
-                        ) : item.width && item.depth ? (
-                          <span>
-                            <Layers size={14} />
-                            {item.width} × {item.depth} ft
-                          </span>
-                        ) : (
-                          <span>{item.facing} facing</span>
-                        )}
-                        {item.roadWidthFt && <span>{item.roadWidthFt} ft road</span>}
-                      </div>
-
-                      {(item.highlights?.length || reasons(item).length > 0) && (
-                        <div className="mt-3 flex flex-wrap gap-1.5">
-                          {(item.highlights ?? []).slice(0, 2).map((tag) => (
-                            <span
-                              key={tag}
-                              className="rounded-full border border-[#CFE3E0] bg-[#EAF4F2] px-2.5 py-0.5 text-[11px] font-medium text-[#0E8C84]"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                          {reasons(item).map((reason) => (
-                            <span
-                              key={reason}
-                              className="rounded-full bg-[#2B010B] px-2.5 py-0.5 text-[11px] font-medium text-white"
-                            >
-                              {reason}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      <div className="property-bottom">
-                        <b>{cost(item)}</b>
-                        <button type="button" onClick={() => open(item.id)}>
-                          View cost and locality details
-                        </button>
-                      </div>
-
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#CFE3E0]/70 pt-3">
-                        <label className="check-label !mb-0 text-xs font-medium text-[#152423]">
-                          <input
-                            type="checkbox"
-                            checked={compare.includes(item.id)}
-                            onChange={(e) =>
-                              select(
-                                e.target.checked
-                                  ? [...compare, item.id]
-                                  : compare.filter((id) => id !== item.id)
-                              )
-                            }
-                          />
-                          Compare
-                        </label>
-                        {linkedListing && (
-                          <button
-                            type="button"
-                            className="text-button"
-                            onClick={() => onSave(linkedListing)}
-                          >
-                            {isSaved ? 'Remove from shortlist' : 'Shortlist'}
-                          </button>
-                        )}
-                      </div>
-                    </div>
+          {/* Loading Skeleton */}
+          {busy ? (
+            <div
+              className="grid grid-cols-1 gap-5 sm:grid-cols-2"
+              aria-label="Loading property results"
+            >
+              {[1, 2, 3, 4].map((n) => (
+                <div
+                  key={n}
+                  className="animate-pulse overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white"
+                >
+                  <div className="h-48 bg-[#CFE3E0]/55" />
+                  <div className="space-y-3 p-4">
+                    <div className="h-3 w-1/2 rounded bg-[#CFE3E0]/70" />
+                    <div className="h-5 w-3/4 rounded bg-[#CFE3E0]/75" />
+                    <div className="h-3 w-full rounded bg-[#EAF4F2]" />
+                    <div className="h-8 w-full rounded-lg bg-[#EAF4F2]" />
                   </div>
-                </article>
-              );
-            })}
-          </div>
+                </div>
+              ))}
+            </div>
+          ) : displayedItems.length === 0 ? (
+            /* Empty State */
+            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#CFE3E0] bg-white px-6 py-12 text-center shadow-xs">
+              <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF4F2] text-[#0E8C84]">
+                <SearchX size={24} />
+              </span>
+              <h3 className="!m-0 text-lg font-semibold text-[#152423]">
+                No properties match your selected filters. Try adjusting your preferences.
+              </h3>
+              <p className="mt-1.5 max-w-md text-xs text-[#48605E]">
+                Try widening your budget range, clearing a strict document or environmental condition,
+                or resetting all filters.
+              </p>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="button primary mt-4 inline-flex items-center gap-1.5"
+              >
+                <RotateCcw size={15} />
+                Clear Filters
+              </button>
+            </div>
+          ) : (
+            /* Results Grid */
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {displayedItems.map((item) => {
+                const asListing = item as unknown as Listing;
+                return (
+                  <DiscoverPropertyCard
+                    key={item.id}
+                    item={item}
+                    saved={favorites.includes(item.id)}
+                    compared={compareIds.includes(item.id)}
+                    onSave={() => onSave(asListing)}
+                    onToggleCompare={(checked) =>
+                      setCompareIds((prev) =>
+                        checked ? [...prev, item.id] : prev.filter((id) => id !== item.id)
+                      )
+                    }
+                    onViewDetails={() => setDetailId(item.id)}
+                    onScheduleVisit={() =>
+                      onScheduleVisit ? onScheduleVisit(asListing) : setDetailId(item.id)
+                    }
+                    onOpenTour={() => setTourProperty(item)}
+                    onOpenStudio={onOpenStudio ? () => onOpenStudio(asListing) : undefined}
+                    onContactSeller={() =>
+                      onContactSeller ? onContactSeller(asListing) : onOpen(asListing)
+                    }
+                  />
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 
-      {p && (
-        <div className="modal-backdrop">
-          <section className="modal detail-body" role="dialog" aria-label="Property information">
+      {/* Cost, Locality & Verification Modal */}
+      {detailProperty && (
+        <div className="modal-backdrop" onClick={() => setDetailId(null)}>
+          <section
+            className="modal detail-body !max-w-2xl"
+            role="dialog"
+            aria-label="Property information"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               className="close-modal"
               aria-label="Close"
-              onClick={() => open(null)}
+              onClick={() => setDetailId(null)}
             >
               ×
             </button>
-            <h2>{p.name}</h2>
+
+            <div className="mb-2 flex flex-wrap gap-1.5">
+              <span className="tag">
+                {detailProperty.sample
+                  ? detailProperty.sampleLabel ?? 'Fictional Sample'
+                  : 'Live Verified Catalogue'}
+              </span>
+              {detailProperty.verifiedSeller && (
+                <span className="inline-flex items-center rounded-full bg-[#0E8C84] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                  {detailProperty.verifiedSellerSource === 'admin-approved'
+                    ? 'Admin-Approved Seller'
+                    : 'Sample Verified Seller'}
+                </span>
+              )}
+              {detailProperty.negotiable && (
+                <span className="inline-flex items-center rounded-full bg-[#2B010B] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                  Price Negotiable
+                </span>
+              )}
+            </div>
+
+            <h2>{detailProperty.name}</h2>
+
             <div>
-              {p.image && (
+              {detailProperty.image && (
                 <img
-                  src={p.image}
-                  alt={p.name}
+                  src={detailProperty.image}
+                  alt={detailProperty.name}
                   className="mb-3 w-full rounded-xl object-cover"
                   style={{ maxHeight: 220 }}
                 />
               )}
-              {p.floorPlan?.startsWith('https://') && (
-                <a href={p.floorPlan}>View floor plan</a>
+              {detailProperty.floorPlan?.startsWith('https://') && (
+                <a href={detailProperty.floorPlan}>View floor plan</a>
               )}{' '}
-              {p.tour?.startsWith('https://') && <a href={p.tour}>Open 360° tour</a>}
+              {detailProperty.virtualTourUrl && (
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => {
+                    const target = detailProperty;
+                    setDetailId(null);
+                    setTourProperty(target);
+                  }}
+                >
+                  Open 360° Virtual Tour
+                </button>
+              )}
             </div>
+
             <p>
-              {p.locality}, {p.district} · {p.status}
-            </p>
-            <p>Base price {cost(p)}</p>
-            <p>
-              Parking ₹{p.parking ?? '—'} · Taxes ₹{p.taxes ?? '—'} · Maintenance ₹
-              {p.maintenance ?? '—'} / month
+              {detailProperty.locality}, {detailProperty.district} · {detailProperty.status} ·{' '}
+              {detailProperty.facing} facing
             </p>
             <p>
-              {p.purpose === 'Rent'
+              Base price {formatCost(detailProperty)} (₹
+              {detailProperty.pricePerSqFt.toLocaleString('en-IN')}/sq ft)
+            </p>
+            <p>
+              Parking ₹{detailProperty.parking ?? '—'} · Taxes ₹{detailProperty.taxes ?? '—'} ·
+              Maintenance ₹{detailProperty.monthlyMaintenance ?? '—'} / month
+            </p>
+            <p>
+              {detailProperty.purpose === 'Rent'
                 ? 'Monthly rent plus disclosed maintenance'
-                : 'Price plus disclosed taxes and parking'}{' '}
-              · ₹
-              {(
-                p.price +
-                (p.purpose === 'Rent'
-                  ? p.maintenance ?? 0
-                  : (p.parking ?? 0) + (p.taxes ?? 0))
-              ).toLocaleString('en-IN')}
-              . Unlisted charges require confirmation.
+                : 'Estimated total ownership cost (incl. registration & charges)'}{' '}
+              · ₹{detailProperty.totalOwnershipCost.toLocaleString('en-IN')}. Unlisted charges require
+              confirmation.
+            </p>
+
+            {/* Legal, Verification & Environmental Transparency Box */}
+            <div className="my-3 grid grid-cols-1 gap-2 rounded-xl border border-[#CFE3E0] bg-[#EAF4F2]/60 p-3 text-xs sm:grid-cols-2">
+              <div>
+                <strong>Legal &amp; Verification</strong>
+                <p className="!my-1 text-[#48605E]">
+                  Approval: {detailProperty.approvalAuthority} · RERA:{' '}
+                  {detailProperty.reraRegistered ? 'Registered' : 'Not Listed'}
+                </p>
+                <p className="!my-1 text-[#48605E]">
+                  Building Permit: {detailProperty.buildingPermitStatus} · Encumbrance:{' '}
+                  {detailProperty.encumbranceStatus}
+                </p>
+                <p className="!my-1 text-[#48605E]">
+                  Litigation: {detailProperty.litigationStatus} · Loan:{' '}
+                  {detailProperty.loanAvailable ? 'Available' : 'Check with lender'}
+                </p>
+              </div>
+              <div>
+                <strong>Environment &amp; Connectivity</strong>
+                <p className="!my-1 text-[#48605E]">
+                  Flood Risk: {detailProperty.floodRisk} · Noise: {detailProperty.noiseLevel} · Air:{' '}
+                  {detailProperty.airQuality}
+                </p>
+                <p className="!my-1 text-[#48605E]">
+                  Lighting: {detailProperty.naturalLighting} · Ventilation:{' '}
+                  {detailProperty.ventilation}
+                </p>
+                <p className="!my-1 text-[#48605E]">
+                  Metro: {detailProperty.distanceMetroKm ?? 'Unknown'} km · Airport:{' '}
+                  {detailProperty.distanceAirportKm ?? 'Unknown'} km
+                </p>
+              </div>
+            </div>
+
+            <p>
+              {detailProperty.amenities.join(' · ') || 'Amenities pending'} · Listed by{' '}
+              {detailProperty.listedBy}
             </p>
             <p>
-              {p.amenities?.join(' · ') || 'Amenities pending'} · Builder{' '}
-              {p.builder ?? 'pending'}
+              {detailProperty.essentials ?? 'Neighbourhood information pending'} · Illustrative
+              commute {detailProperty.commute} min
             </p>
-            <p>
-              {p.essentials ?? 'Neighbourhood information pending'}{' '}
-              {p.commute && ' · Illustrative commute ' + p.commute + ' min'}
-            </p>
-            <ListingEvidence key={p.id} id={p.id} admin={admin} />
-            {p.video?.startsWith('https://') && (
-              <video controls src={p.video} style={{ width: '100%' }} />
+
+            <ListingEvidence key={detailProperty.id} id={detailProperty.id} admin={admin} />
+
+            {detailProperty.video?.startsWith('https://') && (
+              <video controls src={detailProperty.video} style={{ width: '100%' }} />
             )}
-            {properties.some((item) => item.id === p.id) && (
+
+            <div className="mt-3 flex flex-wrap gap-2">
               <button
+                type="button"
                 className="button primary"
                 onClick={() => {
-                  open(null);
-                  onOpen(properties.find((item) => item.id === p.id)!);
+                  const listing = detailProperty as unknown as Listing;
+                  setDetailId(null);
+                  onOpen(listing);
                 }}
               >
                 Open listing and enquire
               </button>
-            )}
+              {onScheduleVisit && detailProperty.status !== 'Sold' && (
+                <button
+                  type="button"
+                  className="button secondary"
+                  onClick={() => {
+                    const listing = detailProperty as unknown as Listing;
+                    setDetailId(null);
+                    onScheduleVisit(listing);
+                  }}
+                >
+                  <CalendarCheck size={15} />
+                  Schedule a Visit
+                </button>
+              )}
+            </div>
           </section>
         </div>
+      )}
+
+      {tourProperty && (
+        <VirtualTourModal property={tourProperty} onClose={() => setTourProperty(null)} />
       )}
     </section>
   );

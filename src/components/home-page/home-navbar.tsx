@@ -609,15 +609,17 @@ export default function HomeNavbar({
               <Link
                 href={workspaceHref}
                 className="inline-flex items-center gap-2 rounded-xl border border-[#CFE3E0] bg-[#EAF4F2] px-3 py-1.5 text-[12px] font-semibold text-[#152423] transition hover:border-[#0E8C84]"
-                title={`${user.demo ? 'Demo ' : ''}${user.role} workspace`}
+                title={`${user.name} workspace`}
               >
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0E8C84] text-[11px] font-bold text-white">
                   {user.name[0]?.toUpperCase() || 'M'}
                 </span>
-                <span className="hidden sm:inline">{user.name}</span>
-                <span className="rounded-full bg-white px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#0E8C84]">
-                  {user.role}
-                </span>
+                <span>{user.name}</span>
+                {user.role !== 'buyer' && (
+                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#0E8C84]">
+                    {user.role}
+                  </span>
+                )}
               </Link>
               {onSignOut && (
                 <button

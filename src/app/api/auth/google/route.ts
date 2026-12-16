@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { getSessionCookieOptions } from '@/lib/auth-server';
+import { getAppOrigin, getSessionCookieOptions } from '@/lib/auth-server';
 
 const STATE_COOKIE = 'bv_google_oauth_state';
 
@@ -17,16 +17,17 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(
       {
         error:
-          'Google Sign-In is not activated yet. Add NEXT_PUBLIC_SUPABASE_URL & NEXT_PUBLIC_SUPABASE_ANON_KEY (with Google enabled in Supabase Auth) or GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET to .env.local.',
+          'Direct Google OAuth is not configured on this server. Configure Supabase Google Sign-In or add GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET.',
       },
       { status: 503 }
     );
   }
 
-  const nextPath = req.nextUrl.searchParams.get('next') || '/projects';
-  const safeNext = nextPath.startsWith('/') ? nextPath : '/projects';
+  const nextPath = req.nextUrl.searchParams.get('next') || '/';
+  const safeNext = nextPath.startsWith('/') ? nextPath : '/';
   const state = crypto.randomBytes(24).toString('hex');
-  const redirectUri = `${req.nextUrl.origin}/api/auth/google/callback`;
+  const origin = getAppOrigin(req);
+  const redirectUri = `${origin}/api/auth/google/callback`;
 
   const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
   authUrl.searchParams.set('client_id', clientId);

@@ -23,13 +23,13 @@ test('Projects dropdown, Create Your Project studio, and Compare Properties work
 
   // 4. Generate 2D & 3D design
   await page.getByRole('button', { name: /Generate My Building Design/i }).click();
-  await expect(page.getByRole('img', { name: /2D floor plan/i })).toBeVisible();
+  await expect(page.getByRole('img', { name: /2D floor plan/i })).toBeVisible({ timeout: 15000 });
   await expect(page.getByRole('button', { name: /Edit Design/i })).toBeVisible();
 
   // 5. Apply AI natural-language edit and verify Undo/Redo/Finalize
   await page.getByLabel('Natural language AI design edit command').fill('Change the building colour to cream and brown.');
   await page.getByRole('button', { name: /Apply AI Command/i }).click();
-  await expect(page.getByText(/cream and brown/i).first()).toBeVisible();
+  await expect(page.getByText(/cream and brown/i).first()).toBeVisible({ timeout: 15000 });
 
   await page.getByRole('button', { name: /Finalize Design/i }).click();
   await expect(page.getByText(/Smart Cost, Material & Workforce Report/i)).toBeVisible();

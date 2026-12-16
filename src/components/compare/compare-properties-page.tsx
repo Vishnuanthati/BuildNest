@@ -262,17 +262,13 @@ export default function ComparePropertiesPage({
     toggleCompare(item);
   }
 
-  function clearCurrentCategory() {
-    if (category === 'plot') {
-      setPlotIds([]);
-      persistState('plot', [], villaIds);
-    } else {
-      setVillaIds([]);
-      persistState('villa', plotIds, []);
-    }
+  function clearAllSelections() {
+    setPlotIds([]);
+    setVillaIds([]);
+    persistState(category, [], []);
     setRecommendation(null);
     setRouteReport(null);
-    tell(`Cleared selected ${category}s from comparison.`);
+    tell('Cleared all selected properties from comparison.');
   }
 
   // Fetch AI Recommendation whenever selected properties or preferences change
@@ -614,7 +610,7 @@ export default function ComparePropertiesPage({
               </span>
               <button
                 type="button"
-                onClick={clearCurrentCategory}
+                onClick={clearAllSelections}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2 text-xs font-semibold text-[#C6422F] transition hover:border-[#C6422F]"
               >
                 <Trash2 size={13} /> Clear All

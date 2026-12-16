@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import {
+  getSessionCookieOptions,
   SESSION_COOKIE_NAME,
   signSessionToken,
   verifyAdminCredentials,
@@ -10,7 +11,10 @@ import { findSellerByEmail } from '@/lib/seller-store';
 
 const signInSchema = z.object({
   role: z.enum(['seller', 'admin']),
-  email: z.string().trim().email('Enter a valid email address.'),
+  email: z
+    .string()
+    .transform((val) => val.trim().toLowerCase())
+    .pipe(z.string().email('Enter a valid email address.')),
   password: z.string().min(1, 'Enter your password.'),
 });
 
@@ -19,17 +23,8 @@ function buildCookieResponse(
   body: Record<string, unknown>,
   token: string
 ) {
-  const isHttps =
-    req.url.startsWith('https://') ||
-    req.headers.get('x-forwarded-proto') === 'https';
   const res = NextResponse.json(body);
-  res.cookies.set(SESSION_COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: isHttps,
-    path: '/',
-    maxAge: 60 * 60 * 24 * 7,
-  });
+  res.cookies.set(SESSION_COOKIE_NAME, token, getSessionCookieOptions(req));
   return res;
 }
 
