@@ -6,7 +6,12 @@ import {
   signSessionToken,
   validatePasswordStrength,
 } from '@/lib/auth-server';
-import { serverDb } from '@/lib/supabase-server';
+import {
+  isCustomMailerConfigured,
+  sendAuthConfirmationEmail,
+  sendPasswordResetEmail,
+} from '@/lib/mailer';
+import { adminDb, hasSupabaseAdmin, hasSupabaseEnv } from '@/lib/supabase-admin';
 import {
   createLocalUser,
   findUserByEmail,
@@ -32,7 +37,26 @@ const requestSchema = z.discriminatedUnion('mode', [
     email: normalizedEmailSchema,
     password: z.string().min(1, 'Enter your password.'),
   }),
+  z.object({
+    mode: z.literal('password'),
+    password: z.string().min(8, 'Password must be at least 8 characters.'),
+  }),
+  z.object({
+    mode: z.literal('recovery'),
+    email: z.string().trim().email('Enter a valid email address.'),
+  }),
+  z.object({
+    mode: z.literal('resend'),
+    email: z.string().trim().email('Enter a valid email address.'),
+  }),
 ]);
+
+function getRequestOrigin(req: Request): string {
+  const url = new URL(req.url);
+  const proto = req.headers.get('x-forwarded-proto') || url.protocol.replace(':', '');
+  const host = req.headers.get('x-forwarded-host') || req.headers.get('host') || url.host;
+  return `${proto}://${host}`;
+}
 
 export async function POST(req: Request) {
   try {
@@ -45,8 +69,199 @@ export async function POST(req: Request) {
     }
 
     const input = parsed.data;
-    const email = normalizeEmail(input.email);
 
+    if (hasSupabaseEnv()) {
+      if (input.mode === 'signin' || input.mode === 'password') {
+        return NextResponse.json({ useClientSupabase: true });
+      }
+
+      if (!hasSupabaseAdmin() || !isCustomMailerConfigured()) {
+        return NextResponse.json({ useClientSupabase: true });
+      }
+
+      const admin = adminDb();
+      const origin = getRequestOrigin(req);
+
+      if (input.mode === 'signup') {
+        const email = input.email.trim().toLowerCase();
+        const { data, error } = await admin.auth.admin.generateLink({
+          type: 'signup',
+          email,
+          password: input.password,
+          options: {
+            data: { name: input.name.trim() },
+            redirectTo: `${origin}/auth/callback`,
+          },
+        });
+
+        if (error) {
+          const msg = error.message || 'Unable to create account.';
+          if (/already|exists|registered/i.test(msg)) {
+            return NextResponse.json(
+              {
+                error:
+                  'An account with this email already exists. Please sign in or use Forgot password.',
+                code: 'email_exists',
+              },
+              { status: 409 }
+            );
+          }
+          return NextResponse.json({ error: msg }, { status: error.status || 400 });
+        }
+
+        const hashedToken = data.properties?.hashed_token;
+        const confirmUrl = hashedToken
+          ? `${origin}/auth/callback?token_hash=${encodeURIComponent(hashedToken)}&type=signup`
+          : data.properties?.action_link;
+
+        if (!confirmUrl) {
+          return NextResponse.json(
+            { error: 'Account created, but confirmation link could not be generated.' },
+            { status: 500 }
+          );
+        }
+
+        const delivery = await sendAuthConfirmationEmail({
+          to: email,
+          name: input.name.trim(),
+          confirmUrl,
+        });
+
+        if (delivery.status !== 'sent') {
+          return NextResponse.json(
+            {
+              error:
+                delivery.error ||
+                'Account was saved in Supabase Auth, but sending the confirmation email failed. Check your SMTP/Resend configuration.',
+            },
+            { status: 502 }
+          );
+        }
+
+        return NextResponse.json({
+          ok: true,
+          pendingVerification: true,
+          email,
+          message: `Account created! Check ${email} for the confirmation link, then sign in.`,
+        });
+      }
+
+      if (input.mode === 'recovery') {
+        const email = input.email.trim().toLowerCase();
+        const { data, error } = await admin.auth.admin.generateLink({
+          type: 'recovery',
+          email,
+          options: {
+            redirectTo: `${origin}/auth/callback?type=recovery`,
+          },
+        });
+
+        if (error) {
+          if (/not found|user_not_found/i.test(error.message || '')) {
+            return NextResponse.json({
+              ok: true,
+              message:
+                'If an account exists for that email address, a password reset link has been sent.',
+            });
+          }
+          return NextResponse.json({ error: error.message }, { status: error.status || 400 });
+        }
+
+        const hashedToken = data.properties?.hashed_token;
+        const resetUrl = hashedToken
+          ? `${origin}/auth/callback?token_hash=${encodeURIComponent(hashedToken)}&type=recovery`
+          : data.properties?.action_link;
+
+        if (!resetUrl) {
+          return NextResponse.json(
+            { error: 'Password reset link could not be generated.' },
+            { status: 500 }
+          );
+        }
+
+        const delivery = await sendPasswordResetEmail({ to: email, resetUrl });
+        if (delivery.status !== 'sent') {
+          return NextResponse.json(
+            {
+              error:
+                delivery.error ||
+                'Failed to send password reset email. Check your SMTP/Resend configuration.',
+            },
+            { status: 502 }
+          );
+        }
+
+        return NextResponse.json({
+          ok: true,
+          message: `Password reset email sent to ${email}. Open the link in your email to set a new password.`,
+        });
+      }
+
+      // mode === 'resend'
+      const email = input.email.trim().toLowerCase();
+      const { data: listed, error: listErr } = await admin.auth.admin.listUsers({
+        page: 1,
+        perPage: 1000,
+      });
+      if (listErr) {
+        return NextResponse.json({ useClientSupabase: true });
+      }
+      const targetUser = listed.users.find((u) => (u.email || '').toLowerCase() === email);
+      if (!targetUser) {
+        return NextResponse.json(
+          { error: 'No account found for that email address. Please create an account first.' },
+          { status: 404 }
+        );
+      }
+      if (targetUser.email_confirmed_at) {
+        return NextResponse.json(
+          { error: 'This email is already verified. Please sign in.' },
+          { status: 400 }
+        );
+      }
+
+      const { data: linkData, error: linkErr } = await admin.auth.admin.generateLink({
+        type: 'magiclink',
+        email,
+        options: {
+          redirectTo: `${origin}/auth/callback`,
+        },
+      });
+      if (linkErr) {
+        return NextResponse.json({ error: linkErr.message }, { status: linkErr.status || 400 });
+      }
+
+      const hashedToken = linkData.properties?.hashed_token;
+      const confirmUrl = hashedToken
+        ? `${origin}/auth/callback?token_hash=${encodeURIComponent(hashedToken)}&type=magiclink`
+        : linkData.properties?.action_link;
+
+      if (!confirmUrl) {
+        return NextResponse.json(
+          { error: 'Confirmation link could not be generated.' },
+          { status: 500 }
+        );
+      }
+
+      const delivery = await sendAuthConfirmationEmail({
+        to: email,
+        name: (targetUser.user_metadata?.name as string | undefined) || undefined,
+        confirmUrl,
+      });
+      if (delivery.status !== 'sent') {
+        return NextResponse.json(
+          { error: delivery.error || 'Failed to resend confirmation email.' },
+          { status: 502 }
+        );
+      }
+
+      return NextResponse.json({
+        ok: true,
+        message: `Confirmation email resent to ${email}.`,
+      });
+    }
+
+    // Local-only fallback mode (when Supabase env vars are not configured)
     if (input.mode === 'signup') {
       const strength = validatePasswordStrength(input.password);
       if (!strength.valid) {
@@ -175,13 +390,37 @@ export async function POST(req: Request) {
         return res;
       } catch {
         return NextResponse.json(
-          { error: 'Authentication service is temporarily unavailable.' },
-          { status: 503 }
+          { error: 'Sign in as a User first before setting a new password.' },
+          { status: 401 }
         );
       }
+      const updated = updateLocalUserPassword(session.email, input.password);
+      if (!updated) {
+        return NextResponse.json({ error: 'Local user account not found.' }, { status: 404 });
+      }
+      return NextResponse.json({ ok: true });
     }
 
-    return NextResponse.json({ error: 'Invalid email address or password.' }, { status: 401 });
+    if (input.mode === 'resend') {
+      return NextResponse.json({
+        ok: true,
+        message: 'Local accounts do not require email confirmation. You can sign in directly.',
+      });
+    }
+
+    // recovery
+    const exists = findUserByEmail(input.email);
+    if (!exists) {
+      return NextResponse.json(
+        { error: 'No local account found for that email address.' },
+        { status: 404 }
+      );
+    }
+    return NextResponse.json({
+      ok: true,
+      message:
+        'Password recovery links require configured SMTP/Supabase. Sign in and choose "Set new password", or create a new local account.',
+    });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Unable to process account request.' },

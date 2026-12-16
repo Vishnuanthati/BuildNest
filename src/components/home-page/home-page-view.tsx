@@ -85,7 +85,7 @@ export default function HomePageView() {
         const parsed = JSON.parse(raw) as Identity;
         if (parsed?.id) setUser(parsed);
       }
-    } catch {}
+    } catch { }
 
     void fetch('/api/auth/session', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
@@ -100,13 +100,23 @@ export default function HomePageView() {
           });
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     if (!configured) return;
+
+    const search = new URLSearchParams(window.location.search);
+    if (search.get('code') || (search.get('token_hash') && search.get('type'))) {
+      window.location.replace(`/auth/callback${window.location.search}`);
+      return;
+    }
+
     const db = browserDb();
-    void db.auth.getUser().then(async ({ data: { user: u } }) => {
+    async function syncSupabaseUser() {
+      const {
+        data: { user: u },
+      } = await db.auth.getUser();
       if (!u) return;
-      const { data: profile } = await db.from('profiles').select('*').eq('id', u.id).single();
+      const { data: profile } = await db.from('profiles').select('*').eq('id', u.id).maybeSingle();
       const { data: assignments } = await db
         .from('assignments')
         .select('*')
@@ -123,19 +133,28 @@ export default function HomePageView() {
         demo: false,
         email: u.email ?? undefined,
       });
-    });
+    }
+
+    void syncSupabaseUser();
 
     const {
       data: { subscription },
     } = db.auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY') {
-        router.push('/reset-password');
-      } else if (event === 'SIGNED_OUT') {
-        setUser((prev) => (prev?.demo ? prev : null));
+      if (event === 'SIGNED_OUT') {
+        setUser(null);
+      } else if (event === 'PASSWORD_RECOVERY') {
+        void syncSupabaseUser();
+        setModal({
+          kind: 'auth',
+          promptNote: 'Reset link verified. Choose Set new password below to update your password.',
+        });
+      } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        void syncSupabaseUser();
       }
     });
+
     return () => subscription.unsubscribe();
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     const hash = window.location.hash.replace(/^#/, '');
@@ -209,12 +228,12 @@ export default function HomePageView() {
   }
 
   async function handleSignOut() {
-    await fetch('/api/auth/session', { method: 'DELETE' }).catch(() => {});
+    await fetch('/api/auth/session', { method: 'DELETE' }).catch(() => { });
     try {
       sessionStorage.removeItem(DEMO_IDENTITY_KEY);
-    } catch {}
+    } catch { }
     if (user && !user.demo && configured) {
-      await browserDb().auth.signOut().catch(() => {});
+      await browserDb().auth.signOut().catch(() => { });
     }
     setUser(null);
     setToast('Signed out.');
@@ -232,7 +251,7 @@ export default function HomePageView() {
           .from('profiles')
           .select('*')
           .eq('id', sbUser.id)
-          .single();
+          .maybeSingle();
         const { data: assignments } = await db
           .from('assignments')
           .select('*')
@@ -253,11 +272,11 @@ export default function HomePageView() {
       if (resolvedUser.demo) {
         try {
           sessionStorage.setItem(DEMO_IDENTITY_KEY, JSON.stringify(resolvedUser));
-        } catch {}
+        } catch { }
       } else {
         try {
           sessionStorage.removeItem(DEMO_IDENTITY_KEY);
-        } catch {}
+        } catch { }
       }
     }
 
@@ -376,9 +395,8 @@ export default function HomePageView() {
             aria-modal="true"
             aria-label={modal.kind === 'auth' ? 'Sign in' : 'Dialog'}
             onClick={(e) => e.stopPropagation()}
-            className={`relative my-auto w-full rounded-3xl border border-[#CFE3E0] bg-[#EAF4F2] text-[#152423] shadow-2xl ${
-              modal.kind === 'auth' ? 'max-w-[500px] overflow-hidden bg-white p-0' : 'max-w-lg p-7'
-            }`}
+            className={`relative my-auto w-full rounded-3xl border border-[#CFE3E0] bg-[#EAF4F2] text-[#152423] shadow-2xl ${modal.kind === 'auth' ? 'max-w-[500px] overflow-hidden bg-white p-0' : 'max-w-lg p-7'
+              }`}
           >
             <button
               onClick={() => {
