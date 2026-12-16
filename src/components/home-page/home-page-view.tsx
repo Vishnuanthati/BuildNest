@@ -76,10 +76,20 @@ export default function HomePageView() {
       .catch(() => {});
 
     if (!configured) return;
+
+    const search = new URLSearchParams(window.location.search);
+    if (search.get('code') || (search.get('token_hash') && search.get('type'))) {
+      window.location.replace(`/auth/callback${window.location.search}`);
+      return;
+    }
+
     const db = browserDb();
-    void db.auth.getUser().then(async ({ data: { user: u } }) => {
+    async function syncSupabaseUser() {
+      const {
+        data: { user: u },
+      } = await db.auth.getUser();
       if (!u) return;
-      const { data: profile } = await db.from('profiles').select('*').eq('id', u.id).single();
+      const { data: profile } = await db.from('profiles').select('*').eq('id', u.id).maybeSingle();
       const { data: assignments } = await db
         .from('assignments')
         .select('*')
@@ -92,7 +102,27 @@ export default function HomePageView() {
         demo: false,
         email: u.email ?? undefined,
       });
+    }
+
+    void syncSupabaseUser();
+
+    const {
+      data: { subscription },
+    } = db.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        setUser(null);
+      } else if (event === 'PASSWORD_RECOVERY') {
+        void syncSupabaseUser();
+        setModal({
+          kind: 'auth',
+          promptNote: 'Reset link verified. Choose Set new password below to update your password.',
+        });
+      } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        void syncSupabaseUser();
+      }
     });
+
+    return () => subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -190,7 +220,7 @@ export default function HomePageView() {
           .from('profiles')
           .select('*')
           .eq('id', sbUser.id)
-          .single();
+          .maybeSingle();
         const { data: assignments } = await db
           .from('assignments')
           .select('*')

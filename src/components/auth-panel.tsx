@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, ArrowUpRight, CheckCircle2, MailCheck } from 'lucide-react';
 import { browserDb, configured } from '@/lib/supabase-browser';
 
 export type Identity = {
@@ -11,6 +11,49 @@ export type Identity = {
   demo: boolean;
   email?: string;
 };
+
+type AuthMode = 'signin' | 'signup' | 'recovery' | 'password';
+
+function formatAuthError(err: unknown, fallback: string): { message: string; unconfirmed?: boolean } {
+  const anyErr = err as { message?: string; code?: string; status?: number } | null;
+  const raw = anyErr?.message || (err instanceof Error ? err.message : fallback);
+  const code = anyErr?.code || '';
+
+  if (
+    code === 'over_email_send_rate_limit' ||
+    anyErr?.status === 429 ||
+    /rate limit/i.test(raw)
+  ) {
+    return {
+      message:
+        'Supabase email rate limit reached (2 emails/hour on its built-in mailer). Confirmation/reset mail could not be sent and new signups are blocked until Custom SMTP is configured in Supabase Authentication settings (or SUPABASE_SERVICE_ROLE_KEY + SMTP/RESEND_API_KEY in .env.local).',
+    };
+  }
+
+  if (/error sending (confirmation|recovery|magic link)/i.test(raw) || /smtp/i.test(raw)) {
+    return {
+      message:
+        'Supabase could not send the email through its mailer. Configure Custom SMTP in Supabase Dashboard -> Authentication -> SMTP Settings (or add SUPABASE_SERVICE_ROLE_KEY and SMTP/RESEND_API_KEY in .env.local).',
+    };
+  }
+
+  if (code === 'email_not_confirmed' || /email not confirmed/i.test(raw)) {
+    return {
+      message:
+        'Your email address is not verified yet. Check your inbox or click "Resend confirmation email" below.',
+      unconfirmed: true,
+    };
+  }
+
+  if (/auth session missing/i.test(raw)) {
+    return {
+      message:
+        'Open the password reset link from your email first (or sign in) before setting a new password.',
+    };
+  }
+
+  return { message: raw || fallback };
+}
 
 export default function AuthPanel({
   onDone,
@@ -24,13 +67,72 @@ export default function AuthPanel({
   promptNote?: string;
 }) {
   const [role, setRole] = useState<'seller' | 'admin' | 'buyer'>('buyer');
-  const [mode, setMode] = useState<'signin' | 'signup' | 'recovery' | 'password'>('signin');
+  const [mode, setMode] = useState<AuthMode>('signin');
+  const [emailInput, setEmailInput] = useState('');
+  const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const search = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+
+    const urlError = search.get('error') || hashParams.get('error');
+    const urlErrorDesc =
+      search.get('error_description') || hashParams.get('error_description');
+    const urlMode = search.get('mode');
+    const urlType = search.get('type') || hashParams.get('type');
+    const verified = search.get('verified');
+
+    if (urlError) {
+      setRole('buyer');
+      if (urlError === 'not_configured') {
+        setError('Supabase environment variables are not configured.');
+      } else if (urlErrorDesc) {
+        setError(urlErrorDesc);
+      } else {
+        setError(
+          'Email verification or reset link could not be completed (it may have expired or been opened in another browser). Try signing in or requesting a new link.'
+        );
+      }
+    } else if (urlMode === 'password' || urlType === 'recovery') {
+      setRole('buyer');
+      setMode('password');
+      setNotice('Reset link verified. Enter your new password below.');
+    } else if (verified === '1') {
+      setRole('buyer');
+      setNotice('Email verified! You can sign in below or continue to your workspace.');
+    }
+
+    if (!configured) return;
+
+    const {
+      data: { subscription },
+    } = browserDb().auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setRole('buyer');
+        setMode('password');
+        setError('');
+        setNotice('Recovery session verified. Enter your new password below.');
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  function switchMode(nextMode: AuthMode) {
+    setMode(nextMode);
+    setError('');
+    setNotice('');
+  }
 
   async function signInWithGoogle() {
     setBusy(true);
     setError('');
+    setNotice('');
     try {
       if (configured) {
         const { error } = await browserDb().auth.signInWithOAuth({
@@ -60,10 +162,63 @@ export default function AuthPanel({
     }
   }
 
+  async function handleResendConfirmation() {
+    const targetEmail = (pendingVerificationEmail || emailInput).trim();
+    if (!targetEmail) {
+      setError('Enter your email address first so we can resend the confirmation email.');
+      return;
+    }
+
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const serverRes = await fetch('/api/auth/user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'resend', email: targetEmail }),
+      });
+      const serverJson = (await serverRes.json().catch(() => ({}))) as {
+        useClientSupabase?: boolean;
+        message?: string;
+        error?: string;
+      };
+
+      if (!serverRes.ok) {
+        throw new Error(serverJson.error || 'Unable to resend confirmation email.');
+      }
+
+      if (!serverJson.useClientSupabase) {
+        const msg = serverJson.message || `Confirmation email resent to ${targetEmail}.`;
+        setNotice(msg);
+        tell(msg);
+        return;
+      }
+
+      const db = browserDb();
+      const { error: resendErr } = await db.auth.resend({
+        type: 'signup',
+        email: targetEmail,
+        options: { emailRedirectTo: `${location.origin}/auth/callback` },
+      });
+      if (resendErr) throw resendErr;
+
+      const msg = `Confirmation email resent to ${targetEmail}. Check your inbox and spam folder.`;
+      setNotice(msg);
+      tell(msg);
+    } catch (e) {
+      const formatted = formatAuthError(e, 'Unable to resend confirmation email.');
+      setError(formatted.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submitRoleSignIn(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true);
     setError('');
+    setNotice('');
     try {
       const data = new FormData(e.currentTarget);
       const email = String(data.get('email') ?? '').trim();
@@ -97,10 +252,11 @@ export default function AuthPanel({
     e.preventDefault();
     setBusy(true);
     setError('');
+    setNotice('');
     try {
       const data = new FormData(e.currentTarget);
       const name = String(data.get('name') ?? '').trim();
-      const email = String(data.get('email') ?? '').trim();
+      const email = String(data.get('email') ?? emailInput).trim();
       const password = String(data.get('password') ?? '');
 
       if (!configured) {
@@ -113,8 +269,11 @@ export default function AuthPanel({
         if (!res.ok) throw new Error(json.error || 'Unable to complete request.');
 
         if (mode === 'recovery') {
-          tell(json.message || 'Recovery guidance shown.');
+          const msg = json.message || 'Recovery guidance shown.';
+          setNotice(msg);
+          tell(msg);
         } else if (mode === 'password') {
+          setNotice('Password updated. You can now sign in with your new password.');
           tell('Password updated.');
           setMode('signin');
         } else {
@@ -130,34 +289,113 @@ export default function AuthPanel({
         return;
       }
 
-      const db = browserDb();
-      const response =
-        mode === 'signup'
-          ? await db.auth.signUp({
-              email,
-              password,
-              options: {
-                data: { name },
-                emailRedirectTo: `${location.origin}/auth/callback`,
-              },
-            })
-          : mode === 'recovery'
-          ? await db.auth.resetPasswordForEmail(email, {
-              redirectTo: `${location.origin}/auth/callback`,
-            })
-          : mode === 'password'
-          ? await db.auth.updateUser({ password })
-          : await db.auth.signInWithPassword({ email, password });
-      if (response.error) throw response.error;
-      if (mode === 'signup') tell('Check your email to verify your account, then sign in.');
-      else if (mode === 'recovery') {
-        tell('Password reset email requested. Follow the link, then choose Set new password.');
-      } else {
-        tell(mode === 'password' ? 'Password updated.' : 'Signed in.');
-        onDone();
+      if (mode === 'signup' || mode === 'recovery') {
+        const serverRes = await fetch('/api/auth/user', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode, name, email, password }),
+        });
+        const serverJson = (await serverRes.json().catch(() => ({}))) as {
+          useClientSupabase?: boolean;
+          message?: string;
+          error?: string;
+        };
+
+        if (!serverRes.ok) {
+          throw new Error(serverJson.error || 'Unable to complete request.');
+        }
+
+        if (!serverJson.useClientSupabase) {
+          const msg =
+            serverJson.message ||
+            (mode === 'signup'
+              ? `Account created! Check ${email} to verify your email, then sign in.`
+              : `Password reset email sent to ${email}.`);
+          if (mode === 'signup') setPendingVerificationEmail(email);
+          setNotice(msg);
+          tell(msg);
+          return;
+        }
       }
+
+      const db = browserDb();
+
+      if (mode === 'signup') {
+        const response = await db.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { name },
+            emailRedirectTo: `${location.origin}/auth/callback`,
+          },
+        });
+        if (response.error) throw response.error;
+
+        if (response.data?.session) {
+          tell('Account created and signed in.');
+          onDone();
+          return;
+        }
+
+        if (
+          response.data?.user &&
+          Array.isArray(response.data.user.identities) &&
+          response.data.user.identities.length === 0
+        ) {
+          setPendingVerificationEmail(email);
+          throw new Error(
+            'An account with this email already exists. Please sign in, use Forgot password, or resend the confirmation email.'
+          );
+        }
+
+        setPendingVerificationEmail(email);
+        const msg = `Account created! Check ${email} for the confirmation link, then sign in.`;
+        setNotice(msg);
+        tell(msg);
+        return;
+      }
+
+      if (mode === 'recovery') {
+        const response = await db.auth.resetPasswordForEmail(email, {
+          redirectTo: `${location.origin}/auth/callback?type=recovery`,
+        });
+        if (response.error) throw response.error;
+
+        const msg = `Password reset email requested for ${email}. Open the link in your email to set a new password.`;
+        setNotice(msg);
+        tell(msg);
+        return;
+      }
+
+      if (mode === 'password') {
+        const { data: sessionData } = await db.auth.getSession();
+        if (!sessionData.session) {
+          throw new Error(
+            'Open the password reset link from your email first (or sign in) before setting a new password.'
+          );
+        }
+        const response = await db.auth.updateUser({ password });
+        if (response.error) throw response.error;
+        if (typeof window !== 'undefined' && window.location.pathname === '/auth') {
+          window.history.replaceState({}, '', '/auth');
+        }
+        tell('Password updated.');
+        onDone();
+        return;
+      }
+
+      // mode === 'signin'
+      const response = await db.auth.signInWithPassword({ email, password });
+      if (response.error) throw response.error;
+      tell('Signed in.');
+      onDone();
     } catch (e) {
-      setError((e as Error).message);
+      const formatted = formatAuthError(e, 'Unable to complete authentication request.');
+      if (formatted.unconfirmed) {
+        const email = emailInput.trim();
+        if (email) setPendingVerificationEmail(email);
+      }
+      setError(formatted.message);
     } finally {
       setBusy(false);
     }
@@ -190,6 +428,10 @@ export default function AuthPanel({
           ? 'Seller Sign In'
           : mode === 'signup'
           ? 'Create Buyer Account'
+          : mode === 'recovery'
+          ? 'Reset Password'
+          : mode === 'password'
+          ? 'Set New Password'
           : 'Buyer Sign In'}
       </h2>
       <p className="muted">
@@ -197,6 +439,10 @@ export default function AuthPanel({
           ? 'Sign in with administrator credentials to verify seller requests.'
           : role === 'seller'
           ? 'Sign in with your approved seller email and password.'
+          : mode === 'recovery'
+          ? 'Enter your registered email address to receive a password reset link.'
+          : mode === 'password'
+          ? 'Enter a new password (at least 8 characters) for your account.'
           : 'Sign in as a buyer/member to explore properties, save designs, and request site visits.'}
       </p>
 
@@ -212,6 +458,7 @@ export default function AuthPanel({
           onClick={() => {
             setRole('buyer');
             setError('');
+            setNotice('');
           }}
           className={`rounded-lg py-2.5 text-xs font-semibold transition ${
             role === 'buyer'
@@ -228,6 +475,7 @@ export default function AuthPanel({
           onClick={() => {
             setRole('seller');
             setError('');
+            setNotice('');
           }}
           className={`rounded-lg py-2.5 text-xs font-semibold transition ${
             role === 'seller'
@@ -244,6 +492,7 @@ export default function AuthPanel({
           onClick={() => {
             setRole('admin');
             setError('');
+            setNotice('');
           }}
           className={`rounded-lg py-2.5 text-xs font-semibold transition ${
             role === 'admin'
@@ -328,6 +577,8 @@ export default function AuthPanel({
                   type="email"
                   required
                   autoComplete="email"
+                  value={emailInput}
+                  onChange={(e) => setEmailInput(e.target.value)}
                   placeholder="you@example.com"
                 />
               </label>
@@ -345,10 +596,30 @@ export default function AuthPanel({
                 />
               </label>
             )}
+            {notice && (
+              <div
+                role="status"
+                className="mb-3 flex items-start gap-2 rounded-xl border border-[#0e8c84]/35 bg-[#eaf4f2] px-3.5 py-2.5 text-xs font-medium text-[#152423]"
+              >
+                <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#0e8c84]" />
+                <span>{notice}</span>
+              </div>
+            )}
             {error && (
               <p className="error" role="alert">
                 {error}
               </p>
+            )}
+            {configured && pendingVerificationEmail && (mode === 'signup' || mode === 'signin') && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={handleResendConfirmation}
+                className="mb-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#cfe3e0] bg-[#eaf4f2] px-3.5 py-2 text-xs font-semibold text-[#0e8c84] transition hover:border-[#0e8c84] disabled:opacity-60"
+              >
+                <MailCheck size={14} />
+                Resend confirmation email to {pendingVerificationEmail}
+              </button>
             )}
             <button className="button primary full" disabled={busy}>
               {busy
@@ -364,15 +635,27 @@ export default function AuthPanel({
             </button>
           </form>
           <div className="auth-links">
-            <button type="button" onClick={() => setMode(mode === 'signup' ? 'signin' : 'signup')}>
+            <button
+              type="button"
+              onClick={() => switchMode(mode === 'signup' ? 'signin' : 'signup')}
+            >
               {mode === 'signup' ? 'Already have an account? Sign in' : 'Create an account'}
             </button>
-            <button type="button" onClick={() => setMode('recovery')}>
-              Forgot password?
-            </button>
-            <button type="button" onClick={() => setMode('password')}>
-              Set new password
-            </button>
+            {mode !== 'recovery' && (
+              <button type="button" onClick={() => switchMode('recovery')}>
+                Forgot password?
+              </button>
+            )}
+            {mode !== 'signin' && (
+              <button type="button" onClick={() => switchMode('signin')}>
+                Back to sign in
+              </button>
+            )}
+            {mode !== 'password' && (
+              <button type="button" onClick={() => switchMode('password')}>
+                Set new password
+              </button>
+            )}
           </div>
         </>
       )}
