@@ -216,65 +216,36 @@ BuildVista Team`;
   return sendTransactionalEmail({ to: params.to, subject, text, html });
 }
 
-export async function sendPasswordResetEmail(params: {
+async function deliverEmail(params: {
   to: string;
-  resetUrl: string;
-}) {
-  const subject = 'Reset your BuildVista password';
-  const text = `Hi,
-
-We received a request to reset the password for your BuildVista account. Open the link below to set a new password:
-
-${params.resetUrl}
-
-If you did not request a password reset, you can safely ignore this email.
-
-Regards,
-BuildVista Team`;
-
-  const html = `<p>Hi,</p>
-<p>We received a request to reset the password for your BuildVista account. Click the link below to set a new password:</p>
-<p><a href="${params.resetUrl}">Reset your password</a></p>
-<p>If the button does not work, copy and paste this link into your browser:</p>
-<p>${params.resetUrl}</p>
-<p>If you did not request a password reset, you can safely ignore this email.</p>`;
-
-  return sendTransactionalEmail({ to: params.to, subject, text, html });
-}
-
-export async function sendSellerDecisionEmail(params: {
-  to: string;
-  sellerName: string;
-  decision: 'Accepted' | 'Declined';
+  subject: string;
+  text: string;
+  html?: string;
+  outboxMeta?: Record<string, unknown>;
 }): Promise<EmailNotificationMeta> {
-  const email =
-    params.decision === 'Accepted'
-      ? buildApprovalEmail(params.sellerName)
-      : buildDeclinedEmail(params.sellerName);
   const sentAt = new Date().toISOString();
-
   const delivery = await sendTransactionalEmail({
     to: params.to,
-    subject: email.subject,
-    text: email.text,
+    subject: params.subject,
+    text: params.text,
+    html: params.html,
   });
 
   if (delivery.status === 'sent' || delivery.status === 'failed') {
     return {
       status: delivery.status,
       provider: delivery.provider,
-      subject: email.subject,
+      subject: params.subject,
       sentAt,
       ...(delivery.error ? { error: delivery.error } : {}),
     };
   }
 
-  // 3. Fallback: persist exact notification to local server outbox when no email provider env is set
   appendLocalOutbox({
     to: params.to,
-    subject: email.subject,
-    text: email.text,
-    decision: params.decision,
+    subject: params.subject,
+    text: params.text,
+    ...(params.outboxMeta ?? {}),
     sentAt,
   });
 
@@ -306,10 +277,10 @@ export async function sendSellerDecisionEmail(params: {
 
 export async function sendPasswordResetEmail(params: {
   to: string;
-  recipientName: string;
   resetUrl: string;
+  recipientName?: string;
 }): Promise<EmailNotificationMeta> {
-  const email = buildPasswordResetEmail(params.recipientName, params.resetUrl);
+  const email = buildPasswordResetEmail(params.recipientName || 'there', params.resetUrl);
   return deliverEmail({
     to: params.to,
     subject: email.subject,

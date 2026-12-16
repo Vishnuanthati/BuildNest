@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import {
   getSessionCookieOptions,
+  getSessionUser,
   SESSION_COOKIE_NAME,
   signSessionToken,
   validatePasswordStrength,
@@ -12,11 +13,13 @@ import {
   sendPasswordResetEmail,
 } from '@/lib/mailer';
 import { adminDb, hasSupabaseAdmin, hasSupabaseEnv } from '@/lib/supabase-admin';
+import { serverDb } from '@/lib/supabase-server';
 import {
   createLocalUser,
   findUserByEmail,
   normalizeEmail,
   syncPasswordAccountFromAuth,
+  updateLocalUserPassword,
   verifyLocalUserCredentials,
 } from '@/lib/user-store';
 
@@ -31,6 +34,7 @@ const requestSchema = z.discriminatedUnion('mode', [
     name: z.string().trim().min(1, 'Enter your name.').max(80),
     email: normalizedEmailSchema,
     password: z.string().min(8, 'Password must be at least 8 characters.'),
+    directSession: z.boolean().optional(),
   }),
   z.object({
     mode: z.literal('signin'),
@@ -69,9 +73,10 @@ export async function POST(req: Request) {
     }
 
     const input = parsed.data;
+    const useDirectSession = input.mode === 'signup' && Boolean(input.directSession);
 
-    if (hasSupabaseEnv()) {
-      if (input.mode === 'signin' || input.mode === 'password') {
+    if (hasSupabaseEnv() && input.mode !== 'signin' && !useDirectSession) {
+      if (input.mode === 'password') {
         return NextResponse.json({ useClientSupabase: true });
       }
 
@@ -263,6 +268,7 @@ export async function POST(req: Request) {
 
     // Local-only fallback mode (when Supabase env vars are not configured)
     if (input.mode === 'signup') {
+      const email = normalizeEmail(input.email);
       const strength = validatePasswordStrength(input.password);
       if (!strength.valid) {
         return NextResponse.json(
@@ -307,91 +313,115 @@ export async function POST(req: Request) {
       return res;
     }
 
-    // mode === 'signin'
-    const localRecord = findUserByEmail(email);
-    if (localRecord) {
-      if (localRecord.provider === 'google' && !localRecord.passwordHash) {
-        return NextResponse.json(
-          {
-            error:
-              'This email is registered with Google Sign In. Click "Continue with Google" to access your account.',
-          },
-          { status: 400 }
-        );
-      }
+    if (input.mode === 'signin') {
+      const email = normalizeEmail(input.email);
+      const localRecord = findUserByEmail(email);
+      if (localRecord) {
+        if (localRecord.provider === 'google' && !localRecord.passwordHash) {
+          return NextResponse.json(
+            {
+              error:
+                'This email is registered with Google Sign In. Click "Continue with Google" to access your account.',
+            },
+            { status: 400 }
+          );
+        }
 
-      const verified = verifyLocalUserCredentials(email, input.password);
-      if (!verified) {
-        return NextResponse.json(
-          { error: 'Invalid email address or password.' },
-          { status: 401 }
-        );
-      }
-
-      const user = {
-        id: verified.id,
-        name: verified.name,
-        email: verified.email,
-        role: 'buyer' as const,
-      };
-      const token = signSessionToken(user);
-      const res = NextResponse.json({ user });
-      res.cookies.set(SESSION_COOKIE_NAME, token, getSessionCookieOptions(req));
-      return res;
-    }
-
-    // If no local record exists yet and Supabase is configured, authenticate against Supabase
-    if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-      try {
-        const db = await serverDb();
-        const { data, error } = await db.auth.signInWithPassword({
-          email,
-          password: input.password,
-        });
-
-        if (error || !data.user) {
-          const rawMsg = error?.message || '';
-          if (/email not confirmed/i.test(rawMsg)) {
-            return NextResponse.json(
-              {
-                error:
-                  'Please confirm your email address via the link sent to your inbox, or use Forgot Password to reset access.',
-              },
-              { status: 403 }
-            );
-          }
+        const verified = verifyLocalUserCredentials(email, input.password);
+        if (!verified) {
           return NextResponse.json(
             { error: 'Invalid email address or password.' },
             { status: 401 }
           );
         }
 
-        const displayName =
-          String(data.user.user_metadata?.name || data.user.user_metadata?.full_name || '').trim() ||
-          email.split('@')[0] ||
-          'Member';
-
-        const synced = syncPasswordAccountFromAuth({
-          id: data.user.id,
-          name: displayName,
-          email,
-          password: input.password,
-        });
-
         const user = {
-          id: synced.id,
-          name: synced.name,
-          email: synced.email,
+          id: verified.id,
+          name: verified.name,
+          email: verified.email,
           role: 'buyer' as const,
         };
         const token = signSessionToken(user);
         const res = NextResponse.json({ user });
         res.cookies.set(SESSION_COOKIE_NAME, token, getSessionCookieOptions(req));
         return res;
-      } catch {
+      }
+
+      // If no local record exists yet and Supabase is configured, authenticate against Supabase
+      if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+        try {
+          const db = await serverDb();
+          const { data, error } = await db.auth.signInWithPassword({
+            email,
+            password: input.password,
+          });
+
+          if (error || !data.user) {
+            const rawMsg = error?.message || '';
+            if (/email not confirmed/i.test(rawMsg)) {
+              return NextResponse.json(
+                {
+                  error:
+                    'Please confirm your email address via the link sent to your inbox, or use Forgot Password to reset access.',
+                },
+                { status: 403 }
+              );
+            }
+            return NextResponse.json(
+              { error: 'Invalid email address or password.' },
+              { status: 401 }
+            );
+          }
+
+          const displayName =
+            String(data.user.user_metadata?.name || data.user.user_metadata?.full_name || '').trim() ||
+            email.split('@')[0] ||
+            'Member';
+
+          const synced = syncPasswordAccountFromAuth({
+            id: data.user.id,
+            name: displayName,
+            email,
+            password: input.password,
+          });
+
+          const user = {
+            id: synced.id,
+            name: synced.name,
+            email: synced.email,
+            role: 'buyer' as const,
+          };
+          const token = signSessionToken(user);
+          const res = NextResponse.json({ user });
+          res.cookies.set(SESSION_COOKIE_NAME, token, getSessionCookieOptions(req));
+          return res;
+        } catch {
+          return NextResponse.json(
+            { error: 'Invalid email address or password.' },
+            { status: 401 }
+          );
+        }
+      }
+
+      return NextResponse.json(
+        { error: 'Invalid email address or password.' },
+        { status: 401 }
+      );
+    }
+
+    if (input.mode === 'password') {
+      const session = await getSessionUser();
+      if (!session) {
         return NextResponse.json(
           { error: 'Sign in as a User first before setting a new password.' },
           { status: 401 }
+        );
+      }
+      const strength = validatePasswordStrength(input.password);
+      if (!strength.valid) {
+        return NextResponse.json(
+          { error: strength.error || 'Please choose a stronger password.' },
+          { status: 400 }
         );
       }
       const updated = updateLocalUserPassword(session.email, input.password);
@@ -409,7 +439,7 @@ export async function POST(req: Request) {
     }
 
     // recovery
-    const exists = findUserByEmail(input.email);
+    const exists = findUserByEmail(normalizeEmail(input.email));
     if (!exists) {
       return NextResponse.json(
         { error: 'No local account found for that email address.' },
@@ -418,8 +448,7 @@ export async function POST(req: Request) {
     }
     return NextResponse.json({
       ok: true,
-      message:
-        'Password recovery links require configured SMTP/Supabase. Sign in and choose "Set new password", or create a new local account.',
+      message: 'Use the Forgot Password flow to receive a password reset link by email.',
     });
   } catch (err) {
     return NextResponse.json(

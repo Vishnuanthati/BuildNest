@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowRight, ArrowUpRight, CheckCircle2, MailCheck } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CheckCircle2, Eye, EyeOff, MailCheck } from 'lucide-react';
 import { browserDb, configured } from '@/lib/supabase-browser';
 
 export type Identity = {
@@ -73,8 +73,16 @@ export default function AuthPanel({
   const [emailInput, setEmailInput] = useState('');
   const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(initialError);
   const [notice, setNotice] = useState('');
+  const [devResetUrl, setDevResetUrl] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    if (initialError) {
+      setError(initialError);
+    }
+  }, [initialError]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -129,6 +137,7 @@ export default function AuthPanel({
     setMode(nextMode);
     setError('');
     setNotice('');
+    setDevResetUrl('');
   }
 
   async function signInWithGoogle() {
@@ -140,7 +149,7 @@ export default function AuthPanel({
         const { error: oauthErr } = await browserDb().auth.signInWithOAuth({
           provider: 'google',
           options: {
-            redirectTo: `${window.location.origin}/auth/callback`,
+            redirectTo: `${window.location.origin}/auth/callback?next=%2F`,
             queryParams: {
               prompt: 'select_account',
             },
@@ -260,141 +269,156 @@ export default function AuthPanel({
     setBusy(true);
     setError('');
     setNotice('');
+    setDevResetUrl('');
     try {
       const data = new FormData(e.currentTarget);
       const name = String(data.get('name') ?? '').trim();
-      const email = String(data.get('email') ?? emailInput).trim();
+      const email = String(data.get('email') ?? emailInput).trim().toLowerCase();
       const password = String(data.get('password') ?? '');
 
       if (mode === 'recovery') {
         const res = await fetch('/api/auth/forgot-password', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mode, name, email, password }),
+          body: JSON.stringify({ email }),
         });
-        const json = await res.json();
+        const json = (await res.json()) as {
+          error?: string;
+          message?: string;
+          devResetUrl?: string;
+        };
         if (!res.ok) throw new Error(json.error || 'Unable to complete request.');
-
-        if (mode === 'recovery') {
-          const msg = json.message || 'Recovery guidance shown.';
-          setNotice(msg);
-          tell(msg);
-        } else if (mode === 'password') {
-          setNotice('Password updated. You can now sign in with your new password.');
-          tell('Password updated.');
-          setMode('signin');
-        } else {
-          tell(mode === 'signup' ? 'Account created and signed in.' : 'Signed in.');
-          onDone({
-            id: json.user.id,
-            name: json.user.name,
-            role: 'buyer',
-            demo: false,
-            email: json.user.email,
-          });
+        const msg =
+          json.message || 'Password reset link has been sent to your registered email address.';
+        if (json.devResetUrl) {
+          setDevResetUrl(json.devResetUrl);
         }
+        setNotice(msg);
+        tell(msg);
         return;
       }
 
-      if (mode === 'signup' || mode === 'recovery') {
+      if (mode === 'signin') {
+        const res = await fetch('/api/auth/user', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: 'signin', email, password }),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || 'Invalid email address or password.');
+        tell('Signed in.');
+        onDone({
+          id: json.user.id,
+          name: json.user.name,
+          role: 'buyer',
+          demo: false,
+          email: json.user.email,
+        });
+        return;
+      }
+
+      if (mode === 'signup') {
         const serverRes = await fetch('/api/auth/user', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mode, name, email, password }),
+          body: JSON.stringify({
+            mode: 'signup',
+            name,
+            email,
+            password,
+            directSession: !configured,
+          }),
         });
         const serverJson = (await serverRes.json().catch(() => ({}))) as {
           useClientSupabase?: boolean;
           message?: string;
           error?: string;
+          user?: { id: string; name: string; email: string };
         };
 
         if (!serverRes.ok) {
-          throw new Error(serverJson.error || 'Unable to complete request.');
+          throw new Error(serverJson.error || 'Unable to create account.');
         }
 
-        if (!serverJson.useClientSupabase) {
-          const msg =
-            serverJson.message ||
-            (mode === 'signup'
-              ? `Account created! Check ${email} to verify your email, then sign in.`
-              : `Password reset email sent to ${email}.`);
-          if (mode === 'signup') setPendingVerificationEmail(email);
-          setNotice(msg);
-          tell(msg);
+        if (serverJson.user) {
+          tell('Account created and signed in.');
+          onDone({
+            id: serverJson.user.id,
+            name: serverJson.user.name,
+            role: 'buyer',
+            demo: false,
+            email: serverJson.user.email,
+          });
           return;
         }
+
+        if (serverJson.useClientSupabase) {
+          const directRes = await fetch('/api/auth/user', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              mode: 'signup',
+              name,
+              email,
+              password,
+              directSession: true,
+            }),
+          });
+          const directJson = (await directRes.json().catch(() => ({}))) as {
+            error?: string;
+            user?: { id: string; name: string; email: string };
+          };
+          if (!directRes.ok || !directJson.user) {
+            throw new Error(directJson.error || 'Unable to create account.');
+          }
+          tell('Account created and signed in.');
+          onDone({
+            id: directJson.user.id,
+            name: directJson.user.name,
+            role: 'buyer',
+            demo: false,
+            email: directJson.user.email,
+          });
+          return;
+        }
+
+        const msg =
+          serverJson.message ||
+          `Account created! Check ${email} to verify your email, then sign in.`;
+        setPendingVerificationEmail(email);
+        setNotice(msg);
+        tell(msg);
+        return;
+      }
+
+      // mode === 'password'
+      if (!configured) {
+        const res = await fetch('/api/auth/user', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: 'password', password }),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || 'Unable to update password.');
+        setNotice('Password updated. You can now sign in with your new password.');
+        tell('Password updated.');
+        setMode('signin');
+        return;
       }
 
       const db = browserDb();
-
-      if (mode === 'signup') {
-        const response = await db.auth.signUp({
-          email,
-          password,
-          options: {
-            data: { name },
-            emailRedirectTo: `${location.origin}/auth/callback`,
-          },
-        });
-        if (response.error) throw response.error;
-
-        if (response.data?.session) {
-          tell('Account created and signed in.');
-          onDone();
-          return;
-        }
-
-        if (
-          response.data?.user &&
-          Array.isArray(response.data.user.identities) &&
-          response.data.user.identities.length === 0
-        ) {
-          setPendingVerificationEmail(email);
-          throw new Error(
-            'An account with this email already exists. Please sign in, use Forgot password, or resend the confirmation email.'
-          );
-        }
-
-        setPendingVerificationEmail(email);
-        const msg = `Account created! Check ${email} for the confirmation link, then sign in.`;
-        setNotice(msg);
-        tell(msg);
-        return;
+      const { data: sessionData } = await db.auth.getSession();
+      if (!sessionData.session) {
+        throw new Error(
+          'Open the password reset link from your email first (or sign in) before setting a new password.'
+        );
       }
-
-      if (mode === 'recovery') {
-        const response = await db.auth.resetPasswordForEmail(email, {
-          redirectTo: `${location.origin}/auth/callback?type=recovery`,
-        });
-        if (response.error) throw response.error;
-
-        const msg = `Password reset email requested for ${email}. Open the link in your email to set a new password.`;
-        setNotice(msg);
-        tell(msg);
-        return;
-      }
-
-      if (mode === 'password') {
-        const { data: sessionData } = await db.auth.getSession();
-        if (!sessionData.session) {
-          throw new Error(
-            'Open the password reset link from your email first (or sign in) before setting a new password.'
-          );
-        }
-        const response = await db.auth.updateUser({ password });
-        if (response.error) throw response.error;
-        if (typeof window !== 'undefined' && window.location.pathname === '/auth') {
-          window.history.replaceState({}, '', '/auth');
-        }
-        tell('Password updated.');
-        onDone();
-        return;
-      }
-
-      // mode === 'signin'
-      const response = await db.auth.signInWithPassword({ email, password });
+      const response = await db.auth.updateUser({ password });
       if (response.error) throw response.error;
-      tell('Signed in.');
+      if (typeof window !== 'undefined' && window.location.pathname === '/auth') {
+        window.history.replaceState({}, '', '/auth');
+      }
+      tell('Password updated.');
       onDone();
     } catch (e) {
       const formatted = formatAuthError(e, 'Unable to complete authentication request.');
@@ -593,25 +617,53 @@ export default function AuthPanel({
               </label>
             )}
             {mode !== 'recovery' && (
-              <label>
-                Password
-                <input
-                  name="password"
-                  type="password"
-                  minLength={8}
-                  required
-                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                  placeholder="At least 8 characters"
-                />
-              </label>
+              <div className="mb-3">
+                <label htmlFor="auth-user-password" className="!mb-1">
+                  Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="auth-user-password"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    minLength={mode === 'signin' ? 1 : 8}
+                    required
+                    autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                    placeholder={
+                      mode === 'signin'
+                        ? 'Enter your password'
+                        : 'At least 8 characters (upper, lower & number)'
+                    }
+                    className="!mt-0 !pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#48605E] hover:text-[#0E8C84]"
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </div>
             )}
             {notice && (
               <div
                 role="status"
-                className="mb-3 flex items-start gap-2 rounded-xl border border-[#0e8c84]/35 bg-[#eaf4f2] px-3.5 py-2.5 text-xs font-medium text-[#152423]"
+                className="mb-3 flex flex-col gap-1 rounded-xl border border-[#0e8c84]/35 bg-[#eaf4f2] px-3.5 py-2.5 text-xs font-medium text-[#152423]"
               >
-                <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#0e8c84]" />
-                <span>{notice}</span>
+                <div className="flex items-start gap-2">
+                  <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#0e8c84]" />
+                  <span>{notice}</span>
+                </div>
+                {devResetUrl && (
+                  <a
+                    href={devResetUrl}
+                    className="ml-6 font-semibold text-[#0E8C84] underline hover:text-[#E85D4A]"
+                  >
+                    Open Reset Password Page →
+                  </a>
+                )}
               </div>
             )}
             {error && (
@@ -656,11 +708,6 @@ export default function AuthPanel({
             {mode !== 'signin' && (
               <button type="button" onClick={() => switchMode('signin')}>
                 Back to sign in
-              </button>
-            )}
-            {mode !== 'password' && (
-              <button type="button" onClick={() => switchMode('password')}>
-                Set new password
               </button>
             )}
           </div>

@@ -144,10 +144,7 @@ export default function HomePageView() {
         setUser(null);
       } else if (event === 'PASSWORD_RECOVERY') {
         void syncSupabaseUser();
-        setModal({
-          kind: 'auth',
-          promptNote: 'Reset link verified. Choose Set new password below to update your password.',
-        });
+        router.push('/reset-password');
       } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
         void syncSupabaseUser();
       }
