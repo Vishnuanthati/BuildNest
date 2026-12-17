@@ -1,4 +1,4 @@
-# BuildScope Studio Telangana
+# RealHouz
 
 A standalone Next.js application, separate from Workora. It combines a fictional Telangana property marketplace, a dimensioned building-concept studio, a working-calendar construction scheduler, and property-scoped Supabase permissions.
 
