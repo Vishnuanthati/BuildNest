@@ -3386,11 +3386,13 @@ td {
   .button:hover {transform:translateY(-2px);}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
-  main > section,.modal {animation:studio-enter .42s cubic-bezier(.2,.65,.3,1) both;}
+  .home-tab-enter,.studio-shell-enter > .demo-bar {animation:tab-fade-enter .38s cubic-bezier(.22,1,.36,1) both;}
+  main:not(.home-tab-enter) > section,.modal {animation:studio-enter .42s cubic-bezier(.22,1,.36,1) both;}
   .hero-copy > * {animation:studio-enter .55s cubic-bezier(.2,.65,.3,1) both;}
   .hero-copy > p {animation-delay:.08s;}
   .hero-copy > .hero-actions {animation-delay:.14s;}
-  @keyframes studio-enter {from {opacity:0;transform:translateY(9px);} to {opacity:1;transform:none;}}
+  @keyframes tab-fade-enter {from {opacity:0;} to {opacity:1;}}
+  @keyframes studio-enter {from {opacity:0;transform:translateY(10px);} to {opacity:1;transform:none;}}
 }
 @media (min-width:900px) {
   .hero-visual .concept-picker {left:auto;right:16px;top:16px;}
@@ -3502,6 +3504,10 @@ td {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .home-tab-enter,
+  .studio-shell-enter > .demo-bar,
+  main > section,
+  .modal,
   .realhouz-wordmark,
   .realhouz-houz,
   .discover-kenburns,

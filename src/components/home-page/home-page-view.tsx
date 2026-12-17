@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CheckCircle2, Info, PhoneCall, Ruler, X } from 'lucide-react';
-import HomeNavbar from './home-navbar';
+import { CheckCircle2, PhoneCall, Ruler, X } from 'lucide-react';
 import HeroSection from './hero-section';
 import AboutSection from './about-section';
 import WhatsNewSection from './whats-new-section';
@@ -11,8 +10,7 @@ import GallerySection from './gallery-section';
 import ComparisonSection from './comparison-section';
 import ProcessSection from './process-section';
 import FooterSection from './footer-section';
-import AuthPanel, { type Identity } from '@/components/auth-panel';
-import { browserDb, configured } from '@/lib/supabase-browser';
+import { useSiteShell } from '@/components/site-shell';
 
 type NonAuthModal =
   | { kind: 'connect' }
@@ -20,45 +18,16 @@ type NonAuthModal =
   | { kind: 'expert' }
   | { kind: 'legal'; topic: 'Privacy Policy' | 'Terms and Conditions' };
 
-type ActiveModal =
-  | null
-  | {
-      kind: 'auth';
-      promptNote?: string;
-      errorMessage?: string;
-      noticeMessage?: string;
-      initialRole?: 'buyer' | 'seller' | 'admin';
-    }
-  | NonAuthModal;
-
-type PendingAction =
-  | null
-  | { type: 'route'; href: string }
-  | { type: 'modal'; modal: NonAuthModal };
-
-const DEMO_IDENTITY_KEY = 'buildvista-demo-identity';
-
 export default function HomePageView() {
   const router = useRouter();
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [user, setUser] = useState<Identity | null>(null);
-  const [modal, setModal] = useState<ActiveModal>(null);
-  const [pendingAction, setPendingAction] = useState<PendingAction>(null);
-  const [toast, setToast] = useState('');
+  const { user, openAuth, tell, scrollHomeSection, reducedMotion } = useSiteShell();
+  const [modal, setModal] = useState<NonAuthModal | null>(null);
 
   const [name, setName] = useState('');
   const [location, setLocation] = useState('');
   const [plotSize, setPlotSize] = useState('40 × 50 ft');
   const [buildingType, setBuildingType] = useState('Independent Residence');
   const [timeline, setTimeline] = useState('9–12 Months');
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(mq.matches);
-    const onChange = () => setReducedMotion(mq.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
 
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
@@ -77,7 +46,7 @@ export default function HomePageView() {
       return;
     }
 
-    if (codeParam) {
+    if (codeParam || (sp.get('token_hash') && sp.get('type'))) {
       window.location.replace(`/auth/callback${window.location.search}`);
       return;
     }
@@ -88,8 +57,8 @@ export default function HomePageView() {
 
     if (authErr) {
       window.history.replaceState({}, '', window.location.pathname);
-      setToast(authErr);
-      setModal({ kind: 'auth', errorMessage: authErr });
+      tell(authErr);
+      openAuth({ initialError: authErr });
     } else if (signinParam === '1') {
       window.history.replaceState({}, '', window.location.pathname);
       const validRole =
@@ -100,83 +69,10 @@ export default function HomePageView() {
         resetParam === '1'
           ? 'Your password has been reset successfully. You can now sign in using your new password.'
           : undefined;
-      if (noticeMessage) setToast(noticeMessage);
-      setModal({ kind: 'auth', initialRole: validRole, noticeMessage });
+      if (noticeMessage) tell(noticeMessage);
+      openAuth({ initialRole: validRole, initialNotice: noticeMessage });
     }
-
-    try {
-      const raw = sessionStorage.getItem(DEMO_IDENTITY_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Identity;
-        if (parsed?.id) setUser(parsed);
-      }
-    } catch { }
-
-    void fetch('/api/auth/session', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d?.user) {
-          setUser({
-            id: d.user.id,
-            name: d.user.name,
-            role: d.user.role,
-            demo: false,
-            email: d.user.email,
-          });
-        }
-      })
-      .catch(() => { });
-
-    if (!configured) return;
-
-    const search = new URLSearchParams(window.location.search);
-    if (search.get('code') || (search.get('token_hash') && search.get('type'))) {
-      window.location.replace(`/auth/callback${window.location.search}`);
-      return;
-    }
-
-    const db = browserDb();
-    async function syncSupabaseUser() {
-      const {
-        data: { user: u },
-      } = await db.auth.getUser();
-      if (!u) return;
-      const { data: profile } = await db.from('profiles').select('*').eq('id', u.id).maybeSingle();
-      const { data: assignments } = await db
-        .from('assignments')
-        .select('*')
-        .eq('seller_id', u.id)
-        .eq('active', true);
-      setUser({
-        id: u.id,
-        name:
-          profile?.display_name ||
-          String(u.user_metadata?.full_name || u.user_metadata?.name || '').trim() ||
-          u.email?.split('@')[0] ||
-          'Member',
-        role: profile?.is_admin ? 'admin' : assignments?.length ? 'seller' : 'buyer',
-        demo: false,
-        email: u.email ?? undefined,
-      });
-    }
-
-    void syncSupabaseUser();
-
-    const {
-      data: { subscription },
-    } = db.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_OUT') {
-        setUser(null);
-      } else if (event === 'PASSWORD_RECOVERY') {
-        void syncSupabaseUser();
-        router.push('/reset-password');
-      } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
-        void syncSupabaseUser();
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
+  }, [openAuth, router, tell]);
 
   useEffect(() => {
     const hash = window.location.hash.replace(/^#/, '');
@@ -191,47 +87,22 @@ export default function HomePageView() {
   }, []);
 
   useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(''), 5000);
-    return () => clearTimeout(t);
-  }, [toast]);
-
-  useEffect(() => {
     if (!modal) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setModal(null);
-        setPendingAction(null);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [modal]);
 
-  function scrollTo(id: string) {
-    const target = document.getElementById(id);
-    if (!target) return;
-    target.scrollIntoView({
-      behavior: reducedMotion ? 'auto' : 'smooth',
-      block: 'start',
-    });
-  }
-
-  function openAuth(targetHref?: string, promptNote?: string) {
-    setPendingAction(targetHref ? { type: 'route', href: targetHref } : null);
-    setModal({
-      kind: 'auth',
-      promptNote:
-        promptNote ??
-        (targetHref
-          ? 'Sign in as a User, Seller, or Admin before continuing.'
-          : undefined),
-    });
-  }
-
   function guardRoute(href: string) {
     if (!user) {
-      openAuth(href, 'Please sign in first as a User, Seller, or Admin to open this section.');
+      openAuth({
+        targetHref: href,
+        promptNote: 'Please sign in first as a User, Seller, or Admin to open this section.',
+      });
       return;
     }
     router.push(href);
@@ -239,115 +110,27 @@ export default function HomePageView() {
 
   function guardModal(nextModal: NonAuthModal) {
     if (!user) {
-      setPendingAction({ type: 'modal', modal: nextModal });
-      setModal({
-        kind: 'auth',
+      openAuth({
         promptNote: 'Please sign in first as a User, Seller, or Admin to continue.',
+        onSuccess: () => setModal(nextModal),
       });
       return;
     }
     setModal(nextModal);
   }
 
-  async function handleSignOut() {
-    await fetch('/api/auth/session', { method: 'DELETE' }).catch(() => { });
-    try {
-      sessionStorage.removeItem(DEMO_IDENTITY_KEY);
-    } catch { }
-    if (user && !user.demo && configured) {
-      await browserDb().auth.signOut().catch(() => { });
-    }
-    setUser(null);
-    setToast('Signed out.');
-  }
-
-  async function handleAuthDone(u?: Identity, redirectTo?: string) {
-    let resolvedUser = u;
-    if (!resolvedUser && configured) {
-      const db = browserDb();
-      const {
-        data: { user: sbUser },
-      } = await db.auth.getUser();
-      if (sbUser) {
-        const { data: profile } = await db
-          .from('profiles')
-          .select('*')
-          .eq('id', sbUser.id)
-          .maybeSingle();
-        const { data: assignments } = await db
-          .from('assignments')
-          .select('*')
-          .eq('seller_id', sbUser.id)
-          .eq('active', true);
-        resolvedUser = {
-          id: sbUser.id,
-          name: profile?.display_name || sbUser.email?.split('@')[0] || 'Member',
-          role: profile?.is_admin ? 'admin' : assignments?.length ? 'seller' : 'buyer',
-          demo: false,
-          email: sbUser.email ?? undefined,
-        };
-      }
-    }
-
-    if (resolvedUser) {
-      setUser(resolvedUser);
-      if (resolvedUser.demo) {
-        try {
-          sessionStorage.setItem(DEMO_IDENTITY_KEY, JSON.stringify(resolvedUser));
-        } catch { }
-      } else {
-        try {
-          sessionStorage.removeItem(DEMO_IDENTITY_KEY);
-        } catch { }
-      }
-    }
-
-    const next = pendingAction;
-    setPendingAction(null);
-    setModal(null);
-
-    if (next?.type === 'route') {
-      router.push(next.href);
-      return;
-    }
-    if (next?.type === 'modal') {
-      setModal(next.modal);
-      return;
-    }
-    if (redirectTo) {
-      router.push(`/${redirectTo}`);
-      return;
-    }
-    if (resolvedUser) {
-      setToast(
-        resolvedUser.role === 'buyer'
-          ? `Signed in as ${resolvedUser.name}.`
-          : `Signed in as ${resolvedUser.name} (${resolvedUser.role}).`
-      );
-    }
-  }
-
   function handleFormSubmit(e: React.FormEvent, message: string) {
     e.preventDefault();
     setModal(null);
-    setToast(message);
+    tell(message);
   }
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#EAF4F2] text-[#152423] selection:bg-[#E85D4A] selection:text-white">
-      {/* Sticky Horizontal Navigation Bar with Home & Buy Dropdowns */}
-      <HomeNavbar
-        onScrollTo={scrollTo}
-        user={user}
-        onOpenAuth={(targetHref) => openAuth(targetHref)}
-        onSignOut={() => void handleSignOut()}
-        onOpenConnect={() => guardModal({ kind: 'connect' })}
-      />
-
-      <main>
+      <main className="home-tab-enter">
         {/* 1. First Screen – Hero Section */}
         <HeroSection
-          onExploreGallery={() => scrollTo('gallery')}
+          onExploreGallery={() => scrollHomeSection('gallery')}
           onOpenConnect={() => guardModal({ kind: 'connect' })}
           onGoStudio={() => guardRoute('/studio')}
           reducedMotion={reducedMotion}
@@ -380,74 +163,31 @@ export default function HomePageView() {
 
       {/* 7. Footer Section */}
       <FooterSection
-        onScrollTo={scrollTo}
+        onScrollTo={scrollHomeSection}
         onOpenLegal={(topic) => setModal({ kind: 'legal', topic })}
         onNavigate={guardRoute}
       />
 
-      {/* Status Toast */}
-      {toast && (
-        <div
-          role="status"
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-2xl border border-[#CFE3E0]/35 bg-[#2B010B] px-4 py-3 text-sm text-[#EAF4F2] shadow-2xl"
-        >
-          <Info size={16} className="shrink-0 text-[#E85D4A]" />
-          <span>{toast}</span>
-          <button
-            onClick={() => setToast('')}
-            aria-label="Dismiss notification"
-            className="rounded-full p-1 text-[#CFE3E0] hover:bg-white/10 hover:text-white"
-          >
-            <X size={14} />
-          </button>
-        </div>
-      )}
-
-      {/* Interactive Modals (Inline Sign In, Working Process & Legal Info) */}
+      {/* Interactive Modals (Working Process & Legal Info) */}
       {modal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#152423]/55 p-4 backdrop-blur-sm"
-          onClick={() => {
-            setModal(null);
-            setPendingAction(null);
-          }}
+          onClick={() => setModal(null)}
         >
           <div
             role="dialog"
             aria-modal="true"
-            aria-label={modal.kind === 'auth' ? 'Sign in' : 'Dialog'}
+            aria-label="Dialog"
             onClick={(e) => e.stopPropagation()}
-            className={`relative my-auto w-full rounded-3xl border border-[#CFE3E0] bg-[#EAF4F2] text-[#152423] shadow-2xl ${modal.kind === 'auth' ? 'max-w-[500px] overflow-hidden bg-white p-0' : 'max-w-lg p-7'
-              }`}
+            className="modal relative my-auto w-full max-w-lg rounded-3xl border border-[#CFE3E0] bg-[#EAF4F2] p-7 text-[#152423] shadow-2xl"
           >
             <button
-              onClick={() => {
-                setModal(null);
-                setPendingAction(null);
-              }}
+              onClick={() => setModal(null)}
               aria-label="Close modal"
               className="absolute right-5 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#CFE3E0] bg-white text-[#0E8C84] hover:border-[#E85D4A] hover:bg-[#E85D4A] hover:text-white"
             >
               <X size={16} />
             </button>
-
-            {modal.kind === 'auth' && (
-              <div className="max-h-[88vh] overflow-y-auto">
-                <AuthPanel
-                  promptNote={modal.promptNote}
-                  initialError={modal.errorMessage}
-                  initialNotice={modal.noticeMessage}
-                  initialRole={modal.initialRole}
-                  tell={(msg) => setToast(msg)}
-                  onGoRegister={() => {
-                    setModal(null);
-                    setPendingAction(null);
-                    router.push('/sell');
-                  }}
-                  onDone={(u, redirectTo) => void handleAuthDone(u, redirectTo)}
-                />
-              </div>
-            )}
 
             {modal.kind === 'connect' && (
               <form
@@ -512,7 +252,7 @@ export default function HomePageView() {
                 onSubmit={(e) => {
                   e.preventDefault();
                   setModal(null);
-                  setToast(`Requirements configured (${plotSize}, ${buildingType}).`);
+                  tell(`Requirements configured (${plotSize}, ${buildingType}).`);
                   router.push('/studio');
                 }}
               >

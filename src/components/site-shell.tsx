@@ -1,0 +1,1578 @@
+'use client';
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { ArrowUpRight, ChevronDown, Info, LogOut, Menu, X } from 'lucide-react';
+import BrandWordmark from '@/components/brand-wordmark';
+import AuthPanel, { type Identity } from '@/components/auth-panel';
+import { browserDb, configured } from '@/lib/supabase-browser';
+
+export const DEMO_IDENTITY_KEY = 'buildvista-demo-identity';
+
+const HOME_DROPDOWN_ITEMS = [
+  { label: 'About', target: 'about' },
+  { label: 'Features', target: 'whats-new' },
+  { label: 'Gallery', target: 'gallery' },
+  { label: 'Compare', target: 'comparison' },
+  { label: 'Process', target: 'process' },
+] as const;
+
+const BUY_DROPDOWN_ITEMS = [
+  { id: 'plots', label: 'Buy plots', href: '/plots', note: 'Telangana residential & corner plots' },
+  { id: 'villas', label: 'Buy villas', href: '/villas', note: 'Ready & under-construction villas' },
+] as const;
+
+const POST_BUY_LINKS = [
+  { id: 'sell', label: 'Sell a Property', href: '/sell' },
+  { id: 'studio', label: 'Building Studio', href: '/studio' },
+  { id: 'compare', label: 'Compare', href: '/compare' },
+] as const;
+
+const PROJECTS_DROPDOWN_ITEMS = [
+  {
+    id: 'create-project',
+    label: 'Create Your Project',
+    href: '/create-project',
+    note: 'AI 2D/3D Building Design Studio',
+  },
+] as const;
+
+export interface OpenAuthOptions {
+  targetHref?: string;
+  promptNote?: string;
+  initialError?: string;
+  initialNotice?: string;
+  initialRole?: 'buyer' | 'seller' | 'admin';
+  onSuccess?: (user?: Identity, redirectTo?: string) => void;
+}
+
+interface SiteShellContextValue {
+  user: Identity | null;
+  setUser: (u: Identity | null) => void;
+  toast: string;
+  tell: (msg: string) => void;
+  clearToast: () => void;
+  openAuth: (opts?: OpenAuthOptions) => void;
+  closeAuth: () => void;
+  signOut: () => Promise<void>;
+  refreshAuthUser: () => Promise<Identity | null>;
+  studioPage: string;
+  setStudioPage: (page: string) => void;
+  registerStudioNavigator: (fn: ((page: string) => void) | null) => void;
+  activeHomeSection: string;
+  setActiveHomeSection: (id: string) => void;
+  scrollHomeSection: (id: string) => void;
+  reducedMotion: boolean;
+}
+
+const SiteShellContext = createContext<SiteShellContextValue | null>(null);
+
+export function useSiteShell(): SiteShellContextValue {
+  const ctx = useContext(SiteShellContext);
+  if (!ctx) {
+    throw new Error('useSiteShell must be used inside SiteShellProvider');
+  }
+  return ctx;
+}
+
+export function SiteShellProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname() || '/';
+  const router = useRouter();
+  const isHome = pathname === '/';
+
+  const [user, setUser] = useState<Identity | null>(null);
+  const [toast, setToast] = useState('');
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [authModal, setAuthModal] = useState<OpenAuthOptions | null>(null);
+  const [studioPage, setStudioPage] = useState<string>(() =>
+    pathname === '/' ? 'home' : pathname.split('/')[1] || 'home'
+  );
+  const [activeHomeSection, setActiveHomeSection] = useState('hero');
+
+  const studioNavigatorRef = useRef<((page: string) => void) | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mq.matches);
+    const onChange = () => setReducedMotion(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (pathname === '/') {
+      setStudioPage('home');
+    } else {
+      setStudioPage(pathname.split('/')[1] || 'home');
+    }
+  }, [pathname]);
+
+  const refreshAuthUser = useCallback(async (): Promise<Identity | null> => {
+    if (!configured) return null;
+    const db = browserDb();
+    try {
+      const {
+        data: { user: sbUser },
+      } = await db.auth.getUser();
+      if (!sbUser) return null;
+      const { data: profile } = await db
+        .from('profiles')
+        .select('*')
+        .eq('id', sbUser.id)
+        .maybeSingle();
+      const { data: assignments } = await db
+        .from('assignments')
+        .select('*')
+        .eq('seller_id', sbUser.id)
+        .eq('active', true);
+      const resolved: Identity = {
+        id: sbUser.id,
+        name:
+          profile?.display_name ||
+          String(sbUser.user_metadata?.full_name || sbUser.user_metadata?.name || '').trim() ||
+          sbUser.email?.split('@')[0] ||
+          'Member',
+        role: profile?.is_admin ? 'admin' : assignments?.length ? 'seller' : 'buyer',
+        demo: false,
+        email: sbUser.email ?? undefined,
+      };
+      setUser(resolved);
+      return resolved;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(DEMO_IDENTITY_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Identity;
+        if (parsed?.id) setUser(parsed);
+      }
+    } catch {
+      // ignore storage failures
+    }
+
+    void fetch('/api/auth/session', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.user) {
+          setUser({
+            id: d.user.id,
+            name: d.user.name,
+            role: d.user.role,
+            demo: false,
+            email: d.user.email,
+          });
+        }
+      })
+      .catch(() => {});
+
+    if (!configured) return;
+
+    void refreshAuthUser();
+
+    const {
+      data: { subscription },
+    } = browserDb().auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        setUser(null);
+      } else if (event === 'PASSWORD_RECOVERY') {
+        void refreshAuthUser();
+        router.push('/reset-password');
+      } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        void refreshAuthUser();
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [refreshAuthUser, router]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(''), 5500);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  useEffect(() => {
+    if (!authModal) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setAuthModal(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [authModal]);
+
+  const tell = useCallback((msg: string) => setToast(msg), []);
+  const clearToast = useCallback(() => setToast(''), []);
+
+  const openAuth = useCallback((opts?: OpenAuthOptions) => {
+    setAuthModal(opts ?? {});
+  }, []);
+
+  const closeAuth = useCallback(() => {
+    setAuthModal(null);
+  }, []);
+
+  const signOut = useCallback(async () => {
+    await fetch('/api/auth/session', { method: 'DELETE' }).catch(() => {});
+    try {
+      sessionStorage.removeItem(DEMO_IDENTITY_KEY);
+    } catch {
+      // ignore storage failures
+    }
+    if (user && !user.demo && configured) {
+      await browserDb().auth.signOut().catch(() => {});
+    }
+    setUser(null);
+    setToast('Signed out.');
+  }, [user]);
+
+  const registerStudioNavigator = useCallback((fn: ((page: string) => void) | null) => {
+    studioNavigatorRef.current = fn;
+  }, []);
+
+  const scrollHomeSection = useCallback(
+    (id: string) => {
+      setActiveHomeSection(id);
+      const target = document.getElementById(id);
+      if (!target) return;
+      target.scrollIntoView({
+        behavior: reducedMotion ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    },
+    [reducedMotion]
+  );
+
+  const handleAuthDone = useCallback(
+    async (u?: Identity, redirectTo?: string) => {
+      let resolvedUser = u;
+      if (!resolvedUser && configured) {
+        resolvedUser = (await refreshAuthUser()) ?? undefined;
+      }
+
+      if (resolvedUser) {
+        setUser(resolvedUser);
+        try {
+          if (resolvedUser.demo) {
+            sessionStorage.setItem(DEMO_IDENTITY_KEY, JSON.stringify(resolvedUser));
+          } else {
+            sessionStorage.removeItem(DEMO_IDENTITY_KEY);
+          }
+        } catch {
+          // ignore storage failures
+        }
+      }
+
+      const activeOpts = authModal;
+      setAuthModal(null);
+
+      if (activeOpts?.onSuccess) {
+        activeOpts.onSuccess(resolvedUser, redirectTo);
+        return;
+      }
+
+      if (activeOpts?.targetHref) {
+        const targetId = activeOpts.targetHref.replace(/^\//, '');
+        if (!isHome && studioNavigatorRef.current) {
+          studioNavigatorRef.current(targetId);
+        } else {
+          router.push(activeOpts.targetHref);
+        }
+        return;
+      }
+
+      if (redirectTo) {
+        if (!isHome && studioNavigatorRef.current) {
+          studioNavigatorRef.current(redirectTo);
+        } else {
+          router.push(`/${redirectTo}`);
+        }
+        return;
+      }
+
+      if (resolvedUser) {
+        setToast(
+          resolvedUser.role === 'buyer'
+            ? `Signed in as ${resolvedUser.name}.`
+            : `Signed in as ${resolvedUser.name} (${resolvedUser.role}).`
+        );
+      }
+    },
+    [authModal, isHome, refreshAuthUser, router]
+  );
+
+  const contextValue = useMemo<SiteShellContextValue>(
+    () => ({
+      user,
+      setUser,
+      toast,
+      tell,
+      clearToast,
+      openAuth,
+      closeAuth,
+      signOut,
+      refreshAuthUser,
+      studioPage,
+      setStudioPage,
+      registerStudioNavigator,
+      activeHomeSection,
+      setActiveHomeSection,
+      scrollHomeSection,
+      reducedMotion,
+    }),
+    [
+      user,
+      toast,
+      tell,
+      clearToast,
+      openAuth,
+      closeAuth,
+      signOut,
+      refreshAuthUser,
+      studioPage,
+      registerStudioNavigator,
+      activeHomeSection,
+      scrollHomeSection,
+      reducedMotion,
+    ]
+  );
+
+  return (
+    <SiteShellContext.Provider value={contextValue}>
+      <SiteNavbar studioNavigatorRef={studioNavigatorRef} />
+      {children}
+
+      {toast && (
+        <div
+          role="status"
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-2xl border border-[#CFE3E0]/35 bg-[#2B010B] px-4 py-3 text-sm text-[#EAF4F2] shadow-2xl"
+        >
+          <Info size={16} className="shrink-0 text-[#E85D4A]" />
+          <span>{toast}</span>
+          <button
+            type="button"
+            onClick={() => setToast('')}
+            aria-label="Dismiss notification"
+            className="rounded-full p-1 text-[#CFE3E0] hover:bg-white/10 hover:text-white"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
+      {authModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#152423]/55 p-4 backdrop-blur-sm"
+          onClick={() => setAuthModal(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Sign in"
+            onClick={(e) => e.stopPropagation()}
+            className="modal relative my-auto w-full max-w-[500px] overflow-hidden rounded-3xl border border-[#CFE3E0] bg-white p-0 text-[#152423] shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setAuthModal(null)}
+              aria-label="Close modal"
+              className="absolute right-5 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#CFE3E0] bg-white text-[#0E8C84] hover:border-[#E85D4A] hover:bg-[#E85D4A] hover:text-white"
+            >
+              <X size={16} />
+            </button>
+            <div className="max-h-[88vh] overflow-y-auto">
+              <AuthPanel
+                promptNote={authModal.promptNote}
+                initialError={authModal.initialError}
+                initialNotice={authModal.initialNotice}
+                initialRole={authModal.initialRole}
+                tell={tell}
+                onGoRegister={() => {
+                  setAuthModal(null);
+                  if (!isHome && studioNavigatorRef.current) {
+                    studioNavigatorRef.current('sell');
+                  } else {
+                    router.push('/sell');
+                  }
+                }}
+                onDone={(u, redirectTo) => void handleAuthDone(u, redirectTo)}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </SiteShellContext.Provider>
+  );
+}
+
+function SiteNavbar({
+  studioNavigatorRef,
+}: {
+  studioNavigatorRef: React.MutableRefObject<((page: string) => void) | null>;
+}) {
+  const pathname = usePathname() || '/';
+  const isHome = pathname === '/';
+
+  const {
+    user,
+    openAuth,
+    signOut,
+    studioPage,
+    activeHomeSection,
+    setActiveHomeSection,
+    scrollHomeSection,
+  } = useSiteShell();
+
+  const [optimisticTab, setOptimisticTab] = useState<string | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [homeDropdownOpen, setHomeDropdownOpen] = useState(false);
+  const [buyDropdownOpen, setBuyDropdownOpen] = useState(false);
+  const [projectsDropdownOpen, setProjectsDropdownOpen] = useState(false);
+  const [mobileHomeOpen, setMobileHomeOpen] = useState(false);
+  const [mobileBuyOpen, setMobileBuyOpen] = useState(false);
+  const [mobileProjectsOpen, setMobileProjectsOpen] = useState(false);
+
+  const homeCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const buyCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const projectsCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const homeWrapperRef = useRef<HTMLDivElement>(null);
+  const buyWrapperRef = useRef<HTMLDivElement>(null);
+  const projectsWrapperRef = useRef<HTMLDivElement>(null);
+  const homeButtonRef = useRef<HTMLButtonElement>(null);
+  const homeLinkRef = useRef<HTMLAnchorElement>(null);
+  const buyButtonRef = useRef<HTMLButtonElement>(null);
+  const projectsLinkRef = useRef<HTMLAnchorElement>(null);
+  const projectsButtonRef = useRef<HTMLButtonElement>(null);
+  const homeItemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const buyItemRefs = useRef<(HTMLElement | null)[]>([]);
+  const projectsItemRef = useRef<HTMLElement | null>(null);
+  const buyHoverOpenedRef = useRef(false);
+
+  // Clear optimistic tab highlight once route or studio page catches up
+  useEffect(() => {
+    setOptimisticTab(null);
+    setMobileOpen(false);
+    setHomeDropdownOpen(false);
+    setBuyDropdownOpen(false);
+    setProjectsDropdownOpen(false);
+  }, [pathname, studioPage]);
+
+  // Track visible Home sections when on Home route
+  useEffect(() => {
+    if (!isHome) return;
+    const ids = ['hero', ...HOME_DROPDOWN_ITEMS.map((item) => item.target)];
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (!elements.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0) {
+          setActiveHomeSection(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: '-20% 0px -45% 0px',
+        threshold: [0.05, 0.25, 0.5],
+      }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [isHome, setActiveHomeSection]);
+
+  useEffect(() => {
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (homeWrapperRef.current && !homeWrapperRef.current.contains(target)) {
+        setHomeDropdownOpen(false);
+      }
+      if (buyWrapperRef.current && !buyWrapperRef.current.contains(target)) {
+        setBuyDropdownOpen(false);
+      }
+      if (projectsWrapperRef.current && !projectsWrapperRef.current.contains(target)) {
+        setProjectsDropdownOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (homeDropdownOpen) {
+          setHomeDropdownOpen(false);
+          (homeButtonRef.current ?? homeLinkRef.current)?.focus();
+        }
+        if (buyDropdownOpen) {
+          setBuyDropdownOpen(false);
+          buyButtonRef.current?.focus();
+        }
+        if (projectsDropdownOpen) {
+          setProjectsDropdownOpen(false);
+          (projectsLinkRef.current ?? projectsButtonRef.current)?.focus();
+        }
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [homeDropdownOpen, buyDropdownOpen, projectsDropdownOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (homeCloseTimerRef.current) clearTimeout(homeCloseTimerRef.current);
+      if (buyCloseTimerRef.current) clearTimeout(buyCloseTimerRef.current);
+      if (projectsCloseTimerRef.current) clearTimeout(projectsCloseTimerRef.current);
+    };
+  }, []);
+
+  function openHomeDropdown() {
+    if (homeCloseTimerRef.current) {
+      clearTimeout(homeCloseTimerRef.current);
+      homeCloseTimerRef.current = null;
+    }
+    setBuyDropdownOpen(false);
+    setProjectsDropdownOpen(false);
+    setHomeDropdownOpen(true);
+  }
+
+  function scheduleCloseHomeDropdown() {
+    if (homeCloseTimerRef.current) clearTimeout(homeCloseTimerRef.current);
+    homeCloseTimerRef.current = setTimeout(() => setHomeDropdownOpen(false), 120);
+  }
+
+  function openBuyDropdown() {
+    if (buyCloseTimerRef.current) {
+      clearTimeout(buyCloseTimerRef.current);
+      buyCloseTimerRef.current = null;
+    }
+    setHomeDropdownOpen(false);
+    setProjectsDropdownOpen(false);
+    if (!buyDropdownOpen) buyHoverOpenedRef.current = true;
+    setBuyDropdownOpen(true);
+  }
+
+  function scheduleCloseBuyDropdown() {
+    if (buyCloseTimerRef.current) clearTimeout(buyCloseTimerRef.current);
+    buyCloseTimerRef.current = setTimeout(() => {
+      buyHoverOpenedRef.current = false;
+      setBuyDropdownOpen(false);
+    }, 120);
+  }
+
+  function openProjectsDropdown() {
+    if (projectsCloseTimerRef.current) {
+      clearTimeout(projectsCloseTimerRef.current);
+      projectsCloseTimerRef.current = null;
+    }
+    setHomeDropdownOpen(false);
+    setBuyDropdownOpen(false);
+    setProjectsDropdownOpen(true);
+  }
+
+  function scheduleCloseProjectsDropdown() {
+    if (projectsCloseTimerRef.current) clearTimeout(projectsCloseTimerRef.current);
+    projectsCloseTimerRef.current = setTimeout(() => setProjectsDropdownOpen(false), 120);
+  }
+
+  function closeAllMenus() {
+    setMobileOpen(false);
+    setHomeDropdownOpen(false);
+    setBuyDropdownOpen(false);
+    setProjectsDropdownOpen(false);
+    buyHoverOpenedRef.current = false;
+  }
+
+  function goHomeSection(id: string) {
+    closeAllMenus();
+    scrollHomeSection(id);
+  }
+
+  function handleProtectedRouteClick(e: React.MouseEvent, href: string, tabId: string) {
+    closeAllMenus();
+    if (!user) {
+      e.preventDefault();
+      openAuth({
+        targetHref: href,
+        promptNote: 'Sign in as a User, Seller, or Admin before continuing.',
+      });
+      return;
+    }
+    setOptimisticTab(tabId);
+  }
+
+  function handleStudioTabClick(tabId: string) {
+    closeAllMenus();
+    setOptimisticTab(tabId);
+    studioNavigatorRef.current?.(tabId);
+  }
+
+  function handleHomeTriggerKeyDown(e: React.KeyboardEvent<HTMLElement>) {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setHomeDropdownOpen(true);
+      requestAnimationFrame(() => homeItemRefs.current[0]?.focus());
+    } else if ((e.key === 'Enter' || e.key === ' ') && isHome && !homeDropdownOpen) {
+      e.preventDefault();
+      setHomeDropdownOpen(true);
+    } else if (e.key === 'Escape') {
+      setHomeDropdownOpen(false);
+    }
+  }
+
+  function handleBuyTriggerKeyDown(e: React.KeyboardEvent<HTMLButtonElement>) {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setBuyDropdownOpen(true);
+      requestAnimationFrame(() => buyItemRefs.current[0]?.focus());
+    } else if ((e.key === 'Enter' || e.key === ' ') && !buyDropdownOpen) {
+      e.preventDefault();
+      setBuyDropdownOpen(true);
+    } else if (e.key === 'Escape') {
+      setBuyDropdownOpen(false);
+    }
+  }
+
+  function handleHomeItemKeyDown(e: React.KeyboardEvent<HTMLElement>, idx: number) {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      homeItemRefs.current[(idx + 1) % HOME_DROPDOWN_ITEMS.length]?.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (idx === 0) {
+        setHomeDropdownOpen(false);
+        (homeButtonRef.current ?? homeLinkRef.current)?.focus();
+      } else {
+        homeItemRefs.current[idx - 1]?.focus();
+      }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      setHomeDropdownOpen(false);
+      (homeButtonRef.current ?? homeLinkRef.current)?.focus();
+    }
+  }
+
+  function handleBuyItemKeyDown(e: React.KeyboardEvent<HTMLElement>, idx: number) {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      buyItemRefs.current[(idx + 1) % BUY_DROPDOWN_ITEMS.length]?.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (idx === 0) {
+        setBuyDropdownOpen(false);
+        buyButtonRef.current?.focus();
+      } else {
+        buyItemRefs.current[idx - 1]?.focus();
+      }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      setBuyDropdownOpen(false);
+      buyButtonRef.current?.focus();
+    }
+  }
+
+  const currentTab = optimisticTab ?? (isHome ? 'home' : studioPage);
+  const isHomeTabActive = currentTab === 'home';
+  const isDiscoverActive = currentTab === 'discover';
+  const isBuyActive = currentTab === 'plots' || currentTab === 'villas';
+  const isProjectsActive = currentTab === 'projects' || currentTab === 'create-project';
+
+  const workspaceTabId =
+    user?.role === 'admin' ? 'admin' : user?.role === 'seller' ? 'sell' : 'projects';
+  const workspaceHref = `/${workspaceTabId}`;
+
+  return (
+    <>
+      <header className="fixed left-0 right-0 top-0 z-50 w-full border-b border-[#CFE3E0] bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:grid xl:grid-cols-[1fr_auto_1fr]">
+          {/* Left: Persistent Logo + RealHouz Wordmark */}
+          <div className="flex shrink-0 items-center justify-self-start">
+            <Link
+              href="/"
+              onClick={(e) => {
+                closeAllMenus();
+                if (isHome) {
+                  e.preventDefault();
+                  scrollHomeSection('hero');
+                } else {
+                  setOptimisticTab('home');
+                }
+              }}
+              className="flex shrink-0 items-center text-left transition hover:opacity-95"
+              aria-label="RealHouz Home"
+            >
+              <BrandWordmark />
+            </Link>
+          </div>
+
+          {/* Center: Horizontal Navigation Links */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden h-full items-center justify-self-center gap-4 lg:flex lg:gap-5 xl:gap-7"
+          >
+            {/* Home Dropdown Wrapper */}
+            <div
+              ref={homeWrapperRef}
+              className="relative flex h-full items-center"
+              onMouseEnter={openHomeDropdown}
+              onMouseLeave={scheduleCloseHomeDropdown}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                  setHomeDropdownOpen(false);
+                }
+              }}
+            >
+              {isHome ? (
+                <button
+                  ref={homeButtonRef}
+                  type="button"
+                  onClick={() => {
+                    if (homeDropdownOpen) {
+                      goHomeSection('hero');
+                    } else {
+                      setHomeDropdownOpen(true);
+                    }
+                  }}
+                  onKeyDown={handleHomeTriggerKeyDown}
+                  aria-expanded={homeDropdownOpen}
+                  aria-haspopup="menu"
+                  className={`group relative flex h-full items-center gap-1.5 whitespace-nowrap text-[14px] font-medium transition-colors ${
+                    isHomeTabActive ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'
+                  }`}
+                >
+                  <span>Home</span>
+                  <ChevronDown
+                    size={14}
+                    strokeWidth={2.2}
+                    className={`transition-transform duration-200 ${
+                      homeDropdownOpen
+                        ? 'rotate-180 text-[#E85D4A]'
+                        : isHomeTabActive
+                          ? 'text-[#0E8C84]'
+                          : 'text-[#48605E]'
+                    }`}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${
+                      isHomeTabActive
+                        ? 'scale-x-100 bg-[#0E8C84]'
+                        : homeDropdownOpen
+                          ? 'scale-x-100 bg-[#E85D4A]'
+                          : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'
+                    }`}
+                  />
+                </button>
+              ) : (
+                <Link
+                  ref={homeLinkRef}
+                  href="/"
+                  onClick={() => {
+                    closeAllMenus();
+                    setOptimisticTab('home');
+                  }}
+                  onKeyDown={handleHomeTriggerKeyDown}
+                  aria-expanded={homeDropdownOpen}
+                  aria-haspopup="menu"
+                  className={`group relative flex h-full items-center gap-1.5 whitespace-nowrap text-[14px] font-medium transition-colors ${
+                    isHomeTabActive ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'
+                  }`}
+                >
+                  <span>Home</span>
+                  <ChevronDown
+                    size={14}
+                    strokeWidth={2.2}
+                    className={`transition-transform duration-200 ${
+                      homeDropdownOpen
+                        ? 'rotate-180 text-[#E85D4A]'
+                        : isHomeTabActive
+                          ? 'text-[#0E8C84]'
+                          : 'text-[#48605E]'
+                    }`}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${
+                      isHomeTabActive
+                        ? 'scale-x-100 bg-[#0E8C84]'
+                        : homeDropdownOpen
+                          ? 'scale-x-100 bg-[#E85D4A]'
+                          : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'
+                    }`}
+                  />
+                </Link>
+              )}
+
+              <div
+                role="menu"
+                aria-label="Home page sections"
+                className={`absolute left-0 top-full z-50 w-52 pt-2 transition-all duration-200 ease-out ${
+                  homeDropdownOpen
+                    ? 'pointer-events-auto translate-y-0 opacity-100'
+                    : 'pointer-events-none -translate-y-2 opacity-0'
+                }`}
+              >
+                <div className="overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white p-1.5 shadow-[0_18px_40px_rgba(14,140,132,0.14)]">
+                  {HOME_DROPDOWN_ITEMS.map((item, idx) => {
+                    const isSectionActive = isHome && activeHomeSection === item.target;
+                    return isHome ? (
+                      <button
+                        key={item.target}
+                        ref={(el) => {
+                          homeItemRefs.current[idx] = el;
+                        }}
+                        type="button"
+                        role="menuitem"
+                        tabIndex={homeDropdownOpen ? 0 : -1}
+                        onClick={() => goHomeSection(item.target)}
+                        onKeyDown={(e) => handleHomeItemKeyDown(e, idx)}
+                        className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-[13px] font-medium transition ${
+                          isSectionActive
+                            ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]'
+                            : 'text-[#152423] hover:bg-[#EAF4F2]/80 hover:text-[#E85D4A]'
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full transition-opacity ${
+                            isSectionActive ? 'bg-[#0E8C84] opacity-100' : 'bg-[#E85D4A] opacity-0'
+                          }`}
+                        />
+                      </button>
+                    ) : (
+                      <Link
+                        key={item.target}
+                        href={`/#${item.target}`}
+                        role="menuitem"
+                        tabIndex={homeDropdownOpen ? 0 : -1}
+                        onClick={() => {
+                          closeAllMenus();
+                          setOptimisticTab('home');
+                        }}
+                        onKeyDown={(e) => handleHomeItemKeyDown(e, idx)}
+                        className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-[13px] font-medium text-[#152423] transition hover:bg-[#EAF4F2]/80 hover:text-[#E85D4A]"
+                      >
+                        <span>{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Discover */}
+            {isHome ? (
+              <Link
+                href="/discover"
+                onClick={(e) => handleProtectedRouteClick(e, '/discover', 'discover')}
+                aria-current={isDiscoverActive ? 'page' : undefined}
+                className={`group relative flex h-full items-center whitespace-nowrap text-[14px] font-medium transition-colors ${
+                  isDiscoverActive ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'
+                }`}
+              >
+                <span>Discover</span>
+                <span
+                  aria-hidden="true"
+                  className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${
+                    isDiscoverActive
+                      ? 'scale-x-100 bg-[#0E8C84]'
+                      : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'
+                  }`}
+                />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                aria-current={isDiscoverActive ? 'page' : undefined}
+                onClick={() => handleStudioTabClick('discover')}
+                className={`group relative flex h-full items-center whitespace-nowrap text-[14px] font-medium transition-colors ${
+                  isDiscoverActive ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'
+                }`}
+              >
+                <span>Discover</span>
+                <span
+                  aria-hidden="true"
+                  className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${
+                    isDiscoverActive
+                      ? 'scale-x-100 bg-[#0E8C84]'
+                      : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'
+                  }`}
+                />
+              </button>
+            )}
+
+            {/* Buy Dropdown (Buy plots / Buy villas) */}
+            <div
+              ref={buyWrapperRef}
+              className="relative flex h-full items-center"
+              onMouseEnter={openBuyDropdown}
+              onMouseLeave={scheduleCloseBuyDropdown}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                  setBuyDropdownOpen(false);
+                }
+              }}
+            >
+              <button
+                ref={buyButtonRef}
+                type="button"
+                onClick={() => {
+                  if (buyHoverOpenedRef.current) {
+                    buyHoverOpenedRef.current = false;
+                    setBuyDropdownOpen(true);
+                    return;
+                  }
+                  setBuyDropdownOpen((prev) => !prev);
+                }}
+                onKeyDown={handleBuyTriggerKeyDown}
+                aria-expanded={buyDropdownOpen}
+                aria-haspopup="menu"
+                className={`group relative flex h-full items-center gap-1.5 whitespace-nowrap text-[14px] font-medium transition-colors ${
+                  isBuyActive ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'
+                }`}
+              >
+                <span>Buy</span>
+                <ChevronDown
+                  size={14}
+                  strokeWidth={2.2}
+                  className={`transition-transform duration-200 ${
+                    buyDropdownOpen
+                      ? 'rotate-180 text-[#E85D4A]'
+                      : isBuyActive
+                        ? 'text-[#0E8C84]'
+                        : 'text-[#48605E]'
+                  }`}
+                />
+                <span
+                  aria-hidden="true"
+                  className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${
+                    isBuyActive
+                      ? 'scale-x-100 bg-[#0E8C84]'
+                      : buyDropdownOpen
+                        ? 'scale-x-100 bg-[#E85D4A]'
+                        : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'
+                  }`}
+                />
+              </button>
+
+              <div
+                role="menu"
+                aria-label="Buy property categories"
+                className={`absolute left-0 top-full z-50 w-60 pt-2 transition-all duration-200 ease-out ${
+                  buyDropdownOpen
+                    ? 'pointer-events-auto translate-y-0 opacity-100'
+                    : 'pointer-events-none -translate-y-2 opacity-0'
+                }`}
+              >
+                <div className="overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white p-1.5 shadow-[0_18px_40px_rgba(14,140,132,0.14)]">
+                  {BUY_DROPDOWN_ITEMS.map((item, idx) =>
+                    isHome ? (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        ref={(el) => {
+                          buyItemRefs.current[idx] = el;
+                        }}
+                        role="menuitem"
+                        tabIndex={buyDropdownOpen ? 0 : -1}
+                        onClick={(e) => handleProtectedRouteClick(e, item.href, item.id)}
+                        onKeyDown={(e) => handleBuyItemKeyDown(e, idx)}
+                        className="group/item flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition hover:bg-[#EAF4F2]/80"
+                      >
+                        <span>
+                          <span className="block text-[13px] font-semibold text-[#152423] group-hover/item:text-[#0E8C84]">
+                            {item.label}
+                          </span>
+                          <span className="block text-[11px] font-normal text-[#48605E]">
+                            {item.note}
+                          </span>
+                        </span>
+                        <ArrowUpRight
+                          size={14}
+                          className="shrink-0 text-[#0E8C84] transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#E85D4A]"
+                        />
+                      </Link>
+                    ) : (
+                      <button
+                        key={item.id}
+                        type="button"
+                        ref={(el) => {
+                          buyItemRefs.current[idx] = el;
+                        }}
+                        role="menuitem"
+                        tabIndex={buyDropdownOpen ? 0 : -1}
+                        onClick={() => handleStudioTabClick(item.id)}
+                        onKeyDown={(e) => handleBuyItemKeyDown(e, idx)}
+                        className={`group/item flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left transition ${
+                          currentTab === item.id
+                            ? 'bg-[#EAF4F2] text-[#0E8C84]'
+                            : 'hover:bg-[#EAF4F2]/80'
+                        }`}
+                      >
+                        <span>
+                          <span
+                            className={`block text-[13px] font-semibold ${
+                              currentTab === item.id
+                                ? 'text-[#0E8C84]'
+                                : 'text-[#152423] group-hover/item:text-[#0E8C84]'
+                            }`}
+                          >
+                            {item.label}
+                          </span>
+                          <span className="block text-[11px] font-normal text-[#48605E]">
+                            {item.note}
+                          </span>
+                        </span>
+                        <ArrowUpRight
+                          size={14}
+                          className="shrink-0 text-[#0E8C84] transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#E85D4A]"
+                        />
+                      </button>
+                    )
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Sell a Property / Building Studio / Compare */}
+            {POST_BUY_LINKS.map((item) => {
+              const isActive =
+                currentTab === item.id || (item.id === 'studio' && currentTab === 'interior');
+              return isHome ? (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={(e) => handleProtectedRouteClick(e, item.href, item.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`group relative flex h-full items-center whitespace-nowrap text-[14px] font-medium transition-colors ${
+                    isActive ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <span
+                    aria-hidden="true"
+                    className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${
+                      isActive
+                        ? 'scale-x-100 bg-[#0E8C84]'
+                        : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'
+                    }`}
+                  />
+                </Link>
+              ) : (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => handleStudioTabClick(item.id)}
+                  className={`group relative flex h-full items-center whitespace-nowrap text-[14px] font-medium transition-colors ${
+                    isActive ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <span
+                    aria-hidden="true"
+                    className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${
+                      isActive
+                        ? 'scale-x-100 bg-[#0E8C84]'
+                        : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'
+                    }`}
+                  />
+                </button>
+              );
+            })}
+
+            {/* Projects Dropdown */}
+            <div
+              ref={projectsWrapperRef}
+              className="relative flex h-full items-center"
+              onMouseEnter={openProjectsDropdown}
+              onMouseLeave={scheduleCloseProjectsDropdown}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                  setProjectsDropdownOpen(false);
+                }
+              }}
+            >
+              <div className="group relative flex h-full items-center gap-1 whitespace-nowrap">
+                {isHome ? (
+                  <Link
+                    ref={projectsLinkRef}
+                    href="/projects"
+                    onClick={(e) => handleProtectedRouteClick(e, '/projects', 'projects')}
+                    onKeyDown={(e) => {
+                      if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        setProjectsDropdownOpen(true);
+                        requestAnimationFrame(() => projectsItemRef.current?.focus());
+                      } else if (e.key === 'Escape') {
+                        setProjectsDropdownOpen(false);
+                      }
+                    }}
+                    className={`flex h-full items-center text-[14px] font-medium transition-colors ${
+                      isProjectsActive ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'
+                    }`}
+                  >
+                    Projects
+                  </Link>
+                ) : (
+                  <button
+                    ref={projectsButtonRef}
+                    type="button"
+                    aria-current={currentTab === 'projects' ? 'page' : undefined}
+                    onClick={() => handleStudioTabClick('projects')}
+                    onKeyDown={(e) => {
+                      if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        setProjectsDropdownOpen(true);
+                        requestAnimationFrame(() => projectsItemRef.current?.focus());
+                      } else if (e.key === 'Escape') {
+                        setProjectsDropdownOpen(false);
+                      }
+                    }}
+                    className={`flex h-full items-center text-[14px] font-medium transition-colors ${
+                      isProjectsActive ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'
+                    }`}
+                  >
+                    Projects
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  aria-label="Open Projects menu"
+                  aria-expanded={projectsDropdownOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setProjectsDropdownOpen((prev) => !prev)}
+                  className="flex items-center text-[#48605E] transition-colors hover:text-[#E85D4A]"
+                >
+                  <ChevronDown
+                    size={14}
+                    strokeWidth={2.2}
+                    className={`transition-transform duration-200 ${
+                      projectsDropdownOpen
+                        ? 'rotate-180 text-[#E85D4A]'
+                        : isProjectsActive
+                          ? 'text-[#0E8C84]'
+                          : ''
+                    }`}
+                  />
+                </button>
+                <span
+                  aria-hidden="true"
+                  className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${
+                    isProjectsActive
+                      ? 'scale-x-100 bg-[#0E8C84]'
+                      : projectsDropdownOpen
+                        ? 'scale-x-100 bg-[#E85D4A]'
+                        : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'
+                  }`}
+                />
+              </div>
+
+              <div
+                role="menu"
+                aria-label="Projects actions"
+                className={`absolute right-0 top-full z-50 w-64 pt-2 transition-all duration-200 ease-out ${
+                  projectsDropdownOpen
+                    ? 'pointer-events-auto translate-y-0 opacity-100'
+                    : 'pointer-events-none -translate-y-2 opacity-0'
+                }`}
+              >
+                <div className="overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white p-1.5 shadow-[0_18px_40px_rgba(14,140,132,0.14)]">
+                  {PROJECTS_DROPDOWN_ITEMS.map((item) =>
+                    isHome ? (
+                      <Link
+                        key={item.href}
+                        ref={(el) => {
+                          projectsItemRef.current = el;
+                        }}
+                        href={item.href}
+                        role="menuitem"
+                        tabIndex={projectsDropdownOpen ? 0 : -1}
+                        onClick={(e) => handleProtectedRouteClick(e, item.href, item.id)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Escape' || e.key === 'ArrowUp') {
+                            e.preventDefault();
+                            setProjectsDropdownOpen(false);
+                            projectsLinkRef.current?.focus();
+                          }
+                        }}
+                        className="group/item flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition hover:bg-[#EAF4F2]/85"
+                      >
+                        <span>
+                          <span className="block text-[13px] font-semibold text-[#152423] group-hover/item:text-[#0E8C84]">
+                            {item.label}
+                          </span>
+                          <span className="block text-[11px] text-[#48605E]">{item.note}</span>
+                        </span>
+                        <ArrowUpRight
+                          size={14}
+                          className="shrink-0 text-[#0E8C84] transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#E85D4A]"
+                        />
+                      </Link>
+                    ) : (
+                      <button
+                        key={item.id}
+                        type="button"
+                        ref={(el) => {
+                          projectsItemRef.current = el;
+                        }}
+                        role="menuitem"
+                        tabIndex={projectsDropdownOpen ? 0 : -1}
+                        onClick={() => handleStudioTabClick(item.id)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Escape' || e.key === 'ArrowUp') {
+                            e.preventDefault();
+                            setProjectsDropdownOpen(false);
+                            projectsButtonRef.current?.focus();
+                          }
+                        }}
+                        className={`group/item flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left transition ${
+                          currentTab === item.id
+                            ? 'bg-[#EAF4F2] text-[#0E8C84]'
+                            : 'hover:bg-[#EAF4F2]/85'
+                        }`}
+                      >
+                        <span>
+                          <span
+                            className={`block text-[13px] font-semibold ${
+                              currentTab === item.id
+                                ? 'text-[#0E8C84]'
+                                : 'text-[#152423] group-hover/item:text-[#0E8C84]'
+                            }`}
+                          >
+                            {item.label}
+                          </span>
+                          <span className="block text-[11px] font-normal text-[#48605E]">
+                            {item.note}
+                          </span>
+                        </span>
+                        <ArrowUpRight
+                          size={14}
+                          className="shrink-0 text-[#0E8C84] transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#E85D4A]"
+                        />
+                      </button>
+                    )
+                  )}
+                </div>
+              </div>
+            </div>
+          </nav>
+
+          {/* Right: Sign In / Active Account + Mobile Menu Toggle */}
+          <div className="flex shrink-0 items-center justify-end justify-self-end gap-2 sm:gap-2.5">
+            {user ? (
+              <div className="flex items-center gap-2">
+                {isHome ? (
+                  <Link
+                    href={workspaceHref}
+                    onClick={() => setOptimisticTab(workspaceTabId)}
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#CFE3E0] bg-[#EAF4F2] px-2 py-1 text-[12px] font-semibold text-[#152423] transition hover:border-[#0E8C84] sm:px-3 sm:py-1.5"
+                    title={`${user.name} workspace`}
+                  >
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0E8C84] text-[11px] font-bold text-white">
+                      {user.name[0]?.toUpperCase() || 'M'}
+                    </span>
+                    <span className="hidden sm:inline">{user.name}</span>
+                    {user.role !== 'buyer' && (
+                      <span className="hidden rounded-full bg-white px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#0E8C84] sm:inline">
+                        {user.role}
+                      </span>
+                    )}
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleStudioTabClick(workspaceTabId)}
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#CFE3E0] bg-[#EAF4F2] px-2 py-1 text-[12px] font-semibold text-[#152423] transition hover:border-[#0E8C84] sm:px-3 sm:py-1.5"
+                    title={`${user.name} workspace`}
+                  >
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0E8C84] text-[11px] font-bold text-white">
+                      {user.name[0]?.toUpperCase() || 'M'}
+                    </span>
+                    <span className="hidden sm:inline">{user.name}</span>
+                    {user.role !== 'buyer' && (
+                      <span className="hidden rounded-full bg-white px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#0E8C84] sm:inline">
+                        {user.role}
+                      </span>
+                    )}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void signOut()}
+                  aria-label="Sign out"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#CFE3E0] bg-white text-[#48605E] transition hover:border-[#E85D4A] hover:text-[#E85D4A]"
+                >
+                  <LogOut size={15} />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openAuth()}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE3E0] bg-white px-2.5 py-1.5 text-[12px] font-semibold text-[#152423] shadow-xs transition hover:border-[#E85D4A] hover:bg-[#EAF4F2] hover:text-[#2B010B] sm:gap-2 sm:px-4 sm:py-2 sm:text-[13px]"
+              >
+                <span>Sign In</span>
+                <ArrowUpRight size={15} className="text-[#0E8C84]" />
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#CFE3E0] text-[#152423] transition hover:bg-[#EAF4F2] sm:h-10 sm:w-10 lg:hidden"
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileOpen}
+            >
+              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile & Tablet Drawer */}
+        {mobileOpen && (
+          <div className="border-t border-[#CFE3E0] bg-white px-4 py-4 shadow-lg lg:hidden">
+            <div className="flex flex-col gap-1">
+              {isHome ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setMobileHomeOpen((prev) => !prev)}
+                    aria-expanded={mobileHomeOpen}
+                    className="flex items-center justify-between rounded-xl bg-[#EAF4F2] px-4 py-2.5 text-left text-sm font-semibold text-[#0E8C84]"
+                  >
+                    <span>Home</span>
+                    <ChevronDown
+                      size={16}
+                      className={`transition-transform duration-200 ${
+                        mobileHomeOpen ? 'rotate-180 text-[#E85D4A]' : ''
+                      }`}
+                    />
+                  </button>
+                  {mobileHomeOpen && (
+                    <div className="ml-3 flex flex-col gap-0.5 border-l-2 border-[#CFE3E0] py-1 pl-3">
+                      <button
+                        type="button"
+                        onClick={() => goHomeSection('hero')}
+                        className={`rounded-lg px-3 py-2 text-left text-xs font-medium transition ${
+                          activeHomeSection === 'hero'
+                            ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]'
+                            : 'text-[#48605E] hover:bg-[#EAF4F2]/60 hover:text-[#152423]'
+                        }`}
+                      >
+                        Overview
+                      </button>
+                      {HOME_DROPDOWN_ITEMS.map((item) => {
+                        const isSectionActive = activeHomeSection === item.target;
+                        return (
+                          <button
+                            key={item.target}
+                            type="button"
+                            onClick={() => goHomeSection(item.target)}
+                            className={`rounded-lg px-3 py-2 text-left text-xs font-medium transition ${
+                              isSectionActive
+                                ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]'
+                                : 'text-[#48605E] hover:bg-[#EAF4F2]/60 hover:text-[#152423]'
+                            }`}
+                          >
+                            {item.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  <Link
+                    href="/discover"
+                    onClick={(e) => handleProtectedRouteClick(e, '/discover', 'discover')}
+                    className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#152423] transition hover:bg-[#EAF4F2] hover:text-[#0E8C84]"
+                  >
+                    Discover
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={() => setMobileBuyOpen((prev) => !prev)}
+                    aria-expanded={mobileBuyOpen}
+                    className="flex items-center justify-between rounded-xl px-4 py-2.5 text-left text-sm font-medium text-[#152423] transition hover:bg-[#EAF4F2] hover:text-[#0E8C84]"
+                  >
+                    <span>Buy</span>
+                    <ChevronDown
+                      size={16}
+                      className={`transition-transform duration-200 ${
+                        mobileBuyOpen ? 'rotate-180 text-[#E85D4A]' : ''
+                      }`}
+                    />
+                  </button>
+                  {mobileBuyOpen && (
+                    <div className="ml-3 flex flex-col gap-0.5 border-l-2 border-[#CFE3E0] py-1 pl-3">
+                      {BUY_DROPDOWN_ITEMS.map((item) => (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={(e) => handleProtectedRouteClick(e, item.href, item.id)}
+                          className="rounded-lg px-3 py-2 text-left text-xs font-medium text-[#152423] transition hover:bg-[#EAF4F2] hover:text-[#0E8C84]"
+                        >
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+
+                  {POST_BUY_LINKS.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={(e) => handleProtectedRouteClick(e, item.href, item.id)}
+                      className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#152423] transition hover:bg-[#EAF4F2] hover:text-[#0E8C84]"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between rounded-xl px-4 py-2.5 hover:bg-[#EAF4F2]">
+                      <Link
+                        href="/projects"
+                        onClick={(e) => handleProtectedRouteClick(e, '/projects', 'projects')}
+                        className="flex-1 text-sm font-medium text-[#152423] hover:text-[#0E8C84]"
+                      >
+                        Projects
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setMobileProjectsOpen((prev) => !prev)}
+                        aria-label="Toggle Projects submenu"
+                        aria-expanded={mobileProjectsOpen}
+                        className="p-1 text-[#48605E]"
+                      >
+                        <ChevronDown
+                          size={16}
+                          className={`transition-transform duration-200 ${
+                            mobileProjectsOpen ? 'rotate-180 text-[#E85D4A]' : ''
+                          }`}
+                        />
+                      </button>
+                    </div>
+                    {mobileProjectsOpen && (
+                      <div className="ml-3 flex flex-col gap-0.5 border-l-2 border-[#CFE3E0] py-1 pl-3">
+                        {PROJECTS_DROPDOWN_ITEMS.map((item) => (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={(e) => handleProtectedRouteClick(e, item.href, item.id)}
+                            className="rounded-lg px-3 py-2 text-left text-xs font-medium text-[#152423] transition hover:bg-[#EAF4F2] hover:text-[#0E8C84]"
+                          >
+                            {item.label}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/"
+                    onClick={() => {
+                      closeAllMenus();
+                      setOptimisticTab('home');
+                    }}
+                    className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#152423] hover:bg-[#EAF4F2] hover:text-[#0E8C84]"
+                  >
+                    Home
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => handleStudioTabClick('discover')}
+                    className={`rounded-xl px-4 py-2.5 text-left text-sm ${
+                      currentTab === 'discover'
+                        ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]'
+                        : 'font-medium text-[#152423] hover:bg-[#EAF4F2]'
+                    }`}
+                  >
+                    Discover
+                  </button>
+                  {BUY_DROPDOWN_ITEMS.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleStudioTabClick(item.id)}
+                      className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-left text-sm ${
+                        currentTab === item.id
+                          ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]'
+                          : 'font-medium text-[#152423] hover:bg-[#EAF4F2]'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      <span className="text-[11px] font-normal text-[#48605E]">{item.note}</span>
+                    </button>
+                  ))}
+                  {POST_BUY_LINKS.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleStudioTabClick(item.id)}
+                      className={`rounded-xl px-4 py-2.5 text-left text-sm ${
+                        currentTab === item.id
+                          ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]'
+                          : 'font-medium text-[#152423] hover:bg-[#EAF4F2]'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => handleStudioTabClick('projects')}
+                    className={`rounded-xl px-4 py-2.5 text-left text-sm ${
+                      currentTab === 'projects'
+                        ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]'
+                        : 'font-medium text-[#152423] hover:bg-[#EAF4F2]'
+                    }`}
+                  >
+                    Projects
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleStudioTabClick('create-project')}
+                    className={`rounded-xl px-4 py-2.5 text-left text-sm ${
+                      currentTab === 'create-project'
+                        ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]'
+                        : 'font-medium text-[#0E8C84] hover:bg-[#EAF4F2]'
+                    }`}
+                  >
+                    Create Your Project →
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </header>
+      <div className="h-[76px] w-full shrink-0" aria-hidden="true" />
+    </>
+  );
+}

@@ -88,7 +88,7 @@ function PillCheckboxGroup<T extends string>({
           return (
             <label
               key={opt}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-all duration-150 ${
+              className={`relative inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-all duration-150 ${
                 active
                   ? 'border-[#0E8C84] bg-[#0E8C84] text-white shadow-xs'
                   : 'border-[#CFE3E0] bg-[#EAF4F2]/55 text-[#152423] hover:border-[#0E8C84]/60 hover:bg-[#EAF4F2]'
@@ -264,9 +264,9 @@ export default function DiscoverFiltersSidebar({
     ].filter(Boolean).length;
 
   const sidebarContent = (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full min-h-0 flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-[#CFE3E0] px-4 py-3.5">
+      <div className="flex shrink-0 items-center justify-between border-b border-[#CFE3E0] px-4 py-3.5">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EAF4F2] text-[#0E8C84]">
             <Search size={16} />
@@ -303,7 +303,7 @@ export default function DiscoverFiltersSidebar({
       </div>
 
       {/* Independent Scrollable Accordion Stack */}
-      <div className="flex-1 space-y-2.5 overflow-y-auto px-3.5 py-3.5 lg:max-h-[calc(100vh-295px)]">
+      <div className="relative min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3.5 py-3.5">
         {/* 1. Basic Filters (Expanded by default) */}
         <FilterAccordion
           id="acc-basic"
@@ -1272,7 +1272,7 @@ export default function DiscoverFiltersSidebar({
       </div>
 
       {/* Sticky Footer Action Controls */}
-      <div className="space-y-2 border-t border-[#CFE3E0] bg-white px-4 py-3.5">
+      <div className="shrink-0 space-y-2 border-t border-[#CFE3E0] bg-white px-4 py-3.5">
         <button
           type="button"
           onClick={() => {
@@ -1311,7 +1311,7 @@ export default function DiscoverFiltersSidebar({
       {/* Desktop Sticky Sidebar */}
       <aside
         aria-label="Property discovery filters"
-        className="hidden overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white shadow-sm lg:sticky lg:top-[92px] lg:col-span-4 lg:flex lg:flex-col"
+        className="hidden overflow-clip rounded-2xl border border-[#CFE3E0] bg-white shadow-sm lg:sticky lg:top-[92px] lg:col-span-4 lg:flex lg:max-h-[calc(100vh-110px)] lg:flex-col"
       >
         {sidebarContent}
       </aside>
@@ -1324,7 +1324,7 @@ export default function DiscoverFiltersSidebar({
         >
           <aside
             aria-label="Mobile property discovery filters"
-            className="h-full w-full max-w-sm bg-white shadow-2xl"
+            className="flex h-full w-full max-w-sm flex-col overflow-clip bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {sidebarContent}

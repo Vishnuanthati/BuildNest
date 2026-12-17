@@ -149,5 +149,17 @@ test.describe('Discover Page Filter & Match Enhancement E2E', () => {
     await page.getByRole('button', { name: '360° Virtual Tour' }).first().click();
     await expect(page.getByRole('dialog')).toContainText('360° VIRTUAL TOUR PREVIEW');
     await page.getByRole('button', { name: 'Close virtual tour' }).click();
+
+    // Regression check: selecting pill checkboxes across sections must not scroll/blank the sidebar container
+    const sidebarAside = page.locator('aside[aria-label="Property discovery filters"]');
+    await sidebarAside.getByLabel('Property type').selectOption('plot');
+    await sidebarAside.getByRole('button', { name: /Property Specifications/i }).click();
+    await sidebarAside.locator('label', { hasText: /^East$/ }).click();
+    await sidebarAside.getByRole('button', { name: /Legal & Verification/i }).click();
+    await sidebarAside.locator('label', { hasText: /^HMDA$/ }).click();
+    const asideScrollTop = await sidebarAside.evaluate((el) => el.scrollTop);
+    expect(asideScrollTop).toBe(0);
+    await expect(sidebarAside.getByRole('heading', { name: 'Filter & Match' })).toBeVisible();
+    await expect(sidebarAside.getByRole('button', { name: /Apply Filters/i })).toBeVisible();
   });
 });

@@ -32,6 +32,10 @@ test('home navbar RealHouz wordmark, fixed header positioning, inline Sign In ga
 
   // 4. Signing in as demo buyer proceeds to /discover
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.evaluate(() => {
+    (window as unknown as { __persistentLogoNode?: Element | null }).__persistentLogoNode =
+      document.querySelector('header .realhouz-wordmark');
+  });
   const homeLogoBox = await page.locator('header img').first().boundingBox();
   const homeWordmarkBox = await page.locator('header .realhouz-wordmark').first().boundingBox();
   const homeBuyBox = await page.getByRole('button', { name: 'Buy', exact: true }).boundingBox();
@@ -39,7 +43,18 @@ test('home navbar RealHouz wordmark, fixed header positioning, inline Sign In ga
   await page.getByRole('button', { name: /Continue as demo buyer/ }).click();
   await expect(page).toHaveURL(/\/discover$/);
 
-  // Verify fixed navbar, logo, wordmark and nav position across tabs
+  // Verify fixed navbar, persistent logo node (no remount/change), wordmark and nav position across tabs
+  const sameLogoAfterDiscover = await page.evaluate(
+    () =>
+      document.querySelector('header .realhouz-wordmark') ===
+      (window as unknown as { __persistentLogoNode?: Element | null }).__persistentLogoNode
+  );
+  expect(sameLogoAfterDiscover).toBe(true);
+  const discoverSectionAnim = await page.evaluate(
+    () => getComputedStyle(document.querySelector('main > section')!).animationName
+  );
+  expect(discoverSectionAnim).toBe('studio-enter');
+
   const discoverPosition = await page.locator('header').first().evaluate((el) => getComputedStyle(el).position);
   expect(discoverPosition).toBe('fixed');
   const discoverLogoBox = await page.locator('header img').first().boundingBox();
@@ -79,4 +94,29 @@ test('home navbar RealHouz wordmark, fixed header positioning, inline Sign In ga
   await page.getByRole('menuitem', { name: /Buy villas/i }).click();
   await expect(page).toHaveURL(/\/villas$/);
   await expect(page.getByRole('heading', { name: /Find a place that feels like you/i })).toBeVisible();
+
+  // 7. Switching to Sell a Property, Building Studio, and back to Home preserves the exact same logo node with smooth tab rendering
+  await page.getByRole('button', { name: 'Sell a Property', exact: true }).click();
+  await expect(page).toHaveURL(/\/sell$/);
+  await page.getByRole('button', { name: 'Building Studio', exact: true }).click();
+  await expect(page).toHaveURL(/\/studio$/);
+  const sameLogoAfterStudio = await page.evaluate(
+    () =>
+      document.querySelector('header .realhouz-wordmark') ===
+      (window as unknown as { __persistentLogoNode?: Element | null }).__persistentLogoNode
+  );
+  expect(sameLogoAfterStudio).toBe(true);
+
+  await page.getByRole('link', { name: 'Home', exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  const sameLogoBackHome = await page.evaluate(
+    () =>
+      document.querySelector('header .realhouz-wordmark') ===
+      (window as unknown as { __persistentLogoNode?: Element | null }).__persistentLogoNode
+  );
+  expect(sameLogoBackHome).toBe(true);
+  const homeMainAnim = await page.evaluate(
+    () => getComputedStyle(document.querySelector('main.home-tab-enter')!).animationName
+  );
+  expect(homeMainAnim).toBe('tab-fade-enter');
 });
