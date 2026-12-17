@@ -20,7 +20,16 @@ type NonAuthModal =
   | { kind: 'expert' }
   | { kind: 'legal'; topic: 'Privacy Policy' | 'Terms and Conditions' };
 
-type ActiveModal = null | { kind: 'auth'; promptNote?: string; errorMessage?: string } | NonAuthModal;
+type ActiveModal =
+  | null
+  | {
+      kind: 'auth';
+      promptNote?: string;
+      errorMessage?: string;
+      noticeMessage?: string;
+      initialRole?: 'buyer' | 'seller' | 'admin';
+    }
+  | NonAuthModal;
 
 type PendingAction =
   | null
@@ -73,10 +82,26 @@ export default function HomePageView() {
       return;
     }
 
+    const signinParam = sp.get('signin');
+    const roleParam = sp.get('role');
+    const resetParam = sp.get('reset');
+
     if (authErr) {
       window.history.replaceState({}, '', window.location.pathname);
       setToast(authErr);
       setModal({ kind: 'auth', errorMessage: authErr });
+    } else if (signinParam === '1') {
+      window.history.replaceState({}, '', window.location.pathname);
+      const validRole =
+        roleParam === 'seller' || roleParam === 'admin' || roleParam === 'buyer'
+          ? roleParam
+          : 'buyer';
+      const noticeMessage =
+        resetParam === '1'
+          ? 'Your password has been reset successfully. You can now sign in using your new password.'
+          : undefined;
+      if (noticeMessage) setToast(noticeMessage);
+      setModal({ kind: 'auth', initialRole: validRole, noticeMessage });
     }
 
     try {
@@ -411,6 +436,8 @@ export default function HomePageView() {
                 <AuthPanel
                   promptNote={modal.promptNote}
                   initialError={modal.errorMessage}
+                  initialNotice={modal.noticeMessage}
+                  initialRole={modal.initialRole}
                   tell={(msg) => setToast(msg)}
                   onGoRegister={() => {
                     setModal(null);

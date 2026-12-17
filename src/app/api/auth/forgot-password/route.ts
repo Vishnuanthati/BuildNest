@@ -1,9 +1,16 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getAppOrigin } from '@/lib/auth-server';
-import { sendPasswordResetEmail } from '@/lib/mailer';
-import { issuePasswordResetToken } from '@/lib/password-reset-store';
-import { serverDb } from '@/lib/supabase-server';
+import { getAdminAccountInfo, getAppOrigin } from '@/lib/auth-server';
+import { isCustomMailerConfigured, sendPasswordResetEmail } from '@/lib/mailer';
+import {
+  checkResetRateLimit,
+  issuePasswordResetToken,
+  recordResetRequest,
+  RESET_COOLDOWN_SECONDS,
+  revokeUnusedResetTokens,
+} from '@/lib/password-reset-store';
+import { findSellerByEmail } from '@/lib/seller-store';
+import { adminDb, hasSupabaseAdmin } from '@/lib/supabase-admin';
 import { findUserByEmail, normalizeEmail } from '@/lib/user-store';
 
 const forgotSchema = z.object({
@@ -11,7 +18,14 @@ const forgotSchema = z.object({
     .string()
     .transform((val) => val.trim().toLowerCase())
     .pipe(z.string().email('Enter a valid email address.')),
+  role: z.enum(['buyer', 'seller', 'admin']).optional().default('buyer'),
 });
+
+function getClientIp(req: Request): string {
+  const forwarded = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  const realIp = req.headers.get('x-real-ip')?.trim();
+  return forwarded || realIp || 'local';
+}
 
 export async function POST(req: Request) {
   try {
@@ -24,68 +38,90 @@ export async function POST(req: Request) {
     }
 
     const email = normalizeEmail(parsed.data.email);
-    const origin = getAppOrigin(req);
-    const existing = findUserByEmail(email);
+    const role = parsed.data.role;
+    const ip = getClientIp(req);
 
-    if (existing) {
-      if (existing.provider === 'google' && !existing.passwordHash) {
-        return NextResponse.json(
-          {
-            error:
-              'This account signs in through Google. Use "Continue with Google" to access BuildVista without a separate password.',
-          },
-          { status: 400 }
-        );
+    const rateCheck = checkResetRateLimit({ email, role, ip });
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        { error: rateCheck.error, retryAfterSeconds: rateCheck.retryAfterSeconds },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(rateCheck.retryAfterSeconds) },
+        }
+      );
+    }
+
+    // Fail loudly before looking up accounts when real-time email delivery is unconfigured
+    // so delivery errors are never masked and account existence is never enumerated.
+    if (!isCustomMailerConfigured()) {
+      return NextResponse.json(
+        {
+          error:
+            'Real-time email delivery service is not configured. Configure RESEND_API_KEY or SMTP credentials (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS) in environment variables.',
+        },
+        { status: 503 }
+      );
+    }
+
+    let accountEligible = false;
+
+    if (role === 'admin') {
+      const { adminEmail } = getAdminAccountInfo();
+      accountEligible = email === adminEmail;
+    } else if (role === 'seller') {
+      const seller = findSellerByEmail(email);
+      accountEligible = Boolean(seller && seller.status !== 'Declined');
+    } else {
+      const existingUser = findUserByEmail(email);
+      if (existingUser) {
+        accountEligible = !(existingUser.provider === 'google' && !existingUser.passwordHash);
+      } else if (hasSupabaseAdmin()) {
+        try {
+          const { data } = await adminDb().auth.admin.listUsers({ page: 1, perPage: 1000 });
+          const matched = data?.users?.find((u) => normalizeEmail(u.email || '') === email);
+          if (matched) {
+            const isGoogleOnly =
+              matched.app_metadata?.provider === 'google' &&
+              !matched.identities?.some((i) => i.provider === 'email');
+            accountEligible = !isGoogleOnly;
+          }
+        } catch {
+          // Proceed safely without leaking lookup errors
+        }
       }
+    }
 
-      const { rawToken, expiresAt } = issuePasswordResetToken(email);
+    if (accountEligible) {
+      const origin = getAppOrigin(req);
+      const { rawToken } = issuePasswordResetToken(email, role);
       const resetUrl = `${origin}/reset-password?token=${encodeURIComponent(rawToken)}`;
       const delivery = await sendPasswordResetEmail({
         to: email,
-        recipientName: existing.name,
         resetUrl,
       });
 
-      if (delivery.status === 'failed') {
+      if (delivery.status !== 'sent') {
+        revokeUnusedResetTokens(email, role);
         return NextResponse.json(
-          { error: delivery.error || 'Failed to send password reset email.' },
+          {
+            error:
+              delivery.error ||
+              'Unable to deliver password reset email. Please verify email service configuration and try again.',
+          },
           { status: 502 }
         );
       }
-
-      return NextResponse.json({
-        ok: true,
-        provider: delivery.provider,
-        expiresAt,
-        message:
-          delivery.provider === 'local-outbox'
-            ? 'Password reset email generated and logged to the local outbox. Open the reset link below to choose a new password.'
-            : 'A password reset link has been sent to your registered email address.',
-        ...(delivery.provider === 'local-outbox' && process.env.NODE_ENV !== 'production'
-          ? { devResetUrl: resetUrl }
-          : {}),
-      });
     }
 
-    if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-      const db = await serverDb();
-      const { error } = await db.auth.resetPasswordForEmail(email, {
-        redirectTo: `${origin}/auth/callback?next=/reset-password&type=recovery`,
-      });
-      if (error) {
-        return NextResponse.json({ error: error.message }, { status: 400 });
-      }
-      return NextResponse.json({
-        ok: true,
-        provider: 'supabase',
-        message: 'If this email is registered, a password reset link has been sent to your inbox.',
-      });
-    }
+    recordResetRequest({ email, role, ip });
 
-    return NextResponse.json(
-      { error: 'No registered user account found for that email address.' },
-      { status: 404 }
-    );
+    return NextResponse.json({
+      ok: true,
+      cooldownSeconds: RESET_COOLDOWN_SECONDS,
+      message:
+        'If an account exists with this email address, you will receive a password reset link shortly. Please check your inbox or spam folder.',
+    });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Unable to send password reset email.' },

@@ -287,15 +287,19 @@ export async function POST(req: Request) {
 
       const created = createLocalUser({ name: input.name, email, password: input.password });
 
-      // Best-effort sync to Supabase Auth if configured so both backends recognize the account
+      // Best-effort sync to Supabase Auth with a tight timeout so slow/rate-limited
+      // upstream responses never block verified user registration.
       if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
         try {
           const db = await serverDb();
-          await db.auth.signUp({
-            email,
-            password: input.password,
-            options: { data: { name: input.name.trim() } },
-          });
+          await Promise.race([
+            db.auth.signUp({
+              email,
+              password: input.password,
+              options: { data: { name: input.name.trim() } },
+            }),
+            new Promise((resolve) => setTimeout(resolve, 1200)),
+          ]);
         } catch {
           // Local verified credential remains active cleanly if Supabase signup rate-limits or awaits SMTP
         }

@@ -1,7 +1,16 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { ArrowRight, ArrowUpRight, CheckCircle2, Eye, EyeOff, MailCheck } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Loader2,
+  MailCheck,
+  RefreshCw,
+} from 'lucide-react';
 import { browserDb, configured } from '@/lib/supabase-browser';
 
 export type Identity = {
@@ -12,7 +21,11 @@ export type Identity = {
   email?: string;
 };
 
-type AuthMode = 'signin' | 'signup' | 'recovery' | 'password';
+type AuthRole = 'buyer' | 'seller' | 'admin';
+type AuthMode = 'signin' | 'signup' | 'recovery';
+
+const RECOVERY_SUCCESS_MESSAGE =
+  'If an account exists with this email address, you will receive a password reset link shortly. Please check your inbox or spam folder.';
 
 function formatAuthError(err: unknown, fallback: string): { message: string; unconfirmed?: boolean } {
   const anyErr = err as { message?: string; code?: string; status?: number } | null;
@@ -61,28 +74,62 @@ export default function AuthPanel({
   onGoRegister,
   promptNote,
   initialError = '',
+  initialNotice = '',
+  initialRole = 'buyer',
 }: {
   onDone: (u?: Identity, redirectTo?: string) => void;
   tell: (s: string) => void;
   onGoRegister: () => void;
   promptNote?: string;
   initialError?: string;
+  initialNotice?: string;
+  initialRole?: AuthRole;
 }) {
-  const [role, setRole] = useState<'seller' | 'admin' | 'buyer'>('buyer');
+  const [role, setRole] = useState<AuthRole>(initialRole);
   const [mode, setMode] = useState<AuthMode>('signin');
   const [emailInput, setEmailInput] = useState('');
   const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(initialError);
-  const [notice, setNotice] = useState('');
-  const [devResetUrl, setDevResetUrl] = useState('');
+  const [notice, setNotice] = useState(initialNotice);
   const [showPassword, setShowPassword] = useState(false);
+  const [recoverySent, setRecoverySent] = useState(false);
+  const [recoverySentEmail, setRecoverySentEmail] = useState('');
+  const [cooldownsByKey, setCooldownsByKey] = useState<Record<string, number>>({});
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  const hasActiveCooldown = useMemo(
+    () => Object.values(cooldownsByKey).some((until) => until > nowMs),
+    [cooldownsByKey, nowMs]
+  );
+
+  useEffect(() => {
+    if (!hasActiveCooldown) return;
+    const timer = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [hasActiveCooldown]);
+
+  const activeRecoveryEmail = (recoverySent ? recoverySentEmail : emailInput).trim().toLowerCase();
+  const activeCooldownSeconds = Math.max(
+    0,
+    Math.ceil(((cooldownsByKey[`${role}:${activeRecoveryEmail}`] ?? 0) - nowMs) / 1000)
+  );
 
   useEffect(() => {
     if (initialError) {
       setError(initialError);
     }
   }, [initialError]);
+
+  useEffect(() => {
+    if (initialNotice) {
+      setNotice(initialNotice);
+    }
+  }, [initialNotice]);
+
+  useEffect(() => {
+    setRole(initialRole);
+  }, [initialRole]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -108,10 +155,11 @@ export default function AuthPanel({
           'Email verification or reset link could not be completed (it may have expired or been opened in another browser). Try signing in or requesting a new link.'
         );
       }
-    } else if (urlMode === 'password' || urlType === 'recovery') {
-      setRole('buyer');
-      setMode('password');
-      setNotice('Reset link verified. Enter your new password below.');
+    } else if (urlType === 'recovery') {
+      if (typeof window !== 'undefined') {
+        window.location.replace(`/reset-password${window.location.search}${window.location.hash}`);
+        return;
+      }
     } else if (verified === '1') {
       setRole('buyer');
       setNotice('Email verified! You can sign in below or continue to your workspace.');
@@ -122,11 +170,8 @@ export default function AuthPanel({
     const {
       data: { subscription },
     } = browserDb().auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY') {
-        setRole('buyer');
-        setMode('password');
-        setError('');
-        setNotice('Recovery session verified. Enter your new password below.');
+      if (event === 'PASSWORD_RECOVERY' && typeof window !== 'undefined') {
+        window.location.replace('/reset-password');
       }
     });
 
@@ -137,7 +182,17 @@ export default function AuthPanel({
     setMode(nextMode);
     setError('');
     setNotice('');
-    setDevResetUrl('');
+    setRecoverySent(false);
+  }
+
+  function handleRoleChange(nextRole: AuthRole) {
+    setRole(nextRole);
+    setError('');
+    setNotice('');
+    setRecoverySent(false);
+    if (nextRole !== 'buyer' && mode === 'signup') {
+      setMode('signin');
+    }
   }
 
   async function signInWithGoogle() {
@@ -264,12 +319,62 @@ export default function AuthPanel({
     }
   }
 
+  async function sendRecoveryEmail(targetEmail: string, targetRole: AuthRole) {
+    const normalized = targetEmail.trim().toLowerCase();
+    if (!normalized) {
+      setError('Enter your registered email address.');
+      return;
+    }
+
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const res = await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: normalized, role: targetRole }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        message?: string;
+        cooldownSeconds?: number;
+        retryAfterSeconds?: number;
+      };
+      const key = `${targetRole}:${normalized}`;
+      if (!res.ok) {
+        if (res.status === 429 && typeof json.retryAfterSeconds === 'number') {
+          setCooldownsByKey((prev) => ({
+            ...prev,
+            [key]: Date.now() + json.retryAfterSeconds! * 1000,
+          }));
+          setNowMs(Date.now());
+        }
+        throw new Error(json.error || 'Unable to send password recovery email.');
+      }
+
+      const cooldown = json.cooldownSeconds ?? 60;
+      setCooldownsByKey((prev) => ({ ...prev, [key]: Date.now() + cooldown * 1000 }));
+      setNowMs(Date.now());
+      setEmailInput(normalized);
+      setRecoverySentEmail(normalized);
+      setRecoverySent(true);
+
+      const msg = json.message || RECOVERY_SUCCESS_MESSAGE;
+      setNotice(msg);
+      tell(msg);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to send password recovery email.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submitUserAuth(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true);
     setError('');
     setNotice('');
-    setDevResetUrl('');
     try {
       const data = new FormData(e.currentTarget);
       const name = String(data.get('name') ?? '').trim();
@@ -277,24 +382,7 @@ export default function AuthPanel({
       const password = String(data.get('password') ?? '');
 
       if (mode === 'recovery') {
-        const res = await fetch('/api/auth/forgot-password', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email }),
-        });
-        const json = (await res.json()) as {
-          error?: string;
-          message?: string;
-          devResetUrl?: string;
-        };
-        if (!res.ok) throw new Error(json.error || 'Unable to complete request.');
-        const msg =
-          json.message || 'Password reset link has been sent to your registered email address.';
-        if (json.devResetUrl) {
-          setDevResetUrl(json.devResetUrl);
-        }
-        setNotice(msg);
-        tell(msg);
+        await sendRecoveryEmail(email, role);
         return;
       }
 
@@ -317,8 +405,43 @@ export default function AuthPanel({
         return;
       }
 
-      if (mode === 'signup') {
-        const serverRes = await fetch('/api/auth/user', {
+      // mode === 'signup'
+      const serverRes = await fetch('/api/auth/user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'signup',
+          name,
+          email,
+          password,
+          directSession: !configured,
+        }),
+      });
+      const serverJson = (await serverRes.json().catch(() => ({}))) as {
+        useClientSupabase?: boolean;
+        message?: string;
+        error?: string;
+        user?: { id: string; name: string; email: string };
+      };
+
+      if (!serverRes.ok) {
+        throw new Error(serverJson.error || 'Unable to create account.');
+      }
+
+      if (serverJson.user) {
+        tell('Account created and signed in.');
+        onDone({
+          id: serverJson.user.id,
+          name: serverJson.user.name,
+          role: 'buyer',
+          demo: false,
+          email: serverJson.user.email,
+        });
+        return;
+      }
+
+      if (serverJson.useClientSupabase) {
+        const directRes = await fetch('/api/auth/user', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -326,100 +449,33 @@ export default function AuthPanel({
             name,
             email,
             password,
-            directSession: !configured,
+            directSession: true,
           }),
         });
-        const serverJson = (await serverRes.json().catch(() => ({}))) as {
-          useClientSupabase?: boolean;
-          message?: string;
+        const directJson = (await directRes.json().catch(() => ({}))) as {
           error?: string;
           user?: { id: string; name: string; email: string };
         };
-
-        if (!serverRes.ok) {
-          throw new Error(serverJson.error || 'Unable to create account.');
+        if (!directRes.ok || !directJson.user) {
+          throw new Error(directJson.error || 'Unable to create account.');
         }
-
-        if (serverJson.user) {
-          tell('Account created and signed in.');
-          onDone({
-            id: serverJson.user.id,
-            name: serverJson.user.name,
-            role: 'buyer',
-            demo: false,
-            email: serverJson.user.email,
-          });
-          return;
-        }
-
-        if (serverJson.useClientSupabase) {
-          const directRes = await fetch('/api/auth/user', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              mode: 'signup',
-              name,
-              email,
-              password,
-              directSession: true,
-            }),
-          });
-          const directJson = (await directRes.json().catch(() => ({}))) as {
-            error?: string;
-            user?: { id: string; name: string; email: string };
-          };
-          if (!directRes.ok || !directJson.user) {
-            throw new Error(directJson.error || 'Unable to create account.');
-          }
-          tell('Account created and signed in.');
-          onDone({
-            id: directJson.user.id,
-            name: directJson.user.name,
-            role: 'buyer',
-            demo: false,
-            email: directJson.user.email,
-          });
-          return;
-        }
-
-        const msg =
-          serverJson.message ||
-          `Account created! Check ${email} to verify your email, then sign in.`;
-        setPendingVerificationEmail(email);
-        setNotice(msg);
-        tell(msg);
-        return;
-      }
-
-      // mode === 'password'
-      if (!configured) {
-        const res = await fetch('/api/auth/user', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mode: 'password', password }),
+        tell('Account created and signed in.');
+        onDone({
+          id: directJson.user.id,
+          name: directJson.user.name,
+          role: 'buyer',
+          demo: false,
+          email: directJson.user.email,
         });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || 'Unable to update password.');
-        setNotice('Password updated. You can now sign in with your new password.');
-        tell('Password updated.');
-        setMode('signin');
         return;
       }
 
-      const db = browserDb();
-      const { data: sessionData } = await db.auth.getSession();
-      if (!sessionData.session) {
-        throw new Error(
-          'Open the password reset link from your email first (or sign in) before setting a new password.'
-        );
-      }
-      const response = await db.auth.updateUser({ password });
-      if (response.error) throw response.error;
-      if (typeof window !== 'undefined' && window.location.pathname === '/auth') {
-        window.history.replaceState({}, '', '/auth');
-      }
-      tell('Password updated.');
-      onDone();
+      const msg =
+        serverJson.message ||
+        `Account created! Check ${email} to verify your email, then sign in.`;
+      setPendingVerificationEmail(email);
+      setNotice(msg);
+      tell(msg);
     } catch (e) {
       const formatted = formatAuthError(e, 'Unable to complete authentication request.');
       if (formatted.unconfirmed) {
@@ -458,28 +514,28 @@ export default function AuthPanel({
       )}
 
       <h2>
-        {role === 'admin'
-          ? 'Administrator Sign In'
-          : role === 'seller'
-            ? 'Seller Sign In'
-            : mode === 'signup'
-              ? 'Create Buyer Account'
-              : mode === 'recovery'
-                ? 'Reset Password'
-                : mode === 'password'
-                  ? 'Set New Password'
-                  : 'Buyer Sign In'}
+        {mode === 'recovery'
+          ? role === 'admin'
+            ? 'Reset Admin Password'
+            : role === 'seller'
+              ? 'Reset Seller Password'
+              : 'Reset Password'
+          : role === 'admin'
+            ? 'Administrator Sign In'
+            : role === 'seller'
+              ? 'Seller Sign In'
+              : mode === 'signup'
+                ? 'Create Buyer Account'
+                : 'Buyer Sign In'}
       </h2>
       <p className="muted">
-        {role === 'admin'
-          ? 'Sign in with administrator credentials to verify seller requests.'
-          : role === 'seller'
-            ? 'Sign in with your approved seller email and password.'
-            : mode === 'recovery'
-              ? 'Enter your registered email address to receive a password reset link.'
-              : mode === 'password'
-                ? 'Enter a new password (at least 8 characters) for your account.'
-                : 'Sign in as a buyer/member to explore properties, save designs, and request site visits.'}
+        {mode === 'recovery'
+          ? `Enter your registered ${role === 'admin' ? 'administrator' : role === 'seller' ? 'seller' : 'user'} email address to receive a password reset email.`
+          : role === 'admin'
+            ? 'Sign in with administrator credentials to verify seller requests.'
+            : role === 'seller'
+              ? 'Sign in with your approved seller email and password.'
+              : 'Sign in as a buyer/member to explore properties, save designs, and request site visits.'}
       </p>
 
       <div
@@ -491,11 +547,7 @@ export default function AuthPanel({
           type="button"
           role="tab"
           aria-selected={role === 'buyer'}
-          onClick={() => {
-            setRole('buyer');
-            setError('');
-            setNotice('');
-          }}
+          onClick={() => handleRoleChange('buyer')}
           className={`rounded-lg py-2.5 text-xs font-semibold transition ${role === 'buyer'
               ? 'bg-[#0e8c84] text-white shadow-xs'
               : 'text-[#152423] hover:text-[#0e8c84]'
@@ -507,11 +559,7 @@ export default function AuthPanel({
           type="button"
           role="tab"
           aria-selected={role === 'seller'}
-          onClick={() => {
-            setRole('seller');
-            setError('');
-            setNotice('');
-          }}
+          onClick={() => handleRoleChange('seller')}
           className={`rounded-lg py-2.5 text-xs font-semibold transition ${role === 'seller'
               ? 'bg-[#0e8c84] text-white shadow-xs'
               : 'text-[#152423] hover:text-[#0e8c84]'
@@ -523,11 +571,7 @@ export default function AuthPanel({
           type="button"
           role="tab"
           aria-selected={role === 'admin'}
-          onClick={() => {
-            setRole('admin');
-            setError('');
-            setNotice('');
-          }}
+          onClick={() => handleRoleChange('admin')}
           className={`rounded-lg py-2.5 text-xs font-semibold transition ${role === 'admin'
               ? 'bg-[#2b010b] text-white shadow-xs'
               : 'text-[#152423] hover:text-[#2b010b]'
@@ -537,9 +581,126 @@ export default function AuthPanel({
         </button>
       </div>
 
-      {role !== 'buyer' ? (
+      {mode === 'recovery' ? (
+        <div className="mt-4">
+          {recoverySent ? (
+            <div className="space-y-3">
+              <div
+                role="status"
+                className="flex items-start gap-2.5 rounded-xl border border-[#0e8c84]/35 bg-[#eaf4f2] px-3.5 py-3 text-xs font-medium text-[#152423]"
+              >
+                <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#0e8c84]" />
+                <div>
+                  <p className="!m-0 leading-relaxed">{notice || RECOVERY_SUCCESS_MESSAGE}</p>
+                  <p className="!m-0 mt-1.5 text-[11px] text-[#48605e]">
+                    Email address: <strong>{recoverySentEmail}</strong>
+                  </p>
+                </div>
+              </div>
+
+              {error && (
+                <p className="error" role="alert">
+                  {error}
+                </p>
+              )}
+
+              <button
+                type="button"
+                disabled={busy || activeCooldownSeconds > 0}
+                onClick={() => void sendRecoveryEmail(recoverySentEmail, role)}
+                className="button primary full !rounded-xl disabled:opacity-60"
+              >
+                {busy ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={15} />}
+                {busy
+                  ? 'Sending recovery email…'
+                  : activeCooldownSeconds > 0
+                    ? `Resend email (${activeCooldownSeconds}s)`
+                    : 'Resend email'}
+              </button>
+
+              <div className="auth-links">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRecoverySent(false);
+                    setNotice('');
+                    setError('');
+                  }}
+                >
+                  Change email address
+                </button>
+                <button type="button" onClick={() => switchMode('signin')}>
+                  Back to sign in
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void sendRecoveryEmail(emailInput, role);
+                }}
+              >
+                <label>
+                  Email address
+                  <input
+                    name="email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={emailInput}
+                    onChange={(e) => setEmailInput(e.target.value)}
+                    placeholder={
+                      role === 'admin'
+                        ? 'admin@buildvista.in'
+                        : role === 'seller'
+                          ? 'seller@example.com'
+                          : 'you@example.com'
+                    }
+                  />
+                </label>
+
+                {error && (
+                  <p className="error" role="alert">
+                    {error}
+                  </p>
+                )}
+
+                <button
+                  className="button primary full disabled:opacity-60"
+                  disabled={busy || activeCooldownSeconds > 0}
+                >
+                  {busy ? <Loader2 size={16} className="animate-spin" /> : null}
+                  {busy
+                    ? 'Sending recovery email…'
+                    : activeCooldownSeconds > 0
+                      ? `Wait ${activeCooldownSeconds}s before retrying`
+                      : 'Send recovery email'}
+                  {!busy && <ArrowRight size={17} />}
+                </button>
+              </form>
+
+              <div className="auth-links">
+                <button type="button" onClick={() => switchMode('signin')}>
+                  Back to sign in
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      ) : role !== 'buyer' ? (
         <>
           <form onSubmit={submitRoleSignIn} className="mt-5 space-y-3.5">
+            {notice && (
+              <div
+                role="status"
+                className="flex items-start gap-2 rounded-xl border border-[#0e8c84]/35 bg-[#eaf4f2] px-3.5 py-2.5 text-xs font-medium text-[#152423]"
+              >
+                <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#0e8c84]" />
+                <span>{notice}</span>
+              </div>
+            )}
             <label>
               Email address
               <input
@@ -547,41 +708,59 @@ export default function AuthPanel({
                 type="email"
                 required
                 autoComplete="email"
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
                 placeholder={role === 'admin' ? 'admin@buildvista.in' : 'seller@example.com'}
               />
             </label>
-            <label>
-              Password
-              <input
-                name="password"
-                type="password"
-                required
-                autoComplete="current-password"
-                placeholder="Enter your password"
-              />
-            </label>
+            <div className="mb-1">
+              <label htmlFor={`auth-${role}-password`} className="!mb-1">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id={`auth-${role}-password`}
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  className="!mt-0 !pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#48605E] hover:text-[#0E8C84]"
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+            </div>
             {error && (
               <p className="error" role="alert">
                 {error}
               </p>
             )}
             <button className="button primary full !rounded-xl" disabled={busy}>
+              {busy && <Loader2 size={16} className="animate-spin" />}
               {busy ? 'Signing in…' : role === 'admin' ? 'Sign In as Admin' : 'Sign In as Seller'}{' '}
-              <ArrowRight size={17} />
+              {!busy && <ArrowRight size={17} />}
             </button>
           </form>
-          {role === 'seller' && (
-            <div className="mt-4 flex items-center justify-between text-xs text-[#48605e]">
-              <span>Not registered as a seller yet?</span>
+          <div className="auth-links">
+            <button type="button" onClick={() => switchMode('recovery')}>
+              Forgot password?
+            </button>
+            {role === 'seller' && (
               <button
                 type="button"
                 onClick={onGoRegister}
-                className="font-semibold text-[#0e8c84] hover:text-[#e85d4a]"
               >
                 Register on Sell a Property →
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </>
       ) : (
         <>
@@ -602,68 +781,54 @@ export default function AuthPanel({
                 <input name="name" required autoComplete="name" maxLength={80} />
               </label>
             )}
-            {mode !== 'password' && (
-              <label>
-                Email address
-                <input
-                  name="email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  value={emailInput}
-                  onChange={(e) => setEmailInput(e.target.value)}
-                  placeholder="you@example.com"
-                />
+            <label>
+              Email address
+              <input
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
+                placeholder="you@example.com"
+              />
+            </label>
+            <div className="mb-3">
+              <label htmlFor="auth-user-password" className="!mb-1">
+                Password
               </label>
-            )}
-            {mode !== 'recovery' && (
-              <div className="mb-3">
-                <label htmlFor="auth-user-password" className="!mb-1">
-                  Password
-                </label>
-                <div className="relative">
-                  <input
-                    id="auth-user-password"
-                    name="password"
-                    type={showPassword ? 'text' : 'password'}
-                    minLength={mode === 'signin' ? 1 : 8}
-                    required
-                    autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                    placeholder={
-                      mode === 'signin'
-                        ? 'Enter your password'
-                        : 'At least 8 characters (upper, lower & number)'
-                    }
-                    className="!mt-0 !pr-10"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#48605E] hover:text-[#0E8C84]"
-                  >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
+              <div className="relative">
+                <input
+                  id="auth-user-password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  minLength={mode === 'signin' ? 1 : 8}
+                  required
+                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                  placeholder={
+                    mode === 'signin'
+                      ? 'Enter your password'
+                      : 'At least 8 characters (upper, lower & number)'
+                  }
+                  className="!mt-0 !pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#48605E] hover:text-[#0E8C84]"
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
               </div>
-            )}
+            </div>
             {notice && (
               <div
                 role="status"
-                className="mb-3 flex flex-col gap-1 rounded-xl border border-[#0e8c84]/35 bg-[#eaf4f2] px-3.5 py-2.5 text-xs font-medium text-[#152423]"
+                className="mb-3 flex items-start gap-2 rounded-xl border border-[#0e8c84]/35 bg-[#eaf4f2] px-3.5 py-2.5 text-xs font-medium text-[#152423]"
               >
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#0e8c84]" />
-                  <span>{notice}</span>
-                </div>
-                {devResetUrl && (
-                  <a
-                    href={devResetUrl}
-                    className="ml-6 font-semibold text-[#0E8C84] underline hover:text-[#E85D4A]"
-                  >
-                    Open Reset Password Page →
-                  </a>
-                )}
+                <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#0e8c84]" />
+                <span>{notice}</span>
               </div>
             )}
             {error && (
@@ -683,14 +848,13 @@ export default function AuthPanel({
               </button>
             )}
             <button className="button primary full" disabled={busy}>
+              {busy && <Loader2 size={16} className="animate-spin" />}
               {busy
                 ? 'Please wait…'
                 : mode === 'signup'
                   ? 'Create account'
-                  : mode === 'recovery'
-                    ? 'Send recovery email'
-                    : 'Sign in'}
-              <ArrowRight size={17} />
+                  : 'Sign in'}
+              {!busy && <ArrowRight size={17} />}
             </button>
           </form>
           <div className="auth-links">
@@ -700,16 +864,9 @@ export default function AuthPanel({
             >
               {mode === 'signup' ? 'Already have an account? Sign in' : 'Create an account'}
             </button>
-            {mode !== 'recovery' && (
-              <button type="button" onClick={() => switchMode('recovery')}>
-                Forgot password?
-              </button>
-            )}
-            {mode !== 'signin' && (
-              <button type="button" onClick={() => switchMode('signin')}>
-                Back to sign in
-              </button>
-            )}
+            <button type="button" onClick={() => switchMode('recovery')}>
+              Forgot password?
+            </button>
           </div>
         </>
       )}

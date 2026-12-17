@@ -257,3 +257,20 @@ export function readSellerDocument(
     originalName: meta.originalName,
   };
 }
+
+export function updateSellerPassword(
+  email: string,
+  newPasswordHash: string
+): SellerRegistrationRecord | null {
+  const normalized = email.trim().toLowerCase();
+  const records = readAllRaw();
+  const idx = records.findIndex((r) => r.email.trim().toLowerCase() === normalized);
+  if (idx < 0) return null;
+
+  records[idx] = {
+    ...records[idx],
+    passwordHash: newPasswordHash,
+  };
+  writeAllRaw(records);
+  return records[idx];
+}

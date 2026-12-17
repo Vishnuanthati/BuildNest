@@ -12,10 +12,13 @@ export interface SessionUser {
   email: string;
   role: 'buyer' | 'seller' | 'admin';
   exp: number;
+  sv?: number;
 }
 
 const DATA_DIR = path.join(process.cwd(), '.data');
 const SECRET_FILE = path.join(DATA_DIR, '.session-secret');
+const ADMIN_AUTH_FILE = path.join(DATA_DIR, 'admin-auth.json');
+const SESSION_REVOCATIONS_FILE = path.join(DATA_DIR, 'session-revocations.json');
 
 function getSessionSecret(): string {
   if (process.env.AUTH_SESSION_SECRET) {
@@ -59,11 +62,30 @@ export function verifyPassword(password: string, storedHash: string): boolean {
 const DEFAULT_ADMIN_EMAIL = 'admin@buildvista.in';
 const DEFAULT_ADMIN_HASH = hashPassword('BuildVista@Admin2026');
 
-export function verifyAdminCredentials(email: string, password: string): {
-  valid: boolean;
-  adminEmail: string;
-  adminName: string;
-} {
+interface AdminAuthOverride {
+  email: string;
+  passwordHash: string;
+  updatedAt: string;
+}
+
+function readAdminAuthOverride(): AdminAuthOverride | null {
+  try {
+    if (!fs.existsSync(ADMIN_AUTH_FILE)) return null;
+    const parsed = JSON.parse(fs.readFileSync(ADMIN_AUTH_FILE, 'utf8')) as Partial<AdminAuthOverride>;
+    if (typeof parsed.email === 'string' && typeof parsed.passwordHash === 'string') {
+      return {
+        email: parsed.email.trim().toLowerCase(),
+        passwordHash: parsed.passwordHash,
+        updatedAt: parsed.updatedAt || new Date().toISOString(),
+      };
+    }
+  } catch {
+    // Ignore malformed override file
+  }
+  return null;
+}
+
+export function getAdminAccountInfo(): { adminEmail: string; adminName: string } {
   const configuredEmail = (
     process.env.BUILDVISTA_ADMIN_EMAIL ||
     process.env.ADMIN_EMAIL ||
@@ -71,10 +93,46 @@ export function verifyAdminCredentials(email: string, password: string): {
   )
     .trim()
     .toLowerCase();
+  return { adminEmail: configuredEmail, adminName: 'BuildVista Admin' };
+}
+
+export function updateAdminPassword(email: string, newPassword: string): boolean {
+  const { adminEmail } = getAdminAccountInfo();
+  const normalized = email.trim().toLowerCase();
+  if (normalized !== adminEmail) return false;
+
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const record: AdminAuthOverride = {
+    email: adminEmail,
+    passwordHash: hashPassword(newPassword),
+    updatedAt: new Date().toISOString(),
+  };
+  const tmpFile = `${ADMIN_AUTH_FILE}.${crypto.randomUUID()}.tmp`;
+  fs.writeFileSync(tmpFile, JSON.stringify(record, null, 2), 'utf8');
+  fs.renameSync(tmpFile, ADMIN_AUTH_FILE);
+  return true;
+}
+
+export function verifyAdminCredentials(email: string, password: string): {
+  valid: boolean;
+  adminEmail: string;
+  adminName: string;
+} {
+  const { adminEmail: configuredEmail, adminName } = getAdminAccountInfo();
   const normalizedInput = email.trim().toLowerCase();
 
   if (normalizedInput !== configuredEmail) {
-    return { valid: false, adminEmail: configuredEmail, adminName: 'BuildVista Admin' };
+    return { valid: false, adminEmail: configuredEmail, adminName };
+  }
+
+  // Persisted password resets take precedence over initial static defaults/env passwords
+  const override = readAdminAuthOverride();
+  if (override && override.email === configuredEmail) {
+    return {
+      valid: verifyPassword(password, override.passwordHash),
+      adminEmail: configuredEmail,
+      adminName,
+    };
   }
 
   const envHash = process.env.BUILDVISTA_ADMIN_PASSWORD_HASH;
@@ -82,7 +140,7 @@ export function verifyAdminCredentials(email: string, password: string): {
     return {
       valid: verifyPassword(password, envHash),
       adminEmail: configuredEmail,
-      adminName: 'BuildVista Admin',
+      adminName,
     };
   }
 
@@ -91,20 +149,53 @@ export function verifyAdminCredentials(email: string, password: string): {
     const a = Buffer.from(password, 'utf8');
     const b = Buffer.from(envPassword, 'utf8');
     const match = a.length === b.length && crypto.timingSafeEqual(a, b);
-    return { valid: match, adminEmail: configuredEmail, adminName: 'BuildVista Admin' };
+    return { valid: match, adminEmail: configuredEmail, adminName };
   }
 
   return {
     valid: verifyPassword(password, DEFAULT_ADMIN_HASH),
     adminEmail: configuredEmail,
-    adminName: 'BuildVista Admin',
+    adminName,
   };
 }
 
-export function signSessionToken(payload: Omit<SessionUser, 'exp'>): string {
+function revocationKey(role: SessionUser['role'], email: string): string {
+  return `${role}:${email.trim().toLowerCase()}`;
+}
+
+function readRevocations(): Record<string, number> {
+  try {
+    if (!fs.existsSync(SESSION_REVOCATIONS_FILE)) return {};
+    const parsed = JSON.parse(fs.readFileSync(SESSION_REVOCATIONS_FILE, 'utf8'));
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, number>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function getSessionVersion(role: SessionUser['role'], email: string): number {
+  const map = readRevocations();
+  const value = map[revocationKey(role, email)];
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0;
+}
+
+export function bumpSessionVersion(role: SessionUser['role'], email: string): number {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const map = readRevocations();
+  const key = revocationKey(role, email);
+  const next = (typeof map[key] === 'number' && Number.isFinite(map[key]) ? map[key] : 0) + 1;
+  map[key] = next;
+  const tmpFile = `${SESSION_REVOCATIONS_FILE}.${crypto.randomUUID()}.tmp`;
+  fs.writeFileSync(tmpFile, JSON.stringify(map, null, 2), 'utf8');
+  fs.renameSync(tmpFile, SESSION_REVOCATIONS_FILE);
+  return next;
+}
+
+export function signSessionToken(payload: Omit<SessionUser, 'exp' | 'sv'>): string {
   const session: SessionUser = {
     ...payload,
     exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
+    sv: getSessionVersion(payload.role, payload.email),
   };
   const encoded = Buffer.from(JSON.stringify(session), 'utf8').toString('base64url');
   const sig = crypto
@@ -132,6 +223,8 @@ export function verifySessionToken(token: string | undefined): SessionUser | nul
     const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as SessionUser;
     if (!parsed.exp || parsed.exp < Math.floor(Date.now() / 1000)) return null;
     if (parsed.role !== 'buyer' && parsed.role !== 'seller' && parsed.role !== 'admin') return null;
+    const minVersion = getSessionVersion(parsed.role, parsed.email);
+    if ((parsed.sv ?? 0) < minVersion) return null;
     return parsed;
   } catch {
     return null;

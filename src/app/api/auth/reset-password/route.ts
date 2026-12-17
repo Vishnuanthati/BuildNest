@@ -1,16 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import {
+  bumpSessionVersion,
   getSessionCookieOptions,
+  hashPassword,
   SESSION_COOKIE_NAME,
+  updateAdminPassword,
   validatePasswordStrength,
 } from '@/lib/auth-server';
 import {
   consumePasswordResetToken,
   inspectPasswordResetToken,
 } from '@/lib/password-reset-store';
+import { findSellerByEmail, updateSellerPassword } from '@/lib/seller-store';
+import { adminDb, hasSupabaseAdmin } from '@/lib/supabase-admin';
 import { serverDb } from '@/lib/supabase-server';
 import {
+  findUserByEmail,
+  normalizeEmail,
   syncPasswordAccountFromAuth,
   updateLocalUserPassword,
 } from '@/lib/user-store';
@@ -44,6 +51,7 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     valid: true,
+    role: result.role ?? 'buyer',
     maskedEmail: maskEmail(result.email),
   });
 }
@@ -87,15 +95,66 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: message }, { status: 400 });
       }
 
-      const updated = updateLocalUserPassword(check.email, newPassword);
-      if (!updated) {
-        return NextResponse.json({ error: 'User account no longer exists.' }, { status: 404 });
+      const role = check.role ?? 'buyer';
+      const normalizedEmail = normalizeEmail(check.email);
+
+      if (role === 'admin') {
+        const updatedAdmin = updateAdminPassword(normalizedEmail, newPassword);
+        if (!updatedAdmin) {
+          return NextResponse.json({ error: 'Administrator account not found.' }, { status: 404 });
+        }
+      } else if (role === 'seller') {
+        const seller = findSellerByEmail(normalizedEmail);
+        if (!seller || seller.status === 'Declined') {
+          return NextResponse.json({ error: 'Seller account not found.' }, { status: 404 });
+        }
+        const updatedSeller = updateSellerPassword(normalizedEmail, hashPassword(newPassword));
+        if (!updatedSeller) {
+          return NextResponse.json({ error: 'Seller account not found.' }, { status: 404 });
+        }
+      } else {
+        let buyerUpdated = Boolean(updateLocalUserPassword(normalizedEmail, newPassword));
+
+        if (hasSupabaseAdmin()) {
+          try {
+            const admin = adminDb();
+            const { data } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+            const supaUser = data?.users?.find(
+              (u) => normalizeEmail(u.email || '') === normalizedEmail
+            );
+            if (supaUser) {
+              await admin.auth.admin.updateUserById(supaUser.id, { password: newPassword });
+              await admin.auth.admin.signOut(supaUser.id).catch(() => {});
+              if (!buyerUpdated) {
+                const displayName =
+                  String(supaUser.user_metadata?.name || supaUser.user_metadata?.full_name || '').trim() ||
+                  normalizedEmail.split('@')[0] ||
+                  'Member';
+                syncPasswordAccountFromAuth({
+                  id: supaUser.id,
+                  name: displayName,
+                  email: normalizedEmail,
+                  password: newPassword,
+                });
+                buyerUpdated = true;
+              }
+            }
+          } catch {
+            // Keep local store update authoritative if Supabase Admin call fails cleanly
+          }
+        }
+
+        if (!buyerUpdated) {
+          return NextResponse.json({ error: 'User account no longer exists.' }, { status: 404 });
+        }
       }
 
       consumePasswordResetToken(token);
+      bumpSessionVersion(role, normalizedEmail);
 
       const res = NextResponse.json({
         ok: true,
+        role,
         message: 'Your password has been reset successfully. You can now sign in using your new password.',
       });
       res.cookies.set(SESSION_COOKIE_NAME, '', { ...getSessionCookieOptions(req), maxAge: 0 });
@@ -138,9 +197,11 @@ export async function POST(req: Request) {
         password: newPassword,
       });
 
+      bumpSessionVersion('buyer', user.email);
       await db.auth.signOut().catch(() => {});
       const res = NextResponse.json({
         ok: true,
+        role: 'buyer',
         message: 'Your password has been reset successfully. You can now sign in using your new password.',
       });
       res.cookies.set(SESSION_COOKIE_NAME, '', { ...getSessionCookieOptions(req), maxAge: 0 });
