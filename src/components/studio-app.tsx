@@ -68,7 +68,141 @@ export default function StudioApp({ initialPage = 'home' }: { initialPage?: stri
   function requestVisit(l: Listing) { setActive(l); if (requireUser()) setModal('visit') }
   function exportReport() { const report = document.getElementById('report'); if (report) { report.innerHTML = ''; } window.print() }
   async function saveCreatedProject(payload: { id: string; name: string; brief: ProjectDesignBrief; plan: GeneratedBuildingPlan }) { const nextSite: Site = { width: payload.brief.widthFt, depth: payload.brief.lengthFt, road: payload.brief.roadAccessFt, unit: 'ft', zone: 'R1', frontage: payload.brief.facing, use: 'Independent residential', address: payload.brief.location, survey: `STUDIO-${payload.id.slice(0, 6).toUpperCase()}`, confirmed: payload.brief.plotDimensionsConfirmed, sample: true }; const nextDesign: Design = { name: payload.name, width: Number((payload.plan.footprintWidthFt * 0.3048).toFixed(2)), depth: Number((payload.plan.footprintDepthFt * 0.3048).toFixed(2)), floors: payload.plan.floors, bedrooms: Math.max(1, Math.min(8, payload.brief.bedrooms || 3)), stilt: false, rotation: 0, x: 0, y: 0, style: 'courtyard' }; const nextResult = calculate(nextSite, undefined, geometry(calculate(nextSite), nextDesign).height); const entry: Project = { id: payload.id, name: payload.name, site: nextSite, design: nextDesign, result: nextResult, rule_version: nextResult.version }; const existingIdx = demo.projects.findIndex(p => p.id === payload.id); const nextList = existingIdx >= 0 ? demo.projects.map(p => p.id === payload.id ? entry : p) : [entry, ...demo.projects]; updateDemo({ ...demo, projects: nextList }); if (user && !user.demo && configured) { try { await browserDb().from('projects').insert({ id: entry.id, name: entry.name, site: entry.site, design: entry.design, result: entry.result, rule_version: entry.rule_version, schedule: scheduleInput }); await refresh() } catch { } } }
-  return <><header className="header"><Link className="brand" href="/" aria-label="Buildvista home"><BrandWordmark /></Link><nav className={mobile ? 'nav open' : 'nav'} aria-label="Main navigation"><div className="relative flex h-full items-center" onMouseEnter={() => setHomeMenu(true)} onMouseLeave={() => setHomeMenu(false)}><Link href="/" className="flex h-full items-center gap-1 text-[14px] font-medium text-[#48605e] hover:text-[#0e8c84]" onClick={() => setMobile(false)}>Home <ChevronDown size={14} className={homeMenu ? 'rotate-180 transition-transform duration-200' : 'transition-transform duration-200'} /></Link>{homeMenu && <div className="absolute left-0 top-full z-50 w-48 pt-2"><div className="rounded-2xl border border-[#cfe3e0] bg-white p-1.5 shadow-xl">{homeSections.map(([id, label]) => <Link key={id} href={`/#${id}`} onClick={() => { setHomeMenu(false); setMobile(false) }} className="block rounded-xl px-3.5 py-2 text-[13px] font-medium text-[#152423] hover:bg-[#eaf4f2] hover:text-[#e85d4a]">{label}</Link>)}</div></div>}</div><button aria-current={page === 'discover' ? 'page' : undefined} className={page === 'discover' ? 'active' : ''} onClick={() => go('discover')}>Discover</button><div className="relative flex h-full items-center" onMouseEnter={() => { if (!buyMenu) buyHoverOpenedRef.current = true; setBuyMenu(true) }} onMouseLeave={() => { buyHoverOpenedRef.current = false; setBuyMenu(false) }}><button type="button" aria-expanded={buyMenu} aria-haspopup="menu" className={`${page === 'plots' || page === 'villas' ? 'active ' : ''}flex h-full items-center gap-1`} onClick={() => { if (buyHoverOpenedRef.current) { buyHoverOpenedRef.current = false; setBuyMenu(true); return } setBuyMenu(prev => !prev) }}>Buy <ChevronDown size={14} className={buyMenu ? 'rotate-180 transition-transform duration-200' : 'transition-transform duration-200'} /></button>{buyMenu && <div role="menu" aria-label="Buy options" className="absolute left-0 top-full z-50 w-56 pt-2"><div className="rounded-2xl border border-[#cfe3e0] bg-white p-1.5 shadow-xl">{buyOptions.map(([id, label, note]) => <button key={id} type="button" role="menuitem" onClick={() => go(id)} className={`!h-auto flex w-full flex-col items-start rounded-xl px-3.5 py-2.5 text-left transition ${page === id ? 'bg-[#eaf4f2] text-[#0e8c84]' : 'text-[#152423] hover:bg-[#eaf4f2] hover:text-[#e85d4a]'}`}><span className="text-[13px] font-semibold">{label}</span><span className="text-[11px] font-normal text-[#48605e]">{note}</span></button>)}</div></div>}</div>{postBuyNav.map(([id, label]) => <button aria-current={page === id ? "page" : undefined} className={page === id ? 'active' : ''} onClick={() => go(id)} key={id}>{label}</button>)}<div className="relative flex h-full items-center" onMouseEnter={() => setProjectsMenu(true)} onMouseLeave={() => setProjectsMenu(false)}><span className="flex h-full items-center gap-1"><button type="button" aria-current={page === 'projects' ? 'page' : undefined} className={`${page === 'projects' || page === 'create-project' ? 'active ' : ''}relative flex h-full items-center`} onClick={() => go('projects')}>Projects</button><button type="button" aria-label="Toggle Projects dropdown" aria-expanded={projectsMenu} aria-haspopup="menu" onClick={() => setProjectsMenu(prev => !prev)} className="!h-auto !p-1 text-[#48605e] hover:text-[#e85d4a]"><ChevronDown size={14} className={projectsMenu ? 'rotate-180 transition-transform duration-200' : 'transition-transform duration-200'} /></button></span>{projectsMenu && <div role="menu" aria-label="Projects options" className="absolute right-0 top-full z-50 w-60 pt-2"><div className="rounded-2xl border border-[#cfe3e0] bg-white p-1.5 shadow-xl"><button type="button" role="menuitem" onClick={() => go('create-project')} className={`!h-auto flex w-full flex-col items-start rounded-xl px-3.5 py-2.5 text-left transition ${page === 'create-project' ? 'bg-[#eaf4f2] text-[#0e8c84]' : 'text-[#152423] hover:bg-[#eaf4f2] hover:text-[#e85d4a]'}`}><span className="text-[13px] font-semibold">Create Your Project</span><span className="text-[11px] font-normal text-[#48605E]">AI 2D/3D Building Design Studio</span></button></div></div>}</div></nav><div className="header-actions"><span className="location"><MapPin size={14} /> Telangana</span>{user ? <div className="account-menu"><button onClick={() => go(user.role === 'admin' ? 'admin' : user.role === 'seller' ? 'sell' : 'projects')} className="avatar" title={`${user.name} workspace`}>{user.name[0]?.toUpperCase() || 'U'}</button><span className="hidden sm:inline text-[13px] font-semibold text-[#152423]">{user.name}</span><button aria-label="Sign out" className="icon-button" onClick={async () => { await fetch('/api/auth/session', { method: 'DELETE' }).catch(() => { }); try { sessionStorage.removeItem(DEMO_IDENTITY_KEY) } catch { } if (!user.demo && configured) await browserDb().auth.signOut().catch(() => { }); setUser(null); tell('Signed out') }}><LogOut size={17} /></button></div> : <button className="sign-in" onClick={() => setModal('auth')}>Sign in <ArrowUpRight size={15} /></button>}<button className="mobile-menu icon-button" onClick={() => setMobile(!mobile)} aria-label="Toggle navigation" aria-expanded={mobile}><Menu /></button></div></header>
+  return <><header className="fixed left-0 right-0 top-0 z-50 w-full border-b border-[#CFE3E0] bg-white/95 backdrop-blur-md">
+    <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:grid xl:grid-cols-[1fr_auto_1fr]">
+      <div className="flex shrink-0 items-center justify-self-start">
+        <Link className="flex shrink-0 items-center text-left transition hover:opacity-95" href="/" aria-label="RealHouz home">
+          <BrandWordmark />
+        </Link>
+      </div>
+      <nav className="hidden h-full items-center justify-self-center gap-4 lg:flex lg:gap-5 xl:gap-7" aria-label="Main navigation">
+        <div className="relative flex h-full items-center" onMouseEnter={() => setHomeMenu(true)} onMouseLeave={() => setHomeMenu(false)}>
+          <Link href="/" className="group relative flex h-full items-center gap-1.5 whitespace-nowrap text-[14px] font-medium text-[#48605E] transition-colors hover:text-[#152423]" onClick={() => setMobile(false)}>
+            <span>Home</span>
+            <ChevronDown size={14} strokeWidth={2.2} className={`transition-transform duration-200 ${homeMenu ? 'rotate-180 text-[#E85D4A]' : 'text-[#48605E]'}`} />
+            <span aria-hidden="true" className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${homeMenu ? 'scale-x-100 bg-[#E85D4A]' : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'}`} />
+          </Link>
+          {homeMenu && (
+            <div className="absolute left-0 top-full z-50 w-52 pt-2 transition-all duration-200 ease-out">
+              <div className="overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white p-1.5 shadow-[0_18px_40px_rgba(14,140,132,0.14)]">
+                {homeSections.map(([id, label]) => (
+                  <Link key={id} href={`/#${id}`} onClick={() => { setHomeMenu(false); setMobile(false); }} className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-[13px] font-medium text-[#152423] transition hover:bg-[#EAF4F2]/80 hover:text-[#E85D4A]">
+                    <span>{label}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <button type="button" aria-current={page === 'discover' ? 'page' : undefined} onClick={() => go('discover')} className={`group relative flex h-full items-center whitespace-nowrap text-[14px] font-medium transition-colors ${page === 'discover' ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'}`}>
+          <span>Discover</span>
+          <span aria-hidden="true" className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${page === 'discover' ? 'scale-x-100 bg-[#0E8C84]' : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'}`} />
+        </button>
+
+        <div className="relative flex h-full items-center" onMouseEnter={() => { if (!buyMenu) buyHoverOpenedRef.current = true; setBuyMenu(true); }} onMouseLeave={() => { buyHoverOpenedRef.current = false; setBuyMenu(false); }}>
+          <button type="button" aria-expanded={buyMenu} aria-haspopup="menu" onClick={() => { if (buyHoverOpenedRef.current) { buyHoverOpenedRef.current = false; setBuyMenu(true); return; } setBuyMenu(prev => !prev); }} className={`group relative flex h-full items-center gap-1.5 whitespace-nowrap text-[14px] font-medium transition-colors ${page === 'plots' || page === 'villas' ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'}`}>
+            <span>Buy</span>
+            <ChevronDown size={14} strokeWidth={2.2} className={`transition-transform duration-200 ${buyMenu ? 'rotate-180 text-[#E85D4A]' : page === 'plots' || page === 'villas' ? 'text-[#0E8C84]' : 'text-[#48605E]'}`} />
+            <span aria-hidden="true" className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${page === 'plots' || page === 'villas' ? 'scale-x-100 bg-[#0E8C84]' : buyMenu ? 'scale-x-100 bg-[#E85D4A]' : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'}`} />
+          </button>
+          {buyMenu && (
+            <div role="menu" aria-label="Buy options" className="absolute left-0 top-full z-50 w-60 pt-2 transition-all duration-200 ease-out">
+              <div className="overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white p-1.5 shadow-[0_18px_40px_rgba(14,140,132,0.14)]">
+                {buyOptions.map(([id, label, note]) => (
+                  <button key={id} type="button" role="menuitem" onClick={() => go(id)} className={`group/item flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left transition ${page === id ? 'bg-[#EAF4F2] text-[#0E8C84]' : 'hover:bg-[#EAF4F2]/80'}`}>
+                    <span>
+                      <span className={`block text-[13px] font-semibold ${page === id ? 'text-[#0E8C84]' : 'text-[#152423] group-hover/item:text-[#0E8C84]'}`}>{label}</span>
+                      <span className="block text-[11px] font-normal text-[#48605E]">{note}</span>
+                    </span>
+                    <ArrowUpRight size={14} className="shrink-0 text-[#0E8C84] transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#E85D4A]" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {postBuyNav.map(([id, label]) => {
+          const isActive = page === id || (id === 'studio' && page === 'interior');
+          return (
+            <button key={id} type="button" aria-current={isActive ? 'page' : undefined} onClick={() => go(id)} className={`group relative flex h-full items-center whitespace-nowrap text-[14px] font-medium transition-colors ${isActive ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'}`}>
+              <span>{label}</span>
+              <span aria-hidden="true" className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${isActive ? 'scale-x-100 bg-[#0E8C84]' : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'}`} />
+            </button>
+          );
+        })}
+
+        <div className="relative flex h-full items-center" onMouseEnter={() => setProjectsMenu(true)} onMouseLeave={() => setProjectsMenu(false)}>
+          <span className="group relative flex h-full items-center gap-1 whitespace-nowrap">
+            <button type="button" aria-current={page === 'projects' ? 'page' : undefined} onClick={() => go('projects')} className={`flex h-full items-center text-[14px] font-medium transition-colors ${page === 'projects' || page === 'create-project' ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'}`}>
+              Projects
+            </button>
+            <button type="button" aria-label="Toggle Projects dropdown" aria-expanded={projectsMenu} aria-haspopup="menu" onClick={() => setProjectsMenu(prev => !prev)} className="flex items-center text-[#48605E] transition-colors hover:text-[#E85D4A]">
+              <ChevronDown size={14} strokeWidth={2.2} className={`transition-transform duration-200 ${projectsMenu ? 'rotate-180 text-[#E85D4A]' : page === 'projects' || page === 'create-project' ? 'text-[#0E8C84]' : ''}`} />
+            </button>
+            <span aria-hidden="true" className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${page === 'projects' || page === 'create-project' ? 'scale-x-100 bg-[#0E8C84]' : projectsMenu ? 'scale-x-100 bg-[#E85D4A]' : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'}`} />
+          </span>
+          {projectsMenu && (
+            <div role="menu" aria-label="Projects options" className="absolute right-0 top-full z-50 w-64 pt-2 transition-all duration-200 ease-out">
+              <div className="overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white p-1.5 shadow-[0_18px_40px_rgba(14,140,132,0.14)]">
+                <button type="button" role="menuitem" onClick={() => go('create-project')} className={`group/item flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left transition ${page === 'create-project' ? 'bg-[#EAF4F2] text-[#0E8C84]' : 'hover:bg-[#EAF4F2]/85'}`}>
+                  <span>
+                    <span className={`block text-[13px] font-semibold ${page === 'create-project' ? 'text-[#0E8C84]' : 'text-[#152423] group-hover/item:text-[#0E8C84]'}`}>Create Your Project</span>
+                    <span className="block text-[11px] font-normal text-[#48605E]">AI 2D/3D Building Design Studio</span>
+                  </span>
+                  <ArrowUpRight size={14} className="shrink-0 text-[#0E8C84] transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#E85D4A]" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </nav>
+
+      <div className="flex shrink-0 items-center justify-end justify-self-end gap-2 sm:gap-2.5">
+        {user ? (
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => go(user.role === 'admin' ? 'admin' : user.role === 'seller' ? 'sell' : 'projects')} className="inline-flex items-center gap-2 rounded-xl border border-[#CFE3E0] bg-[#EAF4F2] px-2 py-1 sm:px-3 sm:py-1.5 text-[12px] font-semibold text-[#152423] transition hover:border-[#0E8C84]" title={`${user.name} workspace`}>
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0E8C84] text-[11px] font-bold text-white">{user.name[0]?.toUpperCase() || 'U'}</span>
+              <span className="hidden sm:inline">{user.name}</span>
+              {user.role !== 'buyer' && <span className="hidden sm:inline rounded-full bg-white px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#0E8C84]">{user.role}</span>}
+            </button>
+            <button type="button" aria-label="Sign out" className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#CFE3E0] bg-white text-[#48605E] transition hover:border-[#E85D4A] hover:text-[#E85D4A]" onClick={async () => { await fetch('/api/auth/session', { method: 'DELETE' }).catch(() => { }); try { sessionStorage.removeItem(DEMO_IDENTITY_KEY) } catch { } if (!user.demo && configured) await browserDb().auth.signOut().catch(() => { }); setUser(null); tell('Signed out') }}>
+              <LogOut size={15} />
+            </button>
+          </div>
+        ) : (
+          <button type="button" onClick={() => setModal('auth')} className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE3E0] bg-white px-2.5 py-1.5 text-[12px] font-semibold text-[#152423] shadow-xs transition hover:border-[#E85D4A] hover:bg-[#EAF4F2] hover:text-[#2B010B] sm:gap-2 sm:px-4 sm:py-2 sm:text-[13px]">
+            <span>Sign In</span>
+            <ArrowUpRight size={15} className="text-[#0E8C84]" />
+          </button>
+        )}
+        <button type="button" className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#CFE3E0] text-[#152423] transition hover:bg-[#EAF4F2] sm:h-10 sm:w-10 lg:hidden" onClick={() => setMobile(!mobile)} aria-label="Toggle navigation" aria-expanded={mobile}>
+          {mobile ? <X size={18} /> : <Menu size={18} />}
+        </button>
+      </div>
+    </div>
+
+    {mobile && (
+      <div className="border-t border-[#CFE3E0] bg-white px-4 py-4 shadow-lg lg:hidden">
+        <div className="flex flex-col gap-1">
+          <Link href="/" onClick={() => setMobile(false)} className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#152423] hover:bg-[#EAF4F2] hover:text-[#0E8C84]">Home</Link>
+          <button type="button" onClick={() => go('discover')} className={`rounded-xl px-4 py-2.5 text-left text-sm ${page === 'discover' ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]' : 'font-medium text-[#152423] hover:bg-[#EAF4F2]'}`}>Discover</button>
+          {buyOptions.map(([id, label, note]) => (
+            <button key={id} type="button" onClick={() => go(id)} className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-left text-sm ${page === id ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]' : 'font-medium text-[#152423] hover:bg-[#EAF4F2]'}`}>
+              <span>{label}</span>
+              <span className="text-[11px] font-normal text-[#48605E]">{note}</span>
+            </button>
+          ))}
+          {postBuyNav.map(([id, label]) => (
+            <button key={id} type="button" onClick={() => go(id)} className={`rounded-xl px-4 py-2.5 text-left text-sm ${page === id ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]' : 'font-medium text-[#152423] hover:bg-[#EAF4F2]'}`}>{label}</button>
+          ))}
+          <button type="button" onClick={() => go('projects')} className={`rounded-xl px-4 py-2.5 text-left text-sm ${page === 'projects' ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]' : 'font-medium text-[#152423] hover:bg-[#EAF4F2]'}`}>Projects</button>
+          <button type="button" onClick={() => go('create-project')} className={`rounded-xl px-4 py-2.5 text-left text-sm ${page === 'create-project' ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]' : 'font-medium text-[#0E8C84] hover:bg-[#EAF4F2]'}`}>Create Your Project →</button>
+        </div>
+      </div>
+    )}
+  </header><div className="h-[76px] w-full shrink-0" aria-hidden="true" />
     <div className="demo-bar"><span className="status-dot" />{user?.demo ? `Local demo · ${user.role} workspace` : 'Preview release · fictional sample properties'}<span className="demo-note">Live planning coverage awaits verification</span><button onClick={() => { const demoBuyer: Identity = { id: 'demo-buyer', name: 'Vishnu', role: 'buyer', demo: true }; setUser(demoBuyer); try { sessionStorage.setItem(DEMO_IDENTITY_KEY, JSON.stringify(demoBuyer)) } catch { } tell('Demo buyer active. Data stays in this browser; no real enquiry is sent.') }}>Try buyer demo <ArrowRight size={12} /></button></div>
     <main key={page}>
       {page === 'home' && <>

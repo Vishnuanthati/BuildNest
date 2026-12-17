@@ -52,7 +52,7 @@ test.describe('Authentication, Real-Time Email Password Reset & UI Polish E2E', 
           resets.filter(
             (r) =>
               !createdEmails.includes(r.email.toLowerCase()) &&
-              r.email.toLowerCase() !== 'admin@buildvista.in'
+              r.email.toLowerCase() !== 'admin@realhouz.in'
           ),
           null,
           2
@@ -66,13 +66,13 @@ test.describe('Authentication, Real-Time Email Password Reset & UI Polish E2E', 
     }
   });
 
-  test('renders tagline below BuildVista logo cleanly without inflating navbar height', async ({
+  test('renders tagline below RealHouz logo cleanly without inflating navbar height', async ({
     page,
   }) => {
     await page.goto('/');
 
     const header = page.locator('header').first();
-    const tagline = header.getByText('Visualize, plan and construct.', { exact: true });
+    const tagline = header.getByText('From finding land to building dreams', { exact: true });
     await expect(tagline).toBeVisible();
 
     const headerHeight = await header.evaluate((el) => el.getBoundingClientRect().height);
@@ -153,7 +153,7 @@ test.describe('Authentication, Real-Time Email Password Reset & UI Polish E2E', 
 
     // Visit /reset-password and test strength indicator + Update Password
     await page.goto(resetHref);
-    await expect(page.getByText('Visualize, plan and construct.', { exact: true })).toBeVisible();
+    await expect(page.getByText('From finding land to building dreams', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Reset Password' })).toBeVisible();
     await expect(page.getByLabel('New Password', { exact: true })).toBeVisible();
     await expect(page.getByLabel('Confirm Password', { exact: true })).toBeVisible();
@@ -262,14 +262,14 @@ test.describe('Authentication, Real-Time Email Password Reset & UI Polish E2E', 
     await page.getByRole('button', { name: 'Sign In' }).click();
     await dialog.getByRole('tab', { name: 'Admin' }).click();
     await dialog.getByRole('button', { name: 'Forgot password?' }).click();
-    await dialog.getByLabel('Email address').fill('admin@buildvista.in');
+    await dialog.getByLabel('Email address').fill('admin@realhouz.in');
     await dialog.getByRole('button', { name: /Send recovery email/i }).click();
     await expect(dialog.getByRole('status')).toContainText(
       'If an account exists with this email address'
     );
 
     const adminMail = smtpServer.messages.find((m) =>
-      m.rcptTo.some((r) => r.includes('admin@buildvista.in'))
+      m.rcptTo.some((r) => r.includes('admin@realhouz.in'))
     );
     expect(adminMail?.resetUrl).toContain('/reset-password?token=');
     await page.goto(new URL(adminMail!.resetUrl!).pathname + new URL(adminMail!.resetUrl!).search);
@@ -280,7 +280,7 @@ test.describe('Authentication, Real-Time Email Password Reset & UI Polish E2E', 
     await expect(page).toHaveURL(/\/$/, { timeout: 6000 });
     await expect(dialog).toBeVisible();
 
-    await dialog.getByLabel('Email address').fill('admin@buildvista.in');
+    await dialog.getByLabel('Email address').fill('admin@realhouz.in');
     await dialog.getByLabel('Password', { exact: true }).fill('AdminUpdated@2027!');
     await dialog.getByRole('button', { name: /Sign In as Admin/i }).click();
     await expect(page).toHaveURL(/\/admin$/);

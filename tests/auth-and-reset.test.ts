@@ -48,7 +48,7 @@ function cleanTestArtifacts() {
   if (fs.existsSync(resetsFile)) {
     const resets = JSON.parse(fs.readFileSync(resetsFile, 'utf8')) as Array<{ email: string }>;
     const filtered = resets.filter(
-      (r) => !TEST_EMAILS.includes(r.email.toLowerCase()) && r.email.toLowerCase() !== 'admin@buildvista.in'
+      (r) => !TEST_EMAILS.includes(r.email.toLowerCase()) && r.email.toLowerCase() !== 'admin@realhouz.in'
     );
     fs.writeFileSync(resetsFile, JSON.stringify(filtered, null, 2));
   }
@@ -541,10 +541,10 @@ describe('Authentication, Real-Time Email Password Reset & Security', () => {
     expect(sellerNewLogin.status).toBe(200);
 
     // 2. Admin Forgot Password -> Reset -> Session Invalidation -> Login
-    const adminEmail = 'admin@buildvista.in';
+    const adminEmail = 'admin@realhouz.in';
     const oldAdminSession = signSessionToken({
-      id: 'admin-buildvista',
-      name: 'BuildVista Admin',
+      id: 'admin-realhouz',
+      name: 'RealHouz Admin',
       email: adminEmail,
       role: 'admin',
     });

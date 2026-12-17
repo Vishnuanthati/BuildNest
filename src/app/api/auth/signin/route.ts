@@ -50,7 +50,7 @@ export async function POST(req: Request) {
       }
 
       const user = {
-        id: 'admin-buildvista',
+        id: 'admin-realhouz',
         name: check.adminName,
         email: check.adminEmail,
         role: 'admin' as const,

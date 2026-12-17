@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'BuildVista | Telangana',
-  description: 'Explore land. Understand its possibilities. Plan your next home.',
+  title: 'RealHouz | Telangana',
+  description: 'From finding land to building dreams. Explore plots, architectural plans, and construction estimates.',
   icons: {
     icon: '/images/buildvista-icon.png',
   },

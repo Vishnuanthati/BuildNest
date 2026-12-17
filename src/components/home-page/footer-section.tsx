@@ -57,7 +57,7 @@ export default function FooterSection({
               <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm">
                 <img
                   src="/images/buildvista-icon.png"
-                  alt="BuildVista"
+                  alt="RealHouz"
                   className="h-full w-full object-contain"
                 />
               </span>
@@ -182,15 +182,15 @@ export default function FooterSection({
             <ul className="mt-4 space-y-3 text-sm text-[#EAF4F2]/85">
               <li className="flex items-start gap-2.5">
                 <MapPin size={16} className="mt-0.5 shrink-0 text-[#E85D4A]" />
-                <span>BuildNest Architectural Studio, Hyderabad, Telangana</span>
+                <span>RealHouz Architectural Studio, Hyderabad, Telangana</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail size={16} className="shrink-0 text-[#E85D4A]" />
                 <a
-                  href="mailto:studio@buildnest.example"
+                  href="mailto:studio@realhouz.in"
                   className="text-[#EAF4F2]/90 hover:text-[#E85D4A]"
                 >
-                  studio@buildnest.example
+                  studio@realhouz.in
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
@@ -204,7 +204,7 @@ export default function FooterSection({
         {/* Bottom Legal & Copyright Bar */}
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/15 pt-8 text-xs text-[#CFE3E0] sm:flex-row">
           <p className="m-0 text-center sm:text-left">
-            © {new Date().getFullYear()} BuildNest Studio. All rights reserved. Preliminary AI concepts and estimates require qualified architect verification.
+            © {new Date().getFullYear()} RealHouz. All rights reserved. Preliminary AI concepts and estimates require qualified architect verification.
           </p>
 
           <div className="flex flex-wrap items-center gap-5">

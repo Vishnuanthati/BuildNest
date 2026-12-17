@@ -354,7 +354,7 @@ export default function ResetPasswordPage() {
       <div className="w-full max-w-md border border-[#CFE3E0] bg-white p-8 shadow-[0_18px_45px_rgba(14,140,132,0.1)]">
         {/* Header Branding */}
         <div className="mb-6 flex items-center justify-between border-b border-[#CFE3E0] pb-4">
-          <Link href="/" className="inline-flex items-center" aria-label="Buildvista Home">
+          <Link href="/" className="inline-flex items-center" aria-label="RealHouz Home">
             <BrandWordmark />
           </Link>
           <span className="border border-[#CFE3E0] bg-[#EAF4F2] px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-[#0E8C84]">
@@ -528,7 +528,7 @@ export default function ResetPasswordPage() {
               <p className="!m-0 text-xs leading-relaxed text-[#48605E]">
                 {maskedEmail
                   ? `Create a strong new password for ${maskedEmail}.`
-                  : 'Enter a strong new password for your BuildVista account.'}
+                  : 'Enter a strong new password for your RealHouz account.'}
               </p>
               <span className="border border-[#CFE3E0] bg-[#EAF4F2] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#2B010B]">
                 {ROLE_LABELS[tokenRole]}

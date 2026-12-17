@@ -621,7 +621,7 @@ export default function HomePageView() {
             {modal.kind === 'legal' && (
               <div>
                 <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E85D4A]">
-                  Buildvista Studio
+                  RealHouz Studio
                 </span>
                 <h3 className="mt-2 text-2xl font-semibold text-[#152423]">
                   {modal.topic}

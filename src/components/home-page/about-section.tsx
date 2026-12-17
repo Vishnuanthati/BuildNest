@@ -225,7 +225,7 @@ export default function AboutSection({
               One Intelligent Platform From Finding Land to Moving In.
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[#384F4D]">
-              Finding a property is only the first step. BuildNest brings property selection, AI-assisted architectural layouts, transparent cost and labour planning, builder matching and construction progress tracking into one simple experience.
+              Finding a property is only the first step. RealHouz brings property selection, AI-assisted architectural layouts, transparent cost and labour planning, builder matching and construction progress tracking into one simple experience.
             </p>
             <p className="mt-2.5 text-xs leading-relaxed text-[#48605E]">
               Preliminary AI plans and cost projections help you make informed early decisions; licensed architects and engineers review and approve final drawings and site specifications.

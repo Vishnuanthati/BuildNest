@@ -289,23 +289,26 @@ export default function HomeNavbar({
     user?.role === 'admin' ? '/admin' : user?.role === 'seller' ? '/sell' : '/projects';
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#CFE3E0] bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Left: Logo + Animated Buildvista Wordmark */}
-        <button
-          type="button"
-          onClick={() => goSection('hero')}
-          className="flex shrink-0 items-center text-left transition hover:opacity-95"
-          aria-label="Buildvista Home"
-        >
-          <BrandWordmark />
-        </button>
+    <>
+      <header className="fixed left-0 right-0 top-0 z-50 w-full border-b border-[#CFE3E0] bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:grid xl:grid-cols-[1fr_auto_1fr]">
+          {/* Left: Logo + Animated RealHouz Wordmark */}
+          <div className="flex shrink-0 items-center justify-self-start">
+            <button
+              type="button"
+              onClick={() => goSection('hero')}
+              className="flex shrink-0 items-center text-left transition hover:opacity-95"
+              aria-label="RealHouz Home"
+            >
+              <BrandWordmark />
+            </button>
+          </div>
 
-        {/* Center: Clean Horizontal Navigation Links */}
-        <nav
-          aria-label="Primary navigation"
-          className="hidden h-full items-center gap-5 xl:gap-7 lg:flex"
-        >
+          {/* Center: Clean Horizontal Navigation Links */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden h-full items-center justify-self-center gap-4 lg:flex lg:gap-5 xl:gap-7"
+          >
           {/* Home Dropdown Wrapper */}
           <div
             ref={homeWrapperRef}
@@ -331,7 +334,7 @@ export default function HomeNavbar({
               onKeyDown={handleHomeTriggerKeyDown}
               aria-expanded={homeDropdownOpen}
               aria-haspopup="menu"
-              className="group relative flex h-full items-center gap-1.5 text-[14px] font-semibold text-[#0E8C84] transition-colors hover:text-[#0E8C84]"
+              className="group relative flex h-full items-center gap-1.5 text-[14px] font-medium text-[#0E8C84] transition-colors hover:text-[#0E8C84]"
             >
               <span>Home</span>
               <ChevronDown
@@ -603,20 +606,20 @@ export default function HomeNavbar({
         </nav>
 
         {/* Right: Sign In Button (opens inline modal) or Active Account + Mobile Menu Toggle */}
-        <div className="flex shrink-0 items-center gap-2.5">
+        <div className="flex shrink-0 items-center justify-end justify-self-end gap-2 sm:gap-2.5">
           {user ? (
             <div className="flex items-center gap-2">
               <Link
                 href={workspaceHref}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#CFE3E0] bg-[#EAF4F2] px-3 py-1.5 text-[12px] font-semibold text-[#152423] transition hover:border-[#0E8C84]"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#CFE3E0] bg-[#EAF4F2] px-2 py-1 sm:px-3 sm:py-1.5 text-[12px] font-semibold text-[#152423] transition hover:border-[#0E8C84]"
                 title={`${user.name} workspace`}
               >
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0E8C84] text-[11px] font-bold text-white">
                   {user.name[0]?.toUpperCase() || 'M'}
                 </span>
-                <span>{user.name}</span>
+                <span className="hidden sm:inline">{user.name}</span>
                 {user.role !== 'buyer' && (
-                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#0E8C84]">
+                  <span className="hidden sm:inline rounded-full bg-white px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#0E8C84]">
                     {user.role}
                   </span>
                 )}
@@ -636,7 +639,7 @@ export default function HomeNavbar({
             <button
               type="button"
               onClick={() => onOpenAuth?.()}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#CFE3E0] bg-white px-4 py-2 text-[13px] font-semibold text-[#152423] shadow-xs transition hover:border-[#E85D4A] hover:bg-[#EAF4F2] hover:text-[#2B010B]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE3E0] bg-white px-2.5 py-1.5 text-[12px] font-semibold text-[#152423] shadow-xs transition hover:border-[#E85D4A] hover:bg-[#EAF4F2] hover:text-[#2B010B] sm:gap-2 sm:px-4 sm:py-2 sm:text-[13px]"
             >
               <span>Sign In</span>
               <ArrowUpRight size={15} className="text-[#0E8C84]" />
@@ -646,7 +649,7 @@ export default function HomeNavbar({
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#CFE3E0] text-[#152423] transition hover:bg-[#EAF4F2] lg:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#CFE3E0] text-[#152423] transition hover:bg-[#EAF4F2] sm:h-10 sm:w-10 lg:hidden"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
           >
@@ -802,5 +805,7 @@ export default function HomeNavbar({
         </div>
       )}
     </header>
+    <div className="h-[76px] w-full shrink-0" aria-hidden="true" />
+    </>
   );
 }

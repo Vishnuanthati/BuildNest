@@ -58,8 +58,8 @@ export function verifyPassword(password: string, storedHash: string): boolean {
 }
 
 // Pre-computed scrypt hash for default local admin credentials when env vars are not provided.
-// Override in production via BUILDVISTA_ADMIN_EMAIL and BUILDVISTA_ADMIN_PASSWORD (or BUILDVISTA_ADMIN_PASSWORD_HASH).
-const DEFAULT_ADMIN_EMAIL = 'admin@buildvista.in';
+// Override in production via REALHOUZ_ADMIN_EMAIL / BUILDVISTA_ADMIN_EMAIL and REALHOUZ_ADMIN_PASSWORD.
+const DEFAULT_ADMIN_EMAIL = 'admin@realhouz.in';
 const DEFAULT_ADMIN_HASH = hashPassword('BuildVista@Admin2026');
 
 interface AdminAuthOverride {
@@ -87,13 +87,14 @@ function readAdminAuthOverride(): AdminAuthOverride | null {
 
 export function getAdminAccountInfo(): { adminEmail: string; adminName: string } {
   const configuredEmail = (
+    process.env.REALHOUZ_ADMIN_EMAIL ||
     process.env.BUILDVISTA_ADMIN_EMAIL ||
     process.env.ADMIN_EMAIL ||
     DEFAULT_ADMIN_EMAIL
   )
     .trim()
     .toLowerCase();
-  return { adminEmail: configuredEmail, adminName: 'BuildVista Admin' };
+  return { adminEmail: configuredEmail, adminName: 'RealHouz Admin' };
 }
 
 export function updateAdminPassword(email: string, newPassword: string): boolean {
@@ -135,7 +136,7 @@ export function verifyAdminCredentials(email: string, password: string): {
     };
   }
 
-  const envHash = process.env.BUILDVISTA_ADMIN_PASSWORD_HASH;
+  const envHash = process.env.REALHOUZ_ADMIN_PASSWORD_HASH || process.env.BUILDVISTA_ADMIN_PASSWORD_HASH;
   if (envHash) {
     return {
       valid: verifyPassword(password, envHash),
@@ -144,7 +145,10 @@ export function verifyAdminCredentials(email: string, password: string): {
     };
   }
 
-  const envPassword = process.env.BUILDVISTA_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD;
+  const envPassword =
+    process.env.REALHOUZ_ADMIN_PASSWORD ||
+    process.env.BUILDVISTA_ADMIN_PASSWORD ||
+    process.env.ADMIN_PASSWORD;
   if (envPassword) {
     const a = Buffer.from(password, 'utf8');
     const b = Buffer.from(envPassword, 'utf8');

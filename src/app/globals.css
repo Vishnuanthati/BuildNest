@@ -22,6 +22,10 @@
 }
 
 @layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
   * {
     box-sizing: border-box;
   }
@@ -138,7 +142,7 @@
   align-items: center;
 }
 
-.nav button {
+.nav button:not([role="menuitem"]) {
   height: 100%;
   font-size: 14px;
   color: var(--muted);
@@ -148,7 +152,7 @@
   font-weight: 550;
 }
 
-.nav button:hover,.nav button.active {
+.nav button:not([role="menuitem"]):hover,.nav button:not([role="menuitem"]).active {
   color: var(--accent);
 }
 
@@ -2416,7 +2420,7 @@ td {
   display: none;
 }
 
-.nav button.active {
+.nav button:not([role="menuitem"]).active {
   color: var(--accent);
   font-weight: 650;
 }
@@ -2511,8 +2515,8 @@ td {
   .nav.open { display: flex; flex-direction: column; }
   .nav.open > div { height: auto; flex-direction: column; align-items: stretch; }
   .nav.open > div > [role="menu"], .nav.open > div > div.absolute { position: static; width: 100%; padding-top: 4px; }
-  .nav button { font-size: 14px; text-align: left; padding: 12px; }
-  .nav button.active:after { left: 12px; right: auto; width: 40px; }
+  .nav button:not([role="menuitem"]) { font-size: 14px; text-align: left; padding: 12px; }
+  .nav button:not([role="menuitem"]).active:after { left: 12px; right: auto; width: 40px; }
 }
 
 @media (min-width:1500px) {
@@ -2628,7 +2632,7 @@ td {
   .nav {
     gap: 12px;
   }
-  .nav button {
+  .nav button:not([role="menuitem"]) {
     font-size: 12px;
   }
   .hero h1 {
@@ -2846,12 +2850,12 @@ td {
     width: 100%;
     padding-top: 4px;
   }
-  .nav button {
+  .nav button:not([role="menuitem"]) {
     font-size: 14px;
     padding: 14px;
     text-align: left;
   }
-  .nav button.active:after {
+  .nav button:not([role="menuitem"]).active:after {
     left: 15px;
     right: auto;
     width: 40px;
@@ -3414,24 +3418,24 @@ td {
 .interior-finishes {min-width:0;border:1px solid var(--line);padding:14px 16px;border-radius:12px;margin:20px 0 0;}
 .interior-finishes legend {padding:0 6px;font-weight:650;}
 
-/* Buildvista animated navbar wordmark */
+/* RealHouz animated navbar wordmark */
 @media screen and (prefers-reduced-motion: no-preference) {
-  .buildvista-wordmark {
-    animation: buildvista-enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  .realhouz-wordmark {
+    animation: realhouz-enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-  .buildvista-vista {
-    animation: buildvista-vista-pulse 3.6s ease-in-out infinite;
+  .realhouz-houz {
+    animation: realhouz-pulse 3.6s ease-in-out infinite;
   }
-  .buildvista-underline {
+  .realhouz-underline {
     transform: scaleX(0);
     opacity: 0.7;
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
   }
-  .group:hover .buildvista-underline {
+  .group:hover .realhouz-underline {
     transform: scaleX(1);
     opacity: 1;
   }
-  @keyframes buildvista-enter {
+  @keyframes realhouz-enter {
     from {
       opacity: 0;
       transform: translateY(4px);
@@ -3443,7 +3447,7 @@ td {
       letter-spacing: -0.03em;
     }
   }
-  @keyframes buildvista-vista-pulse {
+  @keyframes realhouz-pulse {
     0%, 100% {
       filter: drop-shadow(0 0 0 rgba(14, 140, 132, 0));
       transform: translateY(0);
@@ -3498,8 +3502,8 @@ td {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .buildvista-wordmark,
-  .buildvista-vista,
+  .realhouz-wordmark,
+  .realhouz-houz,
   .discover-kenburns,
   .heart-pop {
     animation: none;
@@ -3507,7 +3511,7 @@ td {
   .discover-accordion-grid {
     transition: none;
   }
-  .buildvista-underline {
+  .realhouz-underline {
     display: none;
   }
 }

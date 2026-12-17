@@ -23,7 +23,7 @@ async function getAuthorizedAdminEmail(): Promise<string | null> {
           .select('is_admin')
           .eq('id', user.id)
           .single();
-        if (profile?.is_admin) return user.email || 'admin@buildvista.in';
+        if (profile?.is_admin) return user.email || 'admin@realhouz.in';
       }
     } catch {
       return null;

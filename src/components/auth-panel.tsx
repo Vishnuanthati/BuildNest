@@ -11,6 +11,7 @@ import {
   MailCheck,
   RefreshCw,
 } from 'lucide-react';
+import BrandWordmark from '@/components/brand-wordmark';
 import { browserDb, configured } from '@/lib/supabase-browser';
 
 export type Identity = {
@@ -301,7 +302,7 @@ export default function AuthPanel({
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Sign in failed.');
-      tell(role === 'admin' ? 'Signed in as BuildVista Admin.' : 'Signed in to your Seller account.');
+      tell(role === 'admin' ? 'Signed in as RealHouz Admin.' : 'Signed in to your Seller account.');
       onDone(
         {
           id: json.user.id,
@@ -490,19 +491,9 @@ export default function AuthPanel({
 
   return (
     <div className="auth-content">
-      <div className="mb-5 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <img src="/images/buildvista-icon.png" alt="Buildvista" className="h-11 w-11 object-contain" />
-          <div className="flex flex-col leading-none">
-            <span className="text-lg font-bold tracking-tight text-[#152423]">
-              Build<span style={{ color: '#0E8C84' }}>vista</span>
-            </span>
-            <span className="mt-[2px] text-[10px] font-medium text-[#2B010B]">
-              Visualize, plan and construct.
-            </span>
-          </div>
-        </div>
-        <span className="rounded-full border border-[#cfe3e0] bg-[#eaf4f2] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0e8c84]">
+      <div className="mb-5 flex items-center justify-between gap-2">
+        <BrandWordmark compact />
+        <span className="shrink-0 rounded-full border border-[#cfe3e0] bg-[#eaf4f2] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0e8c84]">
           Account Sign In
         </span>
       </div>
@@ -653,7 +644,7 @@ export default function AuthPanel({
                     onChange={(e) => setEmailInput(e.target.value)}
                     placeholder={
                       role === 'admin'
-                        ? 'admin@buildvista.in'
+                        ? 'admin@realhouz.in'
                         : role === 'seller'
                           ? 'seller@example.com'
                           : 'you@example.com'
@@ -710,7 +701,7 @@ export default function AuthPanel({
                 autoComplete="email"
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
-                placeholder={role === 'admin' ? 'admin@buildvista.in' : 'seller@example.com'}
+                placeholder={role === 'admin' ? 'admin@realhouz.in' : 'seller@example.com'}
               />
             </label>
             <div className="mb-1">

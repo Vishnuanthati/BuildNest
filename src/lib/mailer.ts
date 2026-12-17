@@ -4,33 +4,33 @@ import type { EmailNotificationMeta } from './seller-store';
 
 export function buildApprovalEmail(sellerName: string) {
   return {
-    subject: 'Seller Registration Approved – BuildVista',
+    subject: 'Seller Registration Approved – RealHouz',
     text: `Dear ${sellerName},
 
-Congratulations! Your seller registration request has been successfully verified and accepted by the BuildVista admin.
+Congratulations! Your seller registration request has been successfully verified and accepted by the RealHouz admin.
 
-You can now sign in to the BuildVista website using your registered email address and password.
+You can now sign in to the RealHouz website using your registered email address and password.
 
-Welcome to BuildVista!
+Welcome to RealHouz!
 
 Regards,
-BuildVista Team`,
+RealHouz Team`,
   };
 }
 
 export function buildDeclinedEmail(sellerName: string) {
   return {
-    subject: 'Seller Registration Declined – BuildVista',
+    subject: 'Seller Registration Declined – RealHouz',
     text: `Dear ${sellerName},
 
-Thank you for registering with BuildVista.
+Thank you for registering with RealHouz.
 
 We regret to inform you that your seller registration request has been declined after reviewing your submitted details and documents.
 
-We appreciate your interest in BuildVista.
+We appreciate your interest in RealHouz.
 
 Regards,
-BuildVista Team`,
+RealHouz Team`,
   };
 }
 
@@ -98,10 +98,10 @@ Support Team`,
                   </td>
                   <td style="vertical-align: middle;">
                     <div style="font-size: 21px; font-weight: 700; letter-spacing: -0.02em; color: #152423; line-height: 1.1;">
-                      Build<span style="color: #0E8C84;">vista</span>
+                      Real<span style="color: #0E8C84;">Houz</span>
                     </div>
                     <div style="margin-top: 3px; font-size: 11px; font-weight: 600; color: #2B010B; letter-spacing: 0.02em;">
-                      Visualize, plan and construct.
+                      From finding land to building dreams
                     </div>
                   </td>
                 </tr>
@@ -193,7 +193,7 @@ export async function sendTransactionalEmail(params: {
   const fromAddress = (
     process.env.EMAIL_FROM ||
     process.env.SMTP_FROM ||
-    'BuildVista Support <no-reply@buildvista.in>'
+    'RealHouz Support <no-reply@realhouz.in>'
   ).trim();
 
   // 1. Try Resend HTTPS API if configured
@@ -283,20 +283,20 @@ export async function sendAuthConfirmationEmail(params: {
   confirmUrl: string;
 }) {
   const greeting = params.name ? `Hi ${params.name},` : 'Hi,';
-  const subject = 'Confirm your BuildVista account';
+  const subject = 'Confirm your RealHouz account';
   const text = `${greeting}
 
-Thank you for creating a BuildVista account. Please confirm your email address by opening the link below:
+Thank you for creating a RealHouz account. Please confirm your email address by opening the link below:
 
 ${params.confirmUrl}
 
 If you did not create this account, you can safely ignore this email.
 
 Regards,
-BuildVista Team`;
+RealHouz Team`;
 
   const html = `<p>${greeting}</p>
-<p>Thank you for creating a BuildVista account. Please confirm your email address by clicking the link below:</p>
+<p>Thank you for creating a RealHouz account. Please confirm your email address by clicking the link below:</p>
 <p><a href="${params.confirmUrl}">Confirm your email address</a></p>
 <p>If the button does not work, copy and paste this link into your browser:</p>
 <p>${params.confirmUrl}</p>
