@@ -12,7 +12,7 @@ import {
 import type { GeneratedBuildingPlan, PlanRoom, RoomKind } from '@/lib/design-studio';
 
 const ROOM_FILL: Record<RoomKind, string> = {
-  living: '#EBF5F3',
+  living: '#FFFFFF',
   kitchen: '#FDF3E7',
   dining: '#FAF1E4',
   bedroom: '#EEF2F9',
@@ -22,8 +22,8 @@ const ROOM_FILL: Record<RoomKind, string> = {
   parking: '#E4E8EA',
   balcony: '#E5F4EC',
   garden: '#DCEFE0',
-  commercial: '#ECF5F4',
-  lobby: '#F4F7F6',
+  commercial: '#FFFFFF',
+  lobby: '#FFFFFF',
 };
 
 function renderOpening(room: PlanRoom, scale: number, ox: number, oy: number) {
@@ -59,13 +59,13 @@ function renderOpening(room: PlanRoom, scale: number, ox: number, oy: number) {
     if (op.kind === 'window') {
       return horizontal ? (
         <g key={op.id}>
-          <rect x={x} y={y - 2.5} width={len} height={5} fill="#FFFFFF" stroke="#0E8C84" strokeWidth="1.2" />
-          <line x1={x} y1={y} x2={x + len} y2={y} stroke="#0E8C84" strokeWidth="1" />
+          <rect x={x} y={y - 2.5} width={len} height={5} fill="#FFFFFF" stroke="#926C15" strokeWidth="1.2" />
+          <line x1={x} y1={y} x2={x + len} y2={y} stroke="#926C15" strokeWidth="1" />
         </g>
       ) : (
         <g key={op.id}>
-          <rect x={x - 2.5} y={y} width={5} height={len} fill="#FFFFFF" stroke="#0E8C84" strokeWidth="1.2" />
-          <line x1={x} y1={y} x2={x} y2={y + len} stroke="#0E8C84" strokeWidth="1" />
+          <rect x={x - 2.5} y={y} width={5} height={len} fill="#FFFFFF" stroke="#926C15" strokeWidth="1.2" />
+          <line x1={x} y1={y} x2={x} y2={y + len} stroke="#926C15" strokeWidth="1" />
         </g>
       );
     }
@@ -74,11 +74,11 @@ function renderOpening(room: PlanRoom, scale: number, ox: number, oy: number) {
     return horizontal ? (
       <g key={op.id}>
         <line x1={x} y1={y} x2={x + len} y2={y} stroke="#FFFFFF" strokeWidth="4" />
-        <line x1={x} y1={y} x2={x} y2={y - len * 0.85} stroke="#E85D4A" strokeWidth="1.4" />
+        <line x1={x} y1={y} x2={x} y2={y - len * 0.85} stroke="#DBB42C" strokeWidth="1.4" />
         <path
           d={`M ${x} ${y - len * 0.85} A ${len * 0.85} ${len * 0.85} 0 0 1 ${x + len * 0.85} ${y}`}
           fill="none"
-          stroke="#E85D4A"
+          stroke="#DBB42C"
           strokeWidth="1"
           strokeDasharray="3 2"
         />
@@ -86,11 +86,11 @@ function renderOpening(room: PlanRoom, scale: number, ox: number, oy: number) {
     ) : (
       <g key={op.id}>
         <line x1={x} y1={y} x2={x} y2={y + len} stroke="#FFFFFF" strokeWidth="4" />
-        <line x1={x} y1={y} x2={x + len * 0.85} y2={y} stroke="#E85D4A" strokeWidth="1.4" />
+        <line x1={x} y1={y} x2={x + len * 0.85} y2={y} stroke="#DBB42C" strokeWidth="1.4" />
         <path
           d={`M ${x + len * 0.85} ${y} A ${len * 0.85} ${len * 0.85} 0 0 1 ${x} ${y + len * 0.85}`}
           fill="none"
-          stroke="#E85D4A"
+          stroke="#DBB42C"
           strokeWidth="1"
           strokeDasharray="3 2"
         />
@@ -161,13 +161,13 @@ export default function FloorPlan2D({
   return (
     <div
       ref={containerRef}
-      className="flex flex-col overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white shadow-sm"
+      className="flex flex-col overflow-hidden rounded-2xl border border-[#E6DEC8] bg-white shadow-sm"
     >
       {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#CFE3E0] bg-[#EAF4F2]/65 px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6DEC8] bg-[#FFFFFF]/65 px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
           {titlePrefix && (
-            <span className="mr-1 rounded-full bg-[#094A46] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+            <span className="mr-1 rounded-full bg-[#926C15] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
               {titlePrefix}
             </span>
           )}
@@ -178,8 +178,8 @@ export default function FloorPlan2D({
               onClick={() => onSelectFloor(i)}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 selectedFloor === i
-                  ? 'bg-[#0E8C84] text-white shadow-xs'
-                  : 'border border-[#CFE3E0] bg-white text-[#152423] hover:border-[#0E8C84]'
+                  ? 'bg-[#926C15] text-white shadow-xs'
+                  : 'border border-[#E6DEC8] bg-white text-[#1C1710] hover:border-[#926C15]'
               }`}
             >
               {i === 0 ? 'Floor 1 (Ground)' : `Floor ${i + 1}`}
@@ -192,7 +192,7 @@ export default function FloorPlan2D({
             type="button"
             onClick={() => setZoom((z) => Math.min(2.6, Number((z + 0.2).toFixed(2))))}
             aria-label="Zoom in floor plan"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#CFE3E0] bg-white text-[#152423] hover:border-[#0E8C84] hover:text-[#0E8C84]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6DEC8] bg-white text-[#1C1710] hover:border-[#926C15] hover:text-[#926C15]"
           >
             <ZoomIn size={15} />
           </button>
@@ -200,7 +200,7 @@ export default function FloorPlan2D({
             type="button"
             onClick={() => setZoom((z) => Math.max(0.65, Number((z - 0.2).toFixed(2))))}
             aria-label="Zoom out floor plan"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#CFE3E0] bg-white text-[#152423] hover:border-[#0E8C84] hover:text-[#0E8C84]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6DEC8] bg-white text-[#1C1710] hover:border-[#926C15] hover:text-[#926C15]"
           >
             <ZoomOut size={15} />
           </button>
@@ -211,7 +211,7 @@ export default function FloorPlan2D({
               setPan({ x: 0, y: 0 });
             }}
             aria-label="Reset pan and zoom"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#CFE3E0] bg-white text-[#152423] hover:border-[#0E8C84] hover:text-[#0E8C84]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6DEC8] bg-white text-[#1C1710] hover:border-[#926C15] hover:text-[#926C15]"
           >
             <RotateCcw size={14} />
           </button>
@@ -219,14 +219,14 @@ export default function FloorPlan2D({
             type="button"
             onClick={() => void toggleFullscreen()}
             aria-label="Toggle 2D fullscreen"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#CFE3E0] bg-white text-[#152423] hover:border-[#0E8C84] hover:text-[#0E8C84]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6DEC8] bg-white text-[#1C1710] hover:border-[#926C15] hover:text-[#926C15]"
           >
             {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
           </button>
           <button
             type="button"
             onClick={downloadSvg}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#CFE3E0] bg-white px-2.5 text-xs font-semibold text-[#0E8C84] hover:border-[#0E8C84] hover:bg-[#EAF4F2]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E6DEC8] bg-white px-2.5 text-xs font-semibold text-[#926C15] hover:border-[#926C15] hover:bg-[#FFFFFF]"
           >
             <Download size={14} />
             SVG
@@ -236,7 +236,7 @@ export default function FloorPlan2D({
 
       {/* Interactive Pan/Zoom Canvas */}
       <div
-        className={`relative overflow-hidden bg-[#F4F8F8] ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+        className={`relative overflow-hidden bg-[#FFFFFF] ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
         onWheel={(e) => {
           e.preventDefault();
           setZoom((z) =>
@@ -281,19 +281,19 @@ export default function FloorPlan2D({
               <path d="M 20 0 H 0 V 20" fill="none" stroke="#DCE8E7" strokeWidth="0.7" />
             </pattern>
             <pattern id="fp-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <path d="M 0 0 V 8" stroke="#CFE3E0" strokeWidth="1.5" />
+              <path d="M 0 0 V 8" stroke="#E6DEC8" strokeWidth="1.5" />
             </pattern>
           </defs>
 
-          <rect width={svgW} height={svgH} fill="#F4F8F8" />
+          <rect width={svgW} height={svgH} fill="#FFFFFF" />
           <rect width={svgW} height={svgH} fill="url(#fp-grid)" />
 
           {/* North Compass */}
           <g transform={`translate(${svgW - 54} 46) rotate(${northRotation})`}>
-            <circle r="18" fill="#FFFFFF" stroke="#CFE3E0" />
-            <path d="M 0 -12 L -5 5 L 0 1 L 5 5 Z" fill="#0E8C84" />
+            <circle r="18" fill="#FFFFFF" stroke="#E6DEC8" />
+            <path d="M 0 -12 L -5 5 L 0 1 L 5 5 Z" fill="#926C15" />
           </g>
-          <text x={svgW - 58} y="20" fontSize="11" fontWeight="700" fill="#152423">
+          <text x={svgW - 58} y="20" fontSize="11" fontWeight="700" fill="#1C1710">
             N
           </text>
 
@@ -304,23 +304,23 @@ export default function FloorPlan2D({
             width={plotPxW}
             height={plotPxD}
             fill="url(#fp-hatch)"
-            stroke="#094A46"
+            stroke="#1C1710"
             strokeWidth="2.2"
           />
 
           {/* Top & Side Plot Dimensions */}
-          <path d={`M ${ox} ${oy - 22} H ${ox + plotPxW} M ${ox} ${oy - 27} V ${oy - 17} M ${ox + plotPxW} ${oy - 27} V ${oy - 17}`} stroke="#384F4D" strokeWidth="1.2" />
-          <text x={ox + plotPxW / 2} y={oy - 30} textAnchor="middle" fontSize="12" fontWeight="600" fill="#152423">
+          <path d={`M ${ox} ${oy - 22} H ${ox + plotPxW} M ${ox} ${oy - 27} V ${oy - 17} M ${ox + plotPxW} ${oy - 27} V ${oy - 17}`} stroke="#4F4535" strokeWidth="1.2" />
+          <text x={ox + plotPxW / 2} y={oy - 30} textAnchor="middle" fontSize="12" fontWeight="600" fill="#1C1710">
             Plot Width: {plan.plotWidthFt} ft ({(plan.plotWidthFt * 0.3048).toFixed(1)} m)
           </text>
 
-          <path d={`M ${ox - 24} ${oy} V ${oy + plotPxD} M ${ox - 29} ${oy} H ${ox - 19} M ${ox - 29} ${oy + plotPxD} H ${ox - 19}`} stroke="#384F4D" strokeWidth="1.2" />
+          <path d={`M ${ox - 24} ${oy} V ${oy + plotPxD} M ${ox - 29} ${oy} H ${ox - 19} M ${ox - 29} ${oy + plotPxD} H ${ox - 19}`} stroke="#4F4535" strokeWidth="1.2" />
           <text
             transform={`translate(${ox - 34} ${oy + plotPxD / 2}) rotate(-90)`}
             textAnchor="middle"
             fontSize="12"
             fontWeight="600"
-            fill="#152423"
+            fill="#1C1710"
           >
             Plot Length: {plan.plotLengthFt} ft ({(plan.plotLengthFt * 0.3048).toFixed(1)} m)
           </text>
@@ -357,7 +357,7 @@ export default function FloorPlan2D({
                   width={rw}
                   height={rd}
                   fill={ROOM_FILL[room.kind]}
-                  stroke={isSelected ? '#E85D4A' : '#152423'}
+                  stroke={isSelected ? '#DBB42C' : '#1C1710'}
                   strokeWidth={isSelected ? '2.4' : '1.4'}
                   strokeDasharray={room.kind === 'garden' || room.kind === 'parking' ? '5 3' : undefined}
                 />
@@ -371,7 +371,7 @@ export default function FloorPlan2D({
                       y1={ry + ((s + 1) / 8) * rd}
                       x2={rx + rw - 4}
                       y2={ry + ((s + 1) / 8) * rd}
-                      stroke="#48605E"
+                      stroke="#6B5E48"
                       strokeWidth="1"
                     />
                   ))}
@@ -396,7 +396,7 @@ export default function FloorPlan2D({
                     height={Math.max(16, rd - 12)}
                     rx="6"
                     fill="none"
-                    stroke="#48605E"
+                    stroke="#6B5E48"
                     strokeDasharray="4 3"
                   />
                 )}
@@ -408,7 +408,7 @@ export default function FloorPlan2D({
                   textAnchor="middle"
                   fontSize={Math.max(9, Math.min(12.5, rw / 9))}
                   fontWeight="700"
-                  fill="#152423"
+                  fill="#1C1710"
                 >
                   {room.label}
                 </text>
@@ -417,7 +417,7 @@ export default function FloorPlan2D({
                   y={ry + rd / 2 + 12}
                   textAnchor="middle"
                   fontSize="10"
-                  fill="#48605E"
+                  fill="#6B5E48"
                 >
                   {room.widthFt} × {room.depthFt} ft
                 </text>
@@ -434,8 +434,8 @@ export default function FloorPlan2D({
               oy + plan.entrance.yFt * scale
             })`}
           >
-            <polygon points="-7,10 7,10 0,-2" fill="#0E8C84" />
-            <rect x="-46" y="13" width="92" height="17" rx="8" fill="#0E8C84" />
+            <polygon points="-7,10 7,10 0,-2" fill="#926C15" />
+            <rect x="-46" y="13" width="92" height="17" rx="8" fill="#926C15" />
             <text x="0" y="25" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#FFFFFF">
               MAIN ENTRANCE
             </text>
@@ -444,8 +444,8 @@ export default function FloorPlan2D({
           <g
             transform={`translate(${ox + plan.exit.xFt * scale}, ${oy + plan.exit.yFt * scale})`}
           >
-            <polygon points="-5,-9 5,-9 0,1" fill="#E85D4A" />
-            <text x="0" y="-14" textAnchor="middle" fontSize="9" fontWeight="700" fill="#E85D4A">
+            <polygon points="-5,-9 5,-9 0,1" fill="#DBB42C" />
+            <text x="0" y="-14" textAnchor="middle" fontSize="9" fontWeight="700" fill="#DBB42C">
               REAR EXIT
             </text>
           </g>
@@ -474,7 +474,7 @@ export default function FloorPlan2D({
             textAnchor="middle"
             fontSize="11.5"
             fontWeight="600"
-            fill="#384F4D"
+            fill="#4F4535"
           >
             {plan.roadAccessFt} ft Access Road ({plan.facing} Frontage) · Utilized{' '}
             {plan.footprintAreaSqFt.toLocaleString('en-IN')} sq ft ({plan.utilizedPlotPct}%) · Open{' '}
@@ -484,36 +484,36 @@ export default function FloorPlan2D({
       </div>
 
       {/* Bottom Area Summary Bar */}
-      <div className="grid grid-cols-2 gap-2 border-t border-[#CFE3E0] bg-white px-4 py-3 text-xs sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 border-t border-[#E6DEC8] bg-white px-4 py-3 text-xs sm:grid-cols-4">
         <div>
-          <span className="block text-[10px] uppercase tracking-wider text-[#48605E]">
+          <span className="block text-[10px] uppercase tracking-wider text-[#6B5E48]">
             Plot Area
           </span>
-          <strong className="text-[#152423]">
+          <strong className="text-[#1C1710]">
             {plan.totalPlotAreaSqFt.toLocaleString('en-IN')} sq ft
           </strong>
         </div>
         <div>
-          <span className="block text-[10px] uppercase tracking-wider text-[#48605E]">
+          <span className="block text-[10px] uppercase tracking-wider text-[#6B5E48]">
             Utilized Footprint
           </span>
-          <strong className="text-[#0E8C84]">
+          <strong className="text-[#926C15]">
             {plan.footprintAreaSqFt.toLocaleString('en-IN')} sq ft ({plan.utilizedPlotPct}%)
           </strong>
         </div>
         <div>
-          <span className="block text-[10px] uppercase tracking-wider text-[#48605E]">
+          <span className="block text-[10px] uppercase tracking-wider text-[#6B5E48]">
             Available Open Area
           </span>
-          <strong className="text-[#152423]">
+          <strong className="text-[#1C1710]">
             {plan.availableOpenAreaSqFt.toLocaleString('en-IN')} sq ft
           </strong>
         </div>
         <div>
-          <span className="block text-[10px] uppercase tracking-wider text-[#48605E]">
+          <span className="block text-[10px] uppercase tracking-wider text-[#6B5E48]">
             Total Built-Up
           </span>
-          <strong className="text-[#2B010B]">
+          <strong className="text-[#1C1710]">
             {plan.builtUpAreaSqFt.toLocaleString('en-IN')} sq ft
           </strong>
         </div>

@@ -535,7 +535,7 @@ export default function ComparePropertiesPage({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 rounded-full border border-[#CFE3E0] bg-white px-4 py-2 text-xs font-semibold text-[#0E8C84] shadow-xs transition hover:border-[#0E8C84] hover:bg-[#EAF4F2]"
+          className="inline-flex items-center gap-2 rounded-full border border-[#E6DEC8] bg-white px-4 py-2 text-xs font-semibold text-[#926C15] shadow-xs transition hover:border-[#926C15] hover:bg-[#FFFFFF]"
         >
           <ArrowLeft size={14} />
           Back to Discover
@@ -543,24 +543,24 @@ export default function ComparePropertiesPage({
       </div>
 
       {/* Reference-Matched Page Header */}
-      <div className="flex flex-col justify-between gap-5 border-b border-[#CFE3E0] pb-6 lg:flex-row lg:items-end">
+      <div className="flex flex-col justify-between gap-5 border-b border-[#E6DEC8] pb-6 lg:flex-row lg:items-end">
         <div>
-          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#0E8C84]">
-            <span className="inline-block h-[2px] w-4 rounded-full bg-[#E85D4A]" />
+          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#926C15]">
+            <span className="inline-block h-[2px] w-4 rounded-full bg-[#DBB42C]" />
             SIDE-BY-SIDE PROPERTY ANALYSIS
           </div>
-          <h1 className="mt-2 flex items-center gap-3 !text-3xl !font-bold !tracking-tight text-[#152423] sm:!text-4xl">
-            <ArrowLeftRight size={28} className="shrink-0 text-[#0E8C84]" />
+          <h1 className="mt-2 flex items-center gap-3 !text-3xl !font-bold !tracking-tight text-[#1C1710] sm:!text-4xl">
+            <ArrowLeftRight size={28} className="shrink-0 text-[#926C15]" />
             <span>Compare Properties</span>
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[#48605E]">
+          <p className="mt-2 max-w-2xl text-sm text-[#6B5E48]">
             Compare multiple properties side-by-side based on pricing, location, connectivity, amenities and investment potential.
           </p>
         </div>
 
         {/* Right Controls: + Add Another Property Dropdown, Clear All & Count */}
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex rounded-xl border border-[#CFE3E0] bg-white p-1">
+          <div className="inline-flex rounded-xl border border-[#E6DEC8] bg-white p-1">
             <button
               type="button"
               onClick={() => {
@@ -568,7 +568,7 @@ export default function ComparePropertiesPage({
                 persistState('plot', plotIds, villaIds);
               }}
               className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
-                category === 'plot' ? 'bg-[#0E8C84] text-white' : 'text-[#48605E] hover:text-[#152423]'
+                category === 'plot' ? 'bg-[#926C15] text-white' : 'text-[#6B5E48] hover:text-[#1C1710]'
               }`}
             >
               Plots ({plotIds.length})
@@ -580,7 +580,7 @@ export default function ComparePropertiesPage({
                 persistState('villa', plotIds, villaIds);
               }}
               className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
-                category === 'villa' ? 'bg-[#0E8C84] text-white' : 'text-[#48605E] hover:text-[#152423]'
+                category === 'villa' ? 'bg-[#926C15] text-white' : 'text-[#6B5E48] hover:text-[#1C1710]'
               }`}
             >
               Villas ({villaIds.length})
@@ -593,7 +593,7 @@ export default function ComparePropertiesPage({
             onChange={(e) => {
               if (e.target.value) addById(e.target.value);
             }}
-            className="!min-h-0 !w-auto min-w-[210px] rounded-xl border border-[#CFE3E0] bg-white !px-3.5 !py-2.5 text-xs font-semibold text-[#152423] shadow-xs"
+            className="!min-h-0 !w-auto min-w-[210px] rounded-xl border border-[#E6DEC8] bg-white !px-3.5 !py-2.5 text-xs font-semibold text-[#1C1710] shadow-xs"
           >
             <option value="">+ Add Another Property</option>
             {addableCandidates.map((p) => (
@@ -605,13 +605,13 @@ export default function ComparePropertiesPage({
 
           {selectedProperties.length > 0 && (
             <>
-              <span className="rounded-full bg-[#EAF4F2] px-3 py-1.5 text-xs font-semibold text-[#0E8C84]">
+              <span className="rounded-full bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#926C15]">
                 {selectedProperties.length} Selected
               </span>
               <button
                 type="button"
                 onClick={clearAllSelections}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2 text-xs font-semibold text-[#C6422F] transition hover:border-[#C6422F]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6DEC8] bg-white px-3.5 py-2 text-xs font-semibold text-[#C6422F] transition hover:border-[#C6422F]"
               >
                 <Trash2 size={13} /> Clear All
               </button>
@@ -622,14 +622,14 @@ export default function ComparePropertiesPage({
 
       {/* Empty State Section (matching reference dashed rounded box) */}
       {selectedProperties.length === 0 && (
-        <div className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#CFE3E0] bg-white px-6 py-16 text-center shadow-xs">
-          <div className="animate-bounce flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAF4F2] text-[#0E8C84]">
+        <div className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#E6DEC8] bg-white px-6 py-16 text-center shadow-xs">
+          <div className="animate-bounce flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFFFFF] text-[#926C15]">
             <ArrowLeftRight size={28} strokeWidth={2.2} />
           </div>
-          <h2 className="mt-4 !text-xl !font-bold text-[#152423]">
+          <h2 className="mt-4 !text-xl !font-bold text-[#1C1710]">
             No properties selected for comparison.
           </h2>
-          <p className="mt-2 max-w-md text-xs leading-relaxed text-[#48605E] sm:text-sm">
+          <p className="mt-2 max-w-md text-xs leading-relaxed text-[#6B5E48] sm:text-sm">
             Explore plots or villas and select your preferred properties to compare side-by-side.
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -641,7 +641,7 @@ export default function ComparePropertiesPage({
                 setExploreFacing('All');
                 setExploreBedrooms(0);
               }}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0E8C84] px-6 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0A6B65]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#926C15] px-6 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-[#76550F]"
             >
               <MapIcon size={15} />
               Explore Plots
@@ -654,7 +654,7 @@ export default function ComparePropertiesPage({
                 setExploreFacing('All');
                 setExploreBedrooms(0);
               }}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#2B010B] px-6 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-[#E85D4A]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#926C15] px-6 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-[#DBB42C]"
             >
               <Home size={15} />
               Explore Villas
@@ -665,15 +665,15 @@ export default function ComparePropertiesPage({
 
       {/* Quick Explore Plots / Explore Villas Toggle Bar when already comparing */}
       {selectedProperties.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CFE3E0] bg-white px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6DEC8] bg-white px-4 py-3">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setExploreMode((m) => (m === 'plot' ? 'none' : 'plot'))}
               className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${
                 exploreMode === 'plot'
-                  ? 'bg-[#0E8C84] text-white'
-                  : 'border border-[#CFE3E0] bg-[#EAF4F2] text-[#0E8C84]'
+                  ? 'bg-[#926C15] text-white'
+                  : 'border border-[#E6DEC8] bg-[#FFFFFF] text-[#926C15]'
               }`}
             >
               <Plus size={14} /> Explore Plots
@@ -683,8 +683,8 @@ export default function ComparePropertiesPage({
               onClick={() => setExploreMode((m) => (m === 'villa' ? 'none' : 'villa'))}
               className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${
                 exploreMode === 'villa'
-                  ? 'bg-[#2B010B] text-white'
-                  : 'border border-[#CFE3E0] bg-[#EAF4F2] text-[#2B010B]'
+                  ? 'bg-[#926C15] text-white'
+                  : 'border border-[#E6DEC8] bg-[#FFFFFF] text-[#1C1710]'
               }`}
             >
               <Plus size={14} /> Explore Villas
@@ -695,21 +695,21 @@ export default function ComparePropertiesPage({
             <button
               type="button"
               onClick={handleSaveSnapshot}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE3E0] bg-white px-3 py-1.5 text-xs font-semibold text-[#152423] hover:border-[#0E8C84]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6DEC8] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C1710] hover:border-[#926C15]"
             >
               <Bookmark size={13} /> Save Comparison
             </button>
             <button
               type="button"
               onClick={() => void handleShareComparison()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE3E0] bg-white px-3 py-1.5 text-xs font-semibold text-[#152423] hover:border-[#0E8C84]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6DEC8] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C1710] hover:border-[#926C15]"
             >
               <Share2 size={13} /> Share Comparison
             </button>
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE3E0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0E8C84] hover:border-[#0E8C84]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6DEC8] bg-white px-3 py-1.5 text-xs font-semibold text-[#926C15] hover:border-[#926C15]"
             >
               <Printer size={13} /> Download PDF
             </button>
@@ -719,13 +719,13 @@ export default function ComparePropertiesPage({
 
       {/* Explore Plots or Explore Villas Browser */}
       {exploreMode !== 'none' && (
-        <div className="space-y-5 rounded-3xl border border-[#CFE3E0] bg-white p-6 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#CFE3E0] pb-4">
+        <div className="space-y-5 rounded-3xl border border-[#E6DEC8] bg-white p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6DEC8] pb-4">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0E8C84]">
+              <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#926C15]">
                 {exploreMode === 'plot' ? 'Available Plot Listings' : 'Available Villa Listings'}
               </span>
-              <h2 className="mt-1 !text-2xl font-semibold text-[#152423]">
+              <h2 className="mt-1 !text-2xl font-semibold text-[#1C1710]">
                 {exploreMode === 'plot' ? 'Explore Plots to Compare' : 'Explore Villas to Compare'}
               </h2>
             </div>
@@ -733,7 +733,7 @@ export default function ComparePropertiesPage({
             <button
               type="button"
               onClick={() => setExploreMode('none')}
-              className="inline-flex items-center gap-1 rounded-full border border-[#CFE3E0] px-3 py-1.5 text-xs font-semibold text-[#48605E] hover:text-[#152423]"
+              className="inline-flex items-center gap-1 rounded-full border border-[#E6DEC8] px-3 py-1.5 text-xs font-semibold text-[#6B5E48] hover:text-[#1C1710]"
             >
               <X size={14} /> Close Explorer
             </button>
@@ -742,7 +742,7 @@ export default function ComparePropertiesPage({
           {/* Search, Sorting & Filters */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="relative">
-              <Search size={15} className="pointer-events-none absolute left-3 top-3 text-[#48605E]" />
+              <Search size={15} className="pointer-events-none absolute left-3 top-3 text-[#6B5E48]" />
               <input
                 value={exploreQuery}
                 onChange={(e) => setExploreQuery(e.target.value)}
@@ -785,7 +785,7 @@ export default function ComparePropertiesPage({
                 <option value={5}>5+ Bedrooms</option>
               </select>
             ) : (
-              <div className="flex items-center text-xs text-[#48605E]">
+              <div className="flex items-center text-xs text-[#6B5E48]">
                 Showing {exploreItems.length} available plots (select 3+ to compare)
               </div>
             )}
@@ -798,7 +798,7 @@ export default function ComparePropertiesPage({
                 <article
                   key={item.id}
                   className={`property-card flex flex-col justify-between transition ${
-                    selected ? 'ring-2 ring-[#0E8C84]' : ''
+                    selected ? 'ring-2 ring-[#926C15]' : ''
                   }`}
                 >
                   <div>
@@ -835,7 +835,7 @@ export default function ComparePropertiesPage({
                           {item.amenities.slice(0, 3).map((a) => (
                             <span
                               key={a}
-                              className="rounded-full bg-[#EAF4F2] px-2 py-0.5 text-[10px] font-medium text-[#0E8C84]"
+                              className="rounded-full bg-[#FFFFFF] px-2 py-0.5 text-[10px] font-medium text-[#926C15]"
                             >
                               {a}
                             </span>
@@ -849,8 +849,8 @@ export default function ComparePropertiesPage({
                           onClick={() => toggleCompare(item)}
                           className={`!rounded-xl !px-3.5 !py-2 text-xs font-semibold transition ${
                             selected
-                              ? '!bg-[#0E8C84] !text-white'
-                              : 'border border-[#0E8C84] !bg-[#EAF4F2] !text-[#0E8C84] hover:!bg-[#0E8C84] hover:!text-white'
+                              ? '!bg-[#926C15] !text-white'
+                              : 'border border-[#926C15] !bg-[#FFFFFF] !text-[#926C15] hover:!bg-[#926C15] hover:!text-white'
                           }`}
                         >
                           {selected ? (
@@ -875,9 +875,9 @@ export default function ComparePropertiesPage({
       {selectedProperties.length > 0 && (
         <>
           {/* Table Options Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CFE3E0] bg-white px-5 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6DEC8] bg-white px-5 py-3.5">
             <div className="flex flex-wrap items-center gap-4">
-              <label className="check-label !mb-0 text-xs font-semibold text-[#152423]">
+              <label className="check-label !mb-0 text-xs font-semibold text-[#1C1710]">
                 <input
                   type="checkbox"
                   checked={showOnlyDiff}
@@ -885,7 +885,7 @@ export default function ComparePropertiesPage({
                 />
                 Show Only Differences
               </label>
-              <label className="check-label !mb-0 text-xs font-semibold text-[#152423]">
+              <label className="check-label !mb-0 text-xs font-semibold text-[#1C1710]">
                 <input
                   type="checkbox"
                   checked={highlightBest}
@@ -894,17 +894,17 @@ export default function ComparePropertiesPage({
                 Highlight Best Values
               </label>
             </div>
-            <span className="text-xs text-[#48605E]">
+            <span className="text-xs text-[#6B5E48]">
               Scroll horizontally when comparing 3+ {category}s
             </span>
           </div>
 
           {/* Responsive Sticky Side-by-Side Comparison Table */}
-          <div className="overflow-x-auto rounded-3xl border border-[#CFE3E0] bg-white shadow-sm">
+          <div className="overflow-x-auto rounded-3xl border border-[#E6DEC8] bg-white shadow-sm">
             <table className="w-full min-w-[780px] border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-[#CFE3E0] bg-[#EAF4F2]/75">
-                  <th className="sticky left-0 z-10 w-56 bg-[#EAF4F2] px-4 py-4 font-bold uppercase tracking-wider text-[#384F4D]">
+                <tr className="border-b border-[#E6DEC8] bg-[#FFFFFF]/75">
+                  <th className="sticky left-0 z-10 w-56 bg-[#FFFFFF] px-4 py-4 font-bold uppercase tracking-wider text-[#4F4535]">
                     {category === 'plot' ? 'Plot Parameter' : 'Villa Parameter'}
                   </th>
                   {selectedProperties.map((prop) => {
@@ -913,21 +913,21 @@ export default function ComparePropertiesPage({
                     return (
                       <th key={prop.id} className="min-w-[240px] px-4 py-4 align-top">
                         <div className="space-y-2.5">
-                          <div className="relative h-32 overflow-hidden rounded-2xl border border-[#CFE3E0]">
+                          <div className="relative h-32 overflow-hidden rounded-2xl border border-[#E6DEC8]">
                             <img
                               src={prop.image}
                               alt={prop.name}
                               className="h-full w-full object-cover"
                             />
                             {recScore && (
-                              <span className="absolute left-2 top-2 rounded-full bg-[#094A46]/90 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                              <span className="absolute left-2 top-2 rounded-full bg-[#926C15]/90 px-2.5 py-0.5 text-[10px] font-bold text-white">
                                 {recScore.matchScore}% Match
                               </span>
                             )}
                           </div>
                           <div>
-                            <div className="text-sm font-bold text-[#152423]">{prop.name}</div>
-                            <div className="text-[11px] font-medium text-[#48605E]">
+                            <div className="text-sm font-bold text-[#1C1710]">{prop.name}</div>
+                            <div className="text-[11px] font-medium text-[#6B5E48]">
                               {money(prop.price)} · {prop.locality}
                             </div>
                           </div>
@@ -935,14 +935,14 @@ export default function ComparePropertiesPage({
                             <button
                               type="button"
                               onClick={() => onViewProperty(prop)}
-                              className="rounded-lg border border-[#CFE3E0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0E8C84] hover:border-[#0E8C84]"
+                              className="rounded-lg border border-[#E6DEC8] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#926C15] hover:border-[#926C15]"
                             >
                               View Property
                             </button>
                             <button
                               type="button"
                               onClick={() => onSaveFavorite(prop)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#CFE3E0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#152423]"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#E6DEC8] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1C1710]"
                             >
                               <Heart size={11} fill={saved ? 'currentColor' : 'none'} />
                               {saved ? 'Saved' : 'Save Property'}
@@ -953,7 +953,7 @@ export default function ComparePropertiesPage({
                                 setFocusedMapId(prop.id);
                                 document.getElementById('compare-routes-map')?.scrollIntoView({ behavior: 'smooth' });
                               }}
-                              className="rounded-lg border border-[#CFE3E0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#152423]"
+                              className="rounded-lg border border-[#E6DEC8] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1C1710]"
                             >
                               View Location
                             </button>
@@ -963,7 +963,7 @@ export default function ComparePropertiesPage({
                                 setFocusedMapId(prop.id);
                                 void runCompareRoutes();
                               }}
-                              className="rounded-lg border border-[#CFE3E0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0E8C84]"
+                              className="rounded-lg border border-[#E6DEC8] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#926C15]"
                             >
                               Get Directions
                             </button>
@@ -971,14 +971,14 @@ export default function ComparePropertiesPage({
                               type="button"
                               disabled={prop.status !== 'Available'}
                               onClick={() => onScheduleVisit(prop)}
-                              className="rounded-lg bg-[#0E8C84] px-2.5 py-1 text-[11px] font-semibold text-white"
+                              className="rounded-lg bg-[#926C15] px-2.5 py-1 text-[11px] font-semibold text-white"
                             >
                               Schedule Property Visit
                             </button>
                             <button
                               type="button"
                               onClick={() => onViewProperty(prop)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#CFE3E0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#2B010B]"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#E6DEC8] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1C1710]"
                             >
                               <Phone size={10} /> Contact Seller
                             </button>
@@ -1003,8 +1003,8 @@ export default function ComparePropertiesPage({
                       ? row.best(selectedProperties)
                       : null;
                   return (
-                    <tr key={row.key} className="border-b border-[#CFE3E0]/55 hover:bg-[#EAF4F2]/25">
-                      <th className="sticky left-0 z-10 bg-white px-4 py-3 font-semibold text-[#384F4D]">
+                    <tr key={row.key} className="border-b border-[#E6DEC8]/55 hover:bg-[#FFFFFF]/25">
+                      <th className="sticky left-0 z-10 bg-white px-4 py-3 font-semibold text-[#4F4535]">
                         {row.label}
                       </th>
                       {selectedProperties.map((prop) => {
@@ -1014,13 +1014,13 @@ export default function ComparePropertiesPage({
                           <td
                             key={prop.id}
                             className={`px-4 py-3 ${
-                              isBest ? 'bg-[#EAF4F2]/60 font-semibold text-[#0A6B65]' : 'text-[#152423]'
+                              isBest ? 'bg-[#FFFFFF]/60 font-semibold text-[#76550F]' : 'text-[#1C1710]'
                             }`}
                           >
                             <span className="inline-flex items-center gap-1.5">
                               {val}
                               {isBest && (
-                                <span className="rounded-full bg-[#0E8C84] px-2 py-0.5 text-[9px] font-bold uppercase text-white">
+                                <span className="rounded-full bg-[#926C15] px-2 py-0.5 text-[9px] font-bold uppercase text-white">
                                   Favourable
                                 </span>
                               )}
@@ -1038,11 +1038,11 @@ export default function ComparePropertiesPage({
           {/* Price Comparison Chart & AI Recommendation */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Price & Budget Comparison Chart */}
-            <div className="rounded-3xl border border-[#CFE3E0] bg-white p-6 shadow-sm lg:col-span-5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0E8C84]">
+            <div className="rounded-3xl border border-[#E6DEC8] bg-white p-6 shadow-sm lg:col-span-5">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#926C15]">
                 <BarChart3 size={15} /> Budget &amp; Price Comparison Chart
               </div>
-              <h3 className="mt-1 text-lg font-semibold text-[#152423]">
+              <h3 className="mt-1 text-lg font-semibold text-[#1C1710]">
                 Total Price vs Unit Rate
               </h3>
               <div className="mt-5 space-y-4">
@@ -1051,17 +1051,17 @@ export default function ComparePropertiesPage({
                   const rec = recommendation?.scores.find((s) => s.id === prop.id);
                   return (
                     <div key={prop.id} className="space-y-1.5">
-                      <div className="flex items-center justify-between text-xs font-semibold text-[#152423]">
+                      <div className="flex items-center justify-between text-xs font-semibold text-[#1C1710]">
                         <span>{prop.name}</span>
                         <span>{money(prop.price)}</span>
                       </div>
-                      <div className="h-3.5 w-full overflow-hidden rounded-full bg-[#EAF4F2]">
+                      <div className="h-3.5 w-full overflow-hidden rounded-full bg-[#FFFFFF]">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-[#0E8C84] to-[#E85D4A] transition-all duration-500"
+                          className="h-full rounded-full bg-gradient-to-r from-[#926C15] to-[#DBB42C] transition-all duration-500"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
-                      <div className="flex justify-between text-[11px] text-[#48605E]">
+                      <div className="flex justify-between text-[11px] text-[#6B5E48]">
                         <span>
                           {prop.kind === 'plot'
                             ? `₹${pricePerSqYard(prop).toLocaleString('en-IN')}/sq yd`
@@ -1077,11 +1077,11 @@ export default function ComparePropertiesPage({
             </div>
 
             {/* AI Property Recommendation Panel */}
-            <div className="rounded-3xl border border-[#094A46]/25 bg-[#094A46] p-6 text-white shadow-sm lg:col-span-7">
+            <div className="rounded-3xl border border-[#1C1710]/25 bg-[#926C15] p-6 text-white shadow-sm lg:col-span-7">
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#CFE3E0]">
-                    <Sparkles size={13} className="text-[#E85D4A]" /> AI Property Recommendation
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#E6DEC8]">
+                    <Sparkles size={13} className="text-[#DBB42C]" /> AI Property Recommendation
                   </span>
                   <h3 className="mt-1 text-xl font-semibold text-white">
                     {loadingRec
@@ -1099,55 +1099,55 @@ export default function ComparePropertiesPage({
                     onChange={(e) => setPriority(e.target.value as typeof priority)}
                     className="!min-h-0 !w-auto rounded-lg border border-white/25 bg-white/10 !px-3 !py-1.5 text-xs font-semibold text-white"
                   >
-                    <option value="balanced" className="text-[#152423]">Balanced Priority</option>
-                    <option value="budget" className="text-[#152423]">Best Budget</option>
-                    <option value="connectivity" className="text-[#152423]">Best Connectivity</option>
-                    <option value="amenities" className="text-[#152423]">Best Amenities</option>
-                    <option value="investment" className="text-[#152423]">Investment Signal</option>
+                    <option value="balanced" className="text-[#1C1710]">Balanced Priority</option>
+                    <option value="budget" className="text-[#1C1710]">Best Budget</option>
+                    <option value="connectivity" className="text-[#1C1710]">Best Connectivity</option>
+                    <option value="amenities" className="text-[#1C1710]">Best Amenities</option>
+                    <option value="investment" className="text-[#1C1710]">Investment Signal</option>
                   </select>
                   <input
                     type="number"
                     placeholder="Max budget (₹)"
                     value={budgetTarget}
                     onChange={(e) => setBudgetTarget(e.target.value)}
-                    className="!min-h-0 !w-36 rounded-lg border border-white/25 bg-white/10 !px-3 !py-1.5 text-xs text-white placeholder:text-[#CFE3E0]"
+                    className="!min-h-0 !w-36 rounded-lg border border-white/25 bg-white/10 !px-3 !py-1.5 text-xs text-white placeholder:text-[#E6DEC8]"
                   />
                 </div>
               </div>
 
               {recommendation && (
                 <>
-                  <p className="mt-3 text-xs leading-relaxed text-[#EAF4F2]">
+                  <p className="mt-3 text-xs leading-relaxed text-[#FFFFFF]">
                     {recommendation.explanation}
                   </p>
                   <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                     <div className="rounded-2xl bg-white/10 p-3 text-xs">
-                      <span className="block text-[10px] uppercase tracking-wider text-[#CFE3E0]">
+                      <span className="block text-[10px] uppercase tracking-wider text-[#E6DEC8]">
                         Best Budget
                       </span>
                       <strong className="mt-1 block font-semibold">{recommendation.bestBudgetName}</strong>
                     </div>
                     <div className="rounded-2xl bg-white/10 p-3 text-xs">
-                      <span className="block text-[10px] uppercase tracking-wider text-[#CFE3E0]">
+                      <span className="block text-[10px] uppercase tracking-wider text-[#E6DEC8]">
                         Best Connectivity
                       </span>
                       <strong className="mt-1 block font-semibold">{recommendation.bestConnectivityName}</strong>
                     </div>
                     <div className="rounded-2xl bg-white/10 p-3 text-xs">
-                      <span className="block text-[10px] uppercase tracking-wider text-[#CFE3E0]">
+                      <span className="block text-[10px] uppercase tracking-wider text-[#E6DEC8]">
                         Best Amenities
                       </span>
                       <strong className="mt-1 block font-semibold">{recommendation.bestAmenitiesName}</strong>
                     </div>
                     <div className="rounded-2xl bg-white/10 p-3 text-xs">
-                      <span className="block text-[10px] uppercase tracking-wider text-[#CFE3E0]">
+                      <span className="block text-[10px] uppercase tracking-wider text-[#E6DEC8]">
                         Best Value for Money
                       </span>
                       <strong className="mt-1 block font-semibold">{recommendation.bestValueName}</strong>
                     </div>
                   </div>
-                  <p className="mt-3 text-[11px] text-[#CFE3E0]/90">
-                    <Award size={12} className="mr-1 inline text-[#E85D4A]" />
+                  <p className="mt-3 text-[11px] text-[#E6DEC8]/90">
+                    <Award size={12} className="mr-1 inline text-[#DBB42C]" />
                     {recommendation.disclaimer}
                   </p>
                 </>
@@ -1158,14 +1158,14 @@ export default function ComparePropertiesPage({
           {/* Route, Distance & Connectivity Map Comparison */}
           <div
             id="compare-routes-map"
-            className="space-y-5 rounded-3xl border border-[#CFE3E0] bg-white p-6 shadow-sm"
+            className="space-y-5 rounded-3xl border border-[#E6DEC8] bg-white p-6 shadow-sm"
           >
-            <div className="flex flex-col justify-between gap-4 border-b border-[#CFE3E0] pb-4 lg:flex-row lg:items-end">
+            <div className="flex flex-col justify-between gap-4 border-b border-[#E6DEC8] pb-4 lg:flex-row lg:items-end">
               <div>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#0E8C84]">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#926C15]">
                   <Route size={13} /> Route, Distance &amp; Neighbourhood Connectivity
                 </span>
-                <h3 className="mt-1 text-xl font-semibold text-[#152423]">
+                <h3 className="mt-1 text-xl font-semibold text-[#1C1710]">
                   Compare Travel Time, Directions &amp; Nearby Hubs
                 </h3>
               </div>
@@ -1184,7 +1184,7 @@ export default function ComparePropertiesPage({
                 <button
                   type="button"
                   onClick={requestCurrentLocation}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE3E0] bg-[#EAF4F2] px-3.5 py-2 text-xs font-semibold text-[#0E8C84] hover:border-[#0E8C84]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6DEC8] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#926C15] hover:border-[#926C15]"
                 >
                   <Crosshair size={14} /> Use My Location
                 </button>
@@ -1192,7 +1192,7 @@ export default function ComparePropertiesPage({
                   type="button"
                   disabled={loadingRoutes}
                   onClick={() => void runCompareRoutes()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0E8C84] px-4 py-2 text-xs font-semibold text-white hover:bg-[#E85D4A]"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#926C15] px-4 py-2 text-xs font-semibold text-white hover:bg-[#DBB42C]"
                 >
                   <Navigation size={14} />
                   {loadingRoutes ? 'Calculating Routes…' : 'Compare Routes'}
@@ -1211,8 +1211,8 @@ export default function ComparePropertiesPage({
                       onClick={() => setFocusedMapId(prop.id)}
                       className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
                         focusedProp?.id === prop.id
-                          ? 'bg-[#0E8C84] text-white'
-                          : 'border border-[#CFE3E0] bg-[#EAF4F2] text-[#152423]'
+                          ? 'bg-[#926C15] text-white'
+                          : 'border border-[#E6DEC8] bg-[#FFFFFF] text-[#1C1710]'
                       }`}
                     >
                       {prop.name}
@@ -1221,7 +1221,7 @@ export default function ComparePropertiesPage({
                 </div>
 
                 {focusedProp?.coordinates && (
-                  <div className="overflow-hidden rounded-2xl border border-[#CFE3E0]">
+                  <div className="overflow-hidden rounded-2xl border border-[#E6DEC8]">
                     <iframe
                       title={`Map location for ${focusedProp.name}`}
                       loading="lazy"
@@ -1234,9 +1234,9 @@ export default function ComparePropertiesPage({
                         focusedProp.coordinates.lat
                       },${focusedProp.coordinates.lng}`}
                     />
-                    <div className="flex items-center justify-between bg-[#EAF4F2]/75 px-3.5 py-2 text-xs text-[#152423]">
+                    <div className="flex items-center justify-between bg-[#FFFFFF]/75 px-3.5 py-2 text-xs text-[#1C1710]">
                       <span>
-                        <MapPin size={12} className="mr-1 inline text-[#0E8C84]" />
+                        <MapPin size={12} className="mr-1 inline text-[#926C15]" />
                         {focusedProp.name} ({focusedProp.coordinates.lat.toFixed(4)},{' '}
                         {focusedProp.coordinates.lng.toFixed(4)})
                       </span>
@@ -1248,7 +1248,7 @@ export default function ComparePropertiesPage({
                         )}&to=${focusedProp.coordinates.lat},${focusedProp.coordinates.lng}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-semibold text-[#0E8C84] hover:underline"
+                        className="inline-flex items-center gap-1 font-semibold text-[#926C15] hover:underline"
                       >
                         Directions <ExternalLink size={11} />
                       </a>
@@ -1261,26 +1261,26 @@ export default function ComparePropertiesPage({
               <div className="space-y-4 lg:col-span-7">
                 {routeReport ? (
                   <>
-                    <div className="text-xs text-[#48605E]">
-                      Origin: <strong className="text-[#152423]">{routeReport.origin.label}</strong> ·{' '}
+                    <div className="text-xs text-[#6B5E48]">
+                      Origin: <strong className="text-[#1C1710]">{routeReport.origin.label}</strong> ·{' '}
                       {routeReport.note}
                     </div>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {routeReport.routes.map((rt) => (
                         <div
                           key={rt.propertyId}
-                          className="rounded-2xl border border-[#CFE3E0] bg-[#EAF4F2]/40 p-4 text-xs"
+                          className="rounded-2xl border border-[#E6DEC8] bg-[#FFFFFF]/40 p-4 text-xs"
                         >
                           <div className="flex items-center justify-between">
-                            <strong className="text-sm text-[#152423]">{rt.name}</strong>
-                            <span className="rounded-full bg-[#0E8C84] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                            <strong className="text-sm text-[#1C1710]">{rt.name}</strong>
+                            <span className="rounded-full bg-[#926C15] px-2.5 py-0.5 text-[11px] font-bold text-white">
                               {rt.distanceKm} km · ~{rt.estimatedMinutes} min
                             </span>
                           </div>
-                          <p className="mt-1.5 text-[#384F4D]">{rt.primaryRouteSummary}</p>
-                          <p className="mt-0.5 text-[#48605E]">Alt: {rt.alternativeRouteSummary}</p>
-                          <p className="mt-1 text-[#48605E]">Road: {rt.roadConnectivity}</p>
-                          <div className="mt-2.5 grid grid-cols-2 gap-x-2 gap-y-1 border-t border-[#CFE3E0] pt-2 text-[11px]">
+                          <p className="mt-1.5 text-[#4F4535]">{rt.primaryRouteSummary}</p>
+                          <p className="mt-0.5 text-[#6B5E48]">Alt: {rt.alternativeRouteSummary}</p>
+                          <p className="mt-1 text-[#6B5E48]">Road: {rt.roadConnectivity}</p>
+                          <div className="mt-2.5 grid grid-cols-2 gap-x-2 gap-y-1 border-t border-[#E6DEC8] pt-2 text-[11px]">
                             <span>Schools: {na(rt.nearby.schools)}</span>
                             <span>Hospitals: {na(rt.nearby.hospitals)}</span>
                             <span>Metro: {na(rt.nearby.metro)}</span>
@@ -1299,15 +1299,15 @@ export default function ComparePropertiesPage({
                     {selectedProperties.map((prop) => (
                       <div
                         key={prop.id}
-                        className="rounded-2xl border border-[#CFE3E0] bg-[#EAF4F2]/35 p-4 text-xs"
+                        className="rounded-2xl border border-[#E6DEC8] bg-[#FFFFFF]/35 p-4 text-xs"
                       >
                         <div className="flex items-center justify-between">
-                          <strong className="text-sm text-[#152423]">{prop.name}</strong>
-                          <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#0E8C84]">
+                          <strong className="text-sm text-[#1C1710]">{prop.name}</strong>
+                          <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#926C15]">
                             Score {prop.connectivityScore ?? '—'}/100
                           </span>
                         </div>
-                        <div className="mt-2 grid grid-cols-2 gap-1 text-[11px] text-[#48605E]">
+                        <div className="mt-2 grid grid-cols-2 gap-1 text-[11px] text-[#6B5E48]">
                           <span>Schools: {na(prop.nearby?.schools)}</span>
                           <span>Hospitals: {na(prop.nearby?.hospitals)}</span>
                           <span>Metro: {na(prop.nearby?.metro)}</span>
@@ -1327,8 +1327,8 @@ export default function ComparePropertiesPage({
 
           {/* Saved Comparisons List */}
           {savedSnapshots.length > 0 && (
-            <div className="rounded-2xl border border-[#CFE3E0] bg-white p-4">
-              <div className="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0E8C84]">
+            <div className="rounded-2xl border border-[#E6DEC8] bg-white p-4">
+              <div className="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#926C15]">
                 <Layers size={14} /> Saved Comparisons
               </div>
               <div className="flex flex-wrap gap-2">
@@ -1342,7 +1342,7 @@ export default function ComparePropertiesPage({
                       else setVillaIds(snap.propertyIds);
                       tell(`Loaded "${snap.name}".`);
                     }}
-                    className="rounded-xl border border-[#CFE3E0] bg-[#EAF4F2]/60 px-3 py-1.5 text-xs font-medium text-[#152423] hover:border-[#0E8C84]"
+                    className="rounded-xl border border-[#E6DEC8] bg-[#FFFFFF]/60 px-3 py-1.5 text-xs font-medium text-[#1C1710] hover:border-[#926C15]"
                   >
                     {snap.name}
                   </button>

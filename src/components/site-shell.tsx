@@ -359,15 +359,15 @@ export function SiteShellProvider({ children }: { children: React.ReactNode }) {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-2xl border border-[#CFE3E0]/35 bg-[#2B010B] px-4 py-3 text-sm text-[#EAF4F2] shadow-2xl"
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-2xl border border-[#E6DEC8]/35 bg-[#926C15] px-4 py-3 text-sm text-[#FFFFFF] shadow-2xl"
         >
-          <Info size={16} className="shrink-0 text-[#E85D4A]" />
+          <Info size={16} className="shrink-0 text-[#DBB42C]" />
           <span>{toast}</span>
           <button
             type="button"
             onClick={() => setToast('')}
             aria-label="Dismiss notification"
-            className="rounded-full p-1 text-[#CFE3E0] hover:bg-white/10 hover:text-white"
+            className="rounded-full p-1 text-[#E6DEC8] hover:bg-white/10 hover:text-white"
           >
             <X size={14} />
           </button>
@@ -376,7 +376,7 @@ export function SiteShellProvider({ children }: { children: React.ReactNode }) {
 
       {authModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#152423]/55 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#926C15]/55 p-4 backdrop-blur-sm"
           onClick={() => setAuthModal(null)}
         >
           <div
@@ -384,13 +384,13 @@ export function SiteShellProvider({ children }: { children: React.ReactNode }) {
             aria-modal="true"
             aria-label="Sign in"
             onClick={(e) => e.stopPropagation()}
-            className="modal relative my-auto w-full max-w-[500px] overflow-hidden rounded-3xl border border-[#CFE3E0] bg-white p-0 text-[#152423] shadow-2xl"
+            className="modal relative my-auto w-full max-w-[500px] overflow-hidden rounded-3xl border border-[#E6DEC8] bg-white p-0 text-[#1C1710] shadow-2xl"
           >
             <button
               type="button"
               onClick={() => setAuthModal(null)}
               aria-label="Close modal"
-              className="absolute right-5 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#CFE3E0] bg-white text-[#0E8C84] hover:border-[#E85D4A] hover:bg-[#E85D4A] hover:text-white"
+              className="absolute right-5 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#E6DEC8] bg-white text-[#926C15] hover:border-[#DBB42C] hover:bg-[#DBB42C] hover:text-white"
             >
               <X size={16} />
             </button>
@@ -704,7 +704,7 @@ function SiteNavbar({
 
   return (
     <>
-      <header className="fixed left-0 right-0 top-0 z-50 w-full border-b border-[#CFE3E0] bg-white/95 backdrop-blur-md">
+      <header className="fixed left-0 right-0 top-0 z-50 w-full border-b border-[#E6DEC8] bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:grid xl:grid-cols-[1fr_auto_1fr]">
           {/* Left: Persistent Logo + RealHouz Wordmark */}
           <div className="flex shrink-0 items-center justify-self-start">
@@ -758,7 +758,7 @@ function SiteNavbar({
                   aria-expanded={homeDropdownOpen}
                   aria-haspopup="menu"
                   className={`group relative flex h-full items-center gap-1.5 whitespace-nowrap text-[14px] font-medium transition-colors ${
-                    isHomeTabActive ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'
+                    isHomeTabActive ? 'text-[#926C15]' : 'text-[#6B5E48] hover:text-[#1C1710]'
                   }`}
                 >
                   <span>Home</span>
@@ -767,20 +767,20 @@ function SiteNavbar({
                     strokeWidth={2.2}
                     className={`transition-transform duration-200 ${
                       homeDropdownOpen
-                        ? 'rotate-180 text-[#E85D4A]'
+                        ? 'rotate-180 text-[#DBB42C]'
                         : isHomeTabActive
-                          ? 'text-[#0E8C84]'
-                          : 'text-[#48605E]'
+                          ? 'text-[#926C15]'
+                          : 'text-[#6B5E48]'
                     }`}
                   />
                   <span
                     aria-hidden="true"
                     className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${
                       isHomeTabActive
-                        ? 'scale-x-100 bg-[#0E8C84]'
+                        ? 'scale-x-100 bg-[#926C15]'
                         : homeDropdownOpen
-                          ? 'scale-x-100 bg-[#E85D4A]'
-                          : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'
+                          ? 'scale-x-100 bg-[#DBB42C]'
+                          : 'scale-x-0 bg-[#926C15] group-hover:scale-x-100 group-hover:bg-[#DBB42C]'
                     }`}
                   />
                 </button>
@@ -796,7 +796,7 @@ function SiteNavbar({
                   aria-expanded={homeDropdownOpen}
                   aria-haspopup="menu"
                   className={`group relative flex h-full items-center gap-1.5 whitespace-nowrap text-[14px] font-medium transition-colors ${
-                    isHomeTabActive ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'
+                    isHomeTabActive ? 'text-[#926C15]' : 'text-[#6B5E48] hover:text-[#1C1710]'
                   }`}
                 >
                   <span>Home</span>
@@ -805,20 +805,20 @@ function SiteNavbar({
                     strokeWidth={2.2}
                     className={`transition-transform duration-200 ${
                       homeDropdownOpen
-                        ? 'rotate-180 text-[#E85D4A]'
+                        ? 'rotate-180 text-[#DBB42C]'
                         : isHomeTabActive
-                          ? 'text-[#0E8C84]'
-                          : 'text-[#48605E]'
+                          ? 'text-[#926C15]'
+                          : 'text-[#6B5E48]'
                     }`}
                   />
                   <span
                     aria-hidden="true"
                     className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${
                       isHomeTabActive
-                        ? 'scale-x-100 bg-[#0E8C84]'
+                        ? 'scale-x-100 bg-[#926C15]'
                         : homeDropdownOpen
-                          ? 'scale-x-100 bg-[#E85D4A]'
-                          : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'
+                          ? 'scale-x-100 bg-[#DBB42C]'
+                          : 'scale-x-0 bg-[#926C15] group-hover:scale-x-100 group-hover:bg-[#DBB42C]'
                     }`}
                   />
                 </Link>
@@ -833,7 +833,7 @@ function SiteNavbar({
                     : 'pointer-events-none -translate-y-2 opacity-0'
                 }`}
               >
-                <div className="overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white p-1.5 shadow-[0_18px_40px_rgba(14,140,132,0.14)]">
+                <div className="overflow-hidden rounded-2xl border border-[#E6DEC8] bg-white p-1.5 shadow-[0_18px_40px_rgba(146,108,21,0.14)]">
                   {HOME_DROPDOWN_ITEMS.map((item, idx) => {
                     const isSectionActive = isHome && activeHomeSection === item.target;
                     return isHome ? (
@@ -849,14 +849,14 @@ function SiteNavbar({
                         onKeyDown={(e) => handleHomeItemKeyDown(e, idx)}
                         className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-[13px] font-medium transition ${
                           isSectionActive
-                            ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]'
-                            : 'text-[#152423] hover:bg-[#EAF4F2]/80 hover:text-[#E85D4A]'
+                            ? 'bg-[#FFFFFF] font-semibold text-[#926C15]'
+                            : 'text-[#1C1710] hover:bg-[#FFFFFF]/80 hover:text-[#DBB42C]'
                         }`}
                       >
                         <span>{item.label}</span>
                         <span
                           className={`h-1.5 w-1.5 rounded-full transition-opacity ${
-                            isSectionActive ? 'bg-[#0E8C84] opacity-100' : 'bg-[#E85D4A] opacity-0'
+                            isSectionActive ? 'bg-[#926C15] opacity-100' : 'bg-[#DBB42C] opacity-0'
                           }`}
                         />
                       </button>
@@ -871,7 +871,7 @@ function SiteNavbar({
                           setOptimisticTab('home');
                         }}
                         onKeyDown={(e) => handleHomeItemKeyDown(e, idx)}
-                        className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-[13px] font-medium text-[#152423] transition hover:bg-[#EAF4F2]/80 hover:text-[#E85D4A]"
+                        className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-[13px] font-medium text-[#1C1710] transition hover:bg-[#FFFFFF]/80 hover:text-[#DBB42C]"
                       >
                         <span>{item.label}</span>
                       </Link>
@@ -888,7 +888,7 @@ function SiteNavbar({
                 onClick={(e) => handleProtectedRouteClick(e, '/discover', 'discover')}
                 aria-current={isDiscoverActive ? 'page' : undefined}
                 className={`group relative flex h-full items-center whitespace-nowrap text-[14px] font-medium transition-colors ${
-                  isDiscoverActive ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'
+                  isDiscoverActive ? 'text-[#926C15]' : 'text-[#6B5E48] hover:text-[#1C1710]'
                 }`}
               >
                 <span>Discover</span>
@@ -896,8 +896,8 @@ function SiteNavbar({
                   aria-hidden="true"
                   className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${
                     isDiscoverActive
-                      ? 'scale-x-100 bg-[#0E8C84]'
-                      : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'
+                      ? 'scale-x-100 bg-[#926C15]'
+                      : 'scale-x-0 bg-[#926C15] group-hover:scale-x-100 group-hover:bg-[#DBB42C]'
                   }`}
                 />
               </Link>
@@ -907,7 +907,7 @@ function SiteNavbar({
                 aria-current={isDiscoverActive ? 'page' : undefined}
                 onClick={() => handleStudioTabClick('discover')}
                 className={`group relative flex h-full items-center whitespace-nowrap text-[14px] font-medium transition-colors ${
-                  isDiscoverActive ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'
+                  isDiscoverActive ? 'text-[#926C15]' : 'text-[#6B5E48] hover:text-[#1C1710]'
                 }`}
               >
                 <span>Discover</span>
@@ -915,8 +915,8 @@ function SiteNavbar({
                   aria-hidden="true"
                   className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${
                     isDiscoverActive
-                      ? 'scale-x-100 bg-[#0E8C84]'
-                      : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'
+                      ? 'scale-x-100 bg-[#926C15]'
+                      : 'scale-x-0 bg-[#926C15] group-hover:scale-x-100 group-hover:bg-[#DBB42C]'
                   }`}
                 />
               </button>
@@ -949,7 +949,7 @@ function SiteNavbar({
                 aria-expanded={buyDropdownOpen}
                 aria-haspopup="menu"
                 className={`group relative flex h-full items-center gap-1.5 whitespace-nowrap text-[14px] font-medium transition-colors ${
-                  isBuyActive ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'
+                  isBuyActive ? 'text-[#926C15]' : 'text-[#6B5E48] hover:text-[#1C1710]'
                 }`}
               >
                 <span>Buy</span>
@@ -958,20 +958,20 @@ function SiteNavbar({
                   strokeWidth={2.2}
                   className={`transition-transform duration-200 ${
                     buyDropdownOpen
-                      ? 'rotate-180 text-[#E85D4A]'
+                      ? 'rotate-180 text-[#DBB42C]'
                       : isBuyActive
-                        ? 'text-[#0E8C84]'
-                        : 'text-[#48605E]'
+                        ? 'text-[#926C15]'
+                        : 'text-[#6B5E48]'
                   }`}
                 />
                 <span
                   aria-hidden="true"
                   className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${
                     isBuyActive
-                      ? 'scale-x-100 bg-[#0E8C84]'
+                      ? 'scale-x-100 bg-[#926C15]'
                       : buyDropdownOpen
-                        ? 'scale-x-100 bg-[#E85D4A]'
-                        : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'
+                        ? 'scale-x-100 bg-[#DBB42C]'
+                        : 'scale-x-0 bg-[#926C15] group-hover:scale-x-100 group-hover:bg-[#DBB42C]'
                   }`}
                 />
               </button>
@@ -985,7 +985,7 @@ function SiteNavbar({
                     : 'pointer-events-none -translate-y-2 opacity-0'
                 }`}
               >
-                <div className="overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white p-1.5 shadow-[0_18px_40px_rgba(14,140,132,0.14)]">
+                <div className="overflow-hidden rounded-2xl border border-[#E6DEC8] bg-white p-1.5 shadow-[0_18px_40px_rgba(146,108,21,0.14)]">
                   {BUY_DROPDOWN_ITEMS.map((item, idx) =>
                     isHome ? (
                       <Link
@@ -998,19 +998,19 @@ function SiteNavbar({
                         tabIndex={buyDropdownOpen ? 0 : -1}
                         onClick={(e) => handleProtectedRouteClick(e, item.href, item.id)}
                         onKeyDown={(e) => handleBuyItemKeyDown(e, idx)}
-                        className="group/item flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition hover:bg-[#EAF4F2]/80"
+                        className="group/item flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition hover:bg-[#FFFFFF]/80"
                       >
                         <span>
-                          <span className="block text-[13px] font-semibold text-[#152423] group-hover/item:text-[#0E8C84]">
+                          <span className="block text-[13px] font-semibold text-[#1C1710] group-hover/item:text-[#926C15]">
                             {item.label}
                           </span>
-                          <span className="block text-[11px] font-normal text-[#48605E]">
+                          <span className="block text-[11px] font-normal text-[#6B5E48]">
                             {item.note}
                           </span>
                         </span>
                         <ArrowUpRight
                           size={14}
-                          className="shrink-0 text-[#0E8C84] transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#E85D4A]"
+                          className="shrink-0 text-[#926C15] transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#DBB42C]"
                         />
                       </Link>
                     ) : (
@@ -1026,27 +1026,27 @@ function SiteNavbar({
                         onKeyDown={(e) => handleBuyItemKeyDown(e, idx)}
                         className={`group/item flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left transition ${
                           currentTab === item.id
-                            ? 'bg-[#EAF4F2] text-[#0E8C84]'
-                            : 'hover:bg-[#EAF4F2]/80'
+                            ? 'bg-[#FFFFFF] text-[#926C15]'
+                            : 'hover:bg-[#FFFFFF]/80'
                         }`}
                       >
                         <span>
                           <span
                             className={`block text-[13px] font-semibold ${
                               currentTab === item.id
-                                ? 'text-[#0E8C84]'
-                                : 'text-[#152423] group-hover/item:text-[#0E8C84]'
+                                ? 'text-[#926C15]'
+                                : 'text-[#1C1710] group-hover/item:text-[#926C15]'
                             }`}
                           >
                             {item.label}
                           </span>
-                          <span className="block text-[11px] font-normal text-[#48605E]">
+                          <span className="block text-[11px] font-normal text-[#6B5E48]">
                             {item.note}
                           </span>
                         </span>
                         <ArrowUpRight
                           size={14}
-                          className="shrink-0 text-[#0E8C84] transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#E85D4A]"
+                          className="shrink-0 text-[#926C15] transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#DBB42C]"
                         />
                       </button>
                     )
@@ -1066,7 +1066,7 @@ function SiteNavbar({
                   onClick={(e) => handleProtectedRouteClick(e, item.href, item.id)}
                   aria-current={isActive ? 'page' : undefined}
                   className={`group relative flex h-full items-center whitespace-nowrap text-[14px] font-medium transition-colors ${
-                    isActive ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'
+                    isActive ? 'text-[#926C15]' : 'text-[#6B5E48] hover:text-[#1C1710]'
                   }`}
                 >
                   <span>{item.label}</span>
@@ -1074,8 +1074,8 @@ function SiteNavbar({
                     aria-hidden="true"
                     className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${
                       isActive
-                        ? 'scale-x-100 bg-[#0E8C84]'
-                        : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'
+                        ? 'scale-x-100 bg-[#926C15]'
+                        : 'scale-x-0 bg-[#926C15] group-hover:scale-x-100 group-hover:bg-[#DBB42C]'
                     }`}
                   />
                 </Link>
@@ -1086,7 +1086,7 @@ function SiteNavbar({
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => handleStudioTabClick(item.id)}
                   className={`group relative flex h-full items-center whitespace-nowrap text-[14px] font-medium transition-colors ${
-                    isActive ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'
+                    isActive ? 'text-[#926C15]' : 'text-[#6B5E48] hover:text-[#1C1710]'
                   }`}
                 >
                   <span>{item.label}</span>
@@ -1094,8 +1094,8 @@ function SiteNavbar({
                     aria-hidden="true"
                     className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${
                       isActive
-                        ? 'scale-x-100 bg-[#0E8C84]'
-                        : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'
+                        ? 'scale-x-100 bg-[#926C15]'
+                        : 'scale-x-0 bg-[#926C15] group-hover:scale-x-100 group-hover:bg-[#DBB42C]'
                     }`}
                   />
                 </button>
@@ -1130,7 +1130,7 @@ function SiteNavbar({
                       }
                     }}
                     className={`flex h-full items-center text-[14px] font-medium transition-colors ${
-                      isProjectsActive ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'
+                      isProjectsActive ? 'text-[#926C15]' : 'text-[#6B5E48] hover:text-[#1C1710]'
                     }`}
                   >
                     Projects
@@ -1151,7 +1151,7 @@ function SiteNavbar({
                       }
                     }}
                     className={`flex h-full items-center text-[14px] font-medium transition-colors ${
-                      isProjectsActive ? 'text-[#0E8C84]' : 'text-[#48605E] hover:text-[#152423]'
+                      isProjectsActive ? 'text-[#926C15]' : 'text-[#6B5E48] hover:text-[#1C1710]'
                     }`}
                   >
                     Projects
@@ -1164,16 +1164,16 @@ function SiteNavbar({
                   aria-expanded={projectsDropdownOpen}
                   aria-haspopup="menu"
                   onClick={() => setProjectsDropdownOpen((prev) => !prev)}
-                  className="flex items-center text-[#48605E] transition-colors hover:text-[#E85D4A]"
+                  className="flex items-center text-[#6B5E48] transition-colors hover:text-[#DBB42C]"
                 >
                   <ChevronDown
                     size={14}
                     strokeWidth={2.2}
                     className={`transition-transform duration-200 ${
                       projectsDropdownOpen
-                        ? 'rotate-180 text-[#E85D4A]'
+                        ? 'rotate-180 text-[#DBB42C]'
                         : isProjectsActive
-                          ? 'text-[#0E8C84]'
+                          ? 'text-[#926C15]'
                           : ''
                     }`}
                   />
@@ -1182,10 +1182,10 @@ function SiteNavbar({
                   aria-hidden="true"
                   className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${
                     isProjectsActive
-                      ? 'scale-x-100 bg-[#0E8C84]'
+                      ? 'scale-x-100 bg-[#926C15]'
                       : projectsDropdownOpen
-                        ? 'scale-x-100 bg-[#E85D4A]'
-                        : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'
+                        ? 'scale-x-100 bg-[#DBB42C]'
+                        : 'scale-x-0 bg-[#926C15] group-hover:scale-x-100 group-hover:bg-[#DBB42C]'
                   }`}
                 />
               </div>
@@ -1199,7 +1199,7 @@ function SiteNavbar({
                     : 'pointer-events-none -translate-y-2 opacity-0'
                 }`}
               >
-                <div className="overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white p-1.5 shadow-[0_18px_40px_rgba(14,140,132,0.14)]">
+                <div className="overflow-hidden rounded-2xl border border-[#E6DEC8] bg-white p-1.5 shadow-[0_18px_40px_rgba(146,108,21,0.14)]">
                   {PROJECTS_DROPDOWN_ITEMS.map((item) =>
                     isHome ? (
                       <Link
@@ -1218,17 +1218,17 @@ function SiteNavbar({
                             projectsLinkRef.current?.focus();
                           }
                         }}
-                        className="group/item flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition hover:bg-[#EAF4F2]/85"
+                        className="group/item flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition hover:bg-[#FFFFFF]/85"
                       >
                         <span>
-                          <span className="block text-[13px] font-semibold text-[#152423] group-hover/item:text-[#0E8C84]">
+                          <span className="block text-[13px] font-semibold text-[#1C1710] group-hover/item:text-[#926C15]">
                             {item.label}
                           </span>
-                          <span className="block text-[11px] text-[#48605E]">{item.note}</span>
+                          <span className="block text-[11px] text-[#6B5E48]">{item.note}</span>
                         </span>
                         <ArrowUpRight
                           size={14}
-                          className="shrink-0 text-[#0E8C84] transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#E85D4A]"
+                          className="shrink-0 text-[#926C15] transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#DBB42C]"
                         />
                       </Link>
                     ) : (
@@ -1250,27 +1250,27 @@ function SiteNavbar({
                         }}
                         className={`group/item flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left transition ${
                           currentTab === item.id
-                            ? 'bg-[#EAF4F2] text-[#0E8C84]'
-                            : 'hover:bg-[#EAF4F2]/85'
+                            ? 'bg-[#FFFFFF] text-[#926C15]'
+                            : 'hover:bg-[#FFFFFF]/85'
                         }`}
                       >
                         <span>
                           <span
                             className={`block text-[13px] font-semibold ${
                               currentTab === item.id
-                                ? 'text-[#0E8C84]'
-                                : 'text-[#152423] group-hover/item:text-[#0E8C84]'
+                                ? 'text-[#926C15]'
+                                : 'text-[#1C1710] group-hover/item:text-[#926C15]'
                             }`}
                           >
                             {item.label}
                           </span>
-                          <span className="block text-[11px] font-normal text-[#48605E]">
+                          <span className="block text-[11px] font-normal text-[#6B5E48]">
                             {item.note}
                           </span>
                         </span>
                         <ArrowUpRight
                           size={14}
-                          className="shrink-0 text-[#0E8C84] transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#E85D4A]"
+                          className="shrink-0 text-[#926C15] transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#DBB42C]"
                         />
                       </button>
                     )
@@ -1288,15 +1288,15 @@ function SiteNavbar({
                   <Link
                     href={workspaceHref}
                     onClick={() => setOptimisticTab(workspaceTabId)}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#CFE3E0] bg-[#EAF4F2] px-2 py-1 text-[12px] font-semibold text-[#152423] transition hover:border-[#0E8C84] sm:px-3 sm:py-1.5"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#E6DEC8] bg-[#FFFFFF] px-2 py-1 text-[12px] font-semibold text-[#1C1710] transition hover:border-[#926C15] sm:px-3 sm:py-1.5"
                     title={`${user.name} workspace`}
                   >
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0E8C84] text-[11px] font-bold text-white">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#926C15] text-[11px] font-bold text-white">
                       {user.name[0]?.toUpperCase() || 'M'}
                     </span>
                     <span className="hidden sm:inline">{user.name}</span>
                     {user.role !== 'buyer' && (
-                      <span className="hidden rounded-full bg-white px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#0E8C84] sm:inline">
+                      <span className="hidden rounded-full bg-white px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#926C15] sm:inline">
                         {user.role}
                       </span>
                     )}
@@ -1305,15 +1305,15 @@ function SiteNavbar({
                   <button
                     type="button"
                     onClick={() => handleStudioTabClick(workspaceTabId)}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#CFE3E0] bg-[#EAF4F2] px-2 py-1 text-[12px] font-semibold text-[#152423] transition hover:border-[#0E8C84] sm:px-3 sm:py-1.5"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#E6DEC8] bg-[#FFFFFF] px-2 py-1 text-[12px] font-semibold text-[#1C1710] transition hover:border-[#926C15] sm:px-3 sm:py-1.5"
                     title={`${user.name} workspace`}
                   >
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0E8C84] text-[11px] font-bold text-white">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#926C15] text-[11px] font-bold text-white">
                       {user.name[0]?.toUpperCase() || 'M'}
                     </span>
                     <span className="hidden sm:inline">{user.name}</span>
                     {user.role !== 'buyer' && (
-                      <span className="hidden rounded-full bg-white px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#0E8C84] sm:inline">
+                      <span className="hidden rounded-full bg-white px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#926C15] sm:inline">
                         {user.role}
                       </span>
                     )}
@@ -1323,7 +1323,7 @@ function SiteNavbar({
                   type="button"
                   onClick={() => void signOut()}
                   aria-label="Sign out"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#CFE3E0] bg-white text-[#48605E] transition hover:border-[#E85D4A] hover:text-[#E85D4A]"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E6DEC8] bg-white text-[#6B5E48] transition hover:border-[#DBB42C] hover:text-[#DBB42C]"
                 >
                   <LogOut size={15} />
                 </button>
@@ -1332,17 +1332,17 @@ function SiteNavbar({
               <button
                 type="button"
                 onClick={() => openAuth()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE3E0] bg-white px-2.5 py-1.5 text-[12px] font-semibold text-[#152423] shadow-xs transition hover:border-[#E85D4A] hover:bg-[#EAF4F2] hover:text-[#2B010B] sm:gap-2 sm:px-4 sm:py-2 sm:text-[13px]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6DEC8] bg-white px-2.5 py-1.5 text-[12px] font-semibold text-[#1C1710] shadow-xs transition hover:border-[#DBB42C] hover:bg-[#FFFFFF] hover:text-[#1C1710] sm:gap-2 sm:px-4 sm:py-2 sm:text-[13px]"
               >
                 <span>Sign In</span>
-                <ArrowUpRight size={15} className="text-[#0E8C84]" />
+                <ArrowUpRight size={15} className="text-[#926C15]" />
               </button>
             )}
 
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#CFE3E0] text-[#152423] transition hover:bg-[#EAF4F2] sm:h-10 sm:w-10 lg:hidden"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E6DEC8] text-[#1C1710] transition hover:bg-[#FFFFFF] sm:h-10 sm:w-10 lg:hidden"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileOpen}
             >
@@ -1353,7 +1353,7 @@ function SiteNavbar({
 
         {/* Mobile & Tablet Drawer */}
         {mobileOpen && (
-          <div className="border-t border-[#CFE3E0] bg-white px-4 py-4 shadow-lg lg:hidden">
+          <div className="border-t border-[#E6DEC8] bg-white px-4 py-4 shadow-lg lg:hidden">
             <div className="flex flex-col gap-1">
               {isHome ? (
                 <>
@@ -1361,25 +1361,25 @@ function SiteNavbar({
                     type="button"
                     onClick={() => setMobileHomeOpen((prev) => !prev)}
                     aria-expanded={mobileHomeOpen}
-                    className="flex items-center justify-between rounded-xl bg-[#EAF4F2] px-4 py-2.5 text-left text-sm font-semibold text-[#0E8C84]"
+                    className="flex items-center justify-between rounded-xl bg-[#FFFFFF] px-4 py-2.5 text-left text-sm font-semibold text-[#926C15]"
                   >
                     <span>Home</span>
                     <ChevronDown
                       size={16}
                       className={`transition-transform duration-200 ${
-                        mobileHomeOpen ? 'rotate-180 text-[#E85D4A]' : ''
+                        mobileHomeOpen ? 'rotate-180 text-[#DBB42C]' : ''
                       }`}
                     />
                   </button>
                   {mobileHomeOpen && (
-                    <div className="ml-3 flex flex-col gap-0.5 border-l-2 border-[#CFE3E0] py-1 pl-3">
+                    <div className="ml-3 flex flex-col gap-0.5 border-l-2 border-[#E6DEC8] py-1 pl-3">
                       <button
                         type="button"
                         onClick={() => goHomeSection('hero')}
                         className={`rounded-lg px-3 py-2 text-left text-xs font-medium transition ${
                           activeHomeSection === 'hero'
-                            ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]'
-                            : 'text-[#48605E] hover:bg-[#EAF4F2]/60 hover:text-[#152423]'
+                            ? 'bg-[#FFFFFF] font-semibold text-[#926C15]'
+                            : 'text-[#6B5E48] hover:bg-[#FFFFFF]/60 hover:text-[#1C1710]'
                         }`}
                       >
                         Overview
@@ -1393,8 +1393,8 @@ function SiteNavbar({
                             onClick={() => goHomeSection(item.target)}
                             className={`rounded-lg px-3 py-2 text-left text-xs font-medium transition ${
                               isSectionActive
-                                ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]'
-                                : 'text-[#48605E] hover:bg-[#EAF4F2]/60 hover:text-[#152423]'
+                                ? 'bg-[#FFFFFF] font-semibold text-[#926C15]'
+                                : 'text-[#6B5E48] hover:bg-[#FFFFFF]/60 hover:text-[#1C1710]'
                             }`}
                           >
                             {item.label}
@@ -1407,7 +1407,7 @@ function SiteNavbar({
                   <Link
                     href="/discover"
                     onClick={(e) => handleProtectedRouteClick(e, '/discover', 'discover')}
-                    className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#152423] transition hover:bg-[#EAF4F2] hover:text-[#0E8C84]"
+                    className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#1C1710] transition hover:bg-[#FFFFFF] hover:text-[#926C15]"
                   >
                     Discover
                   </Link>
@@ -1416,24 +1416,24 @@ function SiteNavbar({
                     type="button"
                     onClick={() => setMobileBuyOpen((prev) => !prev)}
                     aria-expanded={mobileBuyOpen}
-                    className="flex items-center justify-between rounded-xl px-4 py-2.5 text-left text-sm font-medium text-[#152423] transition hover:bg-[#EAF4F2] hover:text-[#0E8C84]"
+                    className="flex items-center justify-between rounded-xl px-4 py-2.5 text-left text-sm font-medium text-[#1C1710] transition hover:bg-[#FFFFFF] hover:text-[#926C15]"
                   >
                     <span>Buy</span>
                     <ChevronDown
                       size={16}
                       className={`transition-transform duration-200 ${
-                        mobileBuyOpen ? 'rotate-180 text-[#E85D4A]' : ''
+                        mobileBuyOpen ? 'rotate-180 text-[#DBB42C]' : ''
                       }`}
                     />
                   </button>
                   {mobileBuyOpen && (
-                    <div className="ml-3 flex flex-col gap-0.5 border-l-2 border-[#CFE3E0] py-1 pl-3">
+                    <div className="ml-3 flex flex-col gap-0.5 border-l-2 border-[#E6DEC8] py-1 pl-3">
                       {BUY_DROPDOWN_ITEMS.map((item) => (
                         <Link
                           key={item.href}
                           href={item.href}
                           onClick={(e) => handleProtectedRouteClick(e, item.href, item.id)}
-                          className="rounded-lg px-3 py-2 text-left text-xs font-medium text-[#152423] transition hover:bg-[#EAF4F2] hover:text-[#0E8C84]"
+                          className="rounded-lg px-3 py-2 text-left text-xs font-medium text-[#1C1710] transition hover:bg-[#FFFFFF] hover:text-[#926C15]"
                         >
                           {item.label}
                         </Link>
@@ -1446,18 +1446,18 @@ function SiteNavbar({
                       key={item.href}
                       href={item.href}
                       onClick={(e) => handleProtectedRouteClick(e, item.href, item.id)}
-                      className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#152423] transition hover:bg-[#EAF4F2] hover:text-[#0E8C84]"
+                      className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#1C1710] transition hover:bg-[#FFFFFF] hover:text-[#926C15]"
                     >
                       {item.label}
                     </Link>
                   ))}
 
                   <div className="flex flex-col gap-1">
-                    <div className="flex items-center justify-between rounded-xl px-4 py-2.5 hover:bg-[#EAF4F2]">
+                    <div className="flex items-center justify-between rounded-xl px-4 py-2.5 hover:bg-[#FFFFFF]">
                       <Link
                         href="/projects"
                         onClick={(e) => handleProtectedRouteClick(e, '/projects', 'projects')}
-                        className="flex-1 text-sm font-medium text-[#152423] hover:text-[#0E8C84]"
+                        className="flex-1 text-sm font-medium text-[#1C1710] hover:text-[#926C15]"
                       >
                         Projects
                       </Link>
@@ -1466,24 +1466,24 @@ function SiteNavbar({
                         onClick={() => setMobileProjectsOpen((prev) => !prev)}
                         aria-label="Toggle Projects submenu"
                         aria-expanded={mobileProjectsOpen}
-                        className="p-1 text-[#48605E]"
+                        className="p-1 text-[#6B5E48]"
                       >
                         <ChevronDown
                           size={16}
                           className={`transition-transform duration-200 ${
-                            mobileProjectsOpen ? 'rotate-180 text-[#E85D4A]' : ''
+                            mobileProjectsOpen ? 'rotate-180 text-[#DBB42C]' : ''
                           }`}
                         />
                       </button>
                     </div>
                     {mobileProjectsOpen && (
-                      <div className="ml-3 flex flex-col gap-0.5 border-l-2 border-[#CFE3E0] py-1 pl-3">
+                      <div className="ml-3 flex flex-col gap-0.5 border-l-2 border-[#E6DEC8] py-1 pl-3">
                         {PROJECTS_DROPDOWN_ITEMS.map((item) => (
                           <Link
                             key={item.href}
                             href={item.href}
                             onClick={(e) => handleProtectedRouteClick(e, item.href, item.id)}
-                            className="rounded-lg px-3 py-2 text-left text-xs font-medium text-[#152423] transition hover:bg-[#EAF4F2] hover:text-[#0E8C84]"
+                            className="rounded-lg px-3 py-2 text-left text-xs font-medium text-[#1C1710] transition hover:bg-[#FFFFFF] hover:text-[#926C15]"
                           >
                             {item.label}
                           </Link>
@@ -1500,7 +1500,7 @@ function SiteNavbar({
                       closeAllMenus();
                       setOptimisticTab('home');
                     }}
-                    className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#152423] hover:bg-[#EAF4F2] hover:text-[#0E8C84]"
+                    className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#1C1710] hover:bg-[#FFFFFF] hover:text-[#926C15]"
                   >
                     Home
                   </Link>
@@ -1509,8 +1509,8 @@ function SiteNavbar({
                     onClick={() => handleStudioTabClick('discover')}
                     className={`rounded-xl px-4 py-2.5 text-left text-sm ${
                       currentTab === 'discover'
-                        ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]'
-                        : 'font-medium text-[#152423] hover:bg-[#EAF4F2]'
+                        ? 'bg-[#FFFFFF] font-semibold text-[#926C15]'
+                        : 'font-medium text-[#1C1710] hover:bg-[#FFFFFF]'
                     }`}
                   >
                     Discover
@@ -1522,12 +1522,12 @@ function SiteNavbar({
                       onClick={() => handleStudioTabClick(item.id)}
                       className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-left text-sm ${
                         currentTab === item.id
-                          ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]'
-                          : 'font-medium text-[#152423] hover:bg-[#EAF4F2]'
+                          ? 'bg-[#FFFFFF] font-semibold text-[#926C15]'
+                          : 'font-medium text-[#1C1710] hover:bg-[#FFFFFF]'
                       }`}
                     >
                       <span>{item.label}</span>
-                      <span className="text-[11px] font-normal text-[#48605E]">{item.note}</span>
+                      <span className="text-[11px] font-normal text-[#6B5E48]">{item.note}</span>
                     </button>
                   ))}
                   {POST_BUY_LINKS.map((item) => (
@@ -1537,8 +1537,8 @@ function SiteNavbar({
                       onClick={() => handleStudioTabClick(item.id)}
                       className={`rounded-xl px-4 py-2.5 text-left text-sm ${
                         currentTab === item.id
-                          ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]'
-                          : 'font-medium text-[#152423] hover:bg-[#EAF4F2]'
+                          ? 'bg-[#FFFFFF] font-semibold text-[#926C15]'
+                          : 'font-medium text-[#1C1710] hover:bg-[#FFFFFF]'
                       }`}
                     >
                       {item.label}
@@ -1549,8 +1549,8 @@ function SiteNavbar({
                     onClick={() => handleStudioTabClick('projects')}
                     className={`rounded-xl px-4 py-2.5 text-left text-sm ${
                       currentTab === 'projects'
-                        ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]'
-                        : 'font-medium text-[#152423] hover:bg-[#EAF4F2]'
+                        ? 'bg-[#FFFFFF] font-semibold text-[#926C15]'
+                        : 'font-medium text-[#1C1710] hover:bg-[#FFFFFF]'
                     }`}
                   >
                     Projects
@@ -1560,8 +1560,8 @@ function SiteNavbar({
                     onClick={() => handleStudioTabClick('create-project')}
                     className={`rounded-xl px-4 py-2.5 text-left text-sm ${
                       currentTab === 'create-project'
-                        ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]'
-                        : 'font-medium text-[#0E8C84] hover:bg-[#EAF4F2]'
+                        ? 'bg-[#FFFFFF] font-semibold text-[#926C15]'
+                        : 'font-medium text-[#926C15] hover:bg-[#FFFFFF]'
                     }`}
                   >
                     Create Your Project →

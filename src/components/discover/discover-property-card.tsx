@@ -85,11 +85,11 @@ export default function DiscoverPropertyCard({
           </button>
 
           <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5">
-            <span className="rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#152423] shadow-xs">
+            <span className="rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#1C1710] shadow-xs">
               {item.kind.toUpperCase()} · {item.purpose.toUpperCase()}
             </span>
             {item.approvalAuthority && item.approvalAuthority !== 'Unknown' && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#0E8C84]/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#926C15]/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
                 <ShieldCheck size={10} />
                 {item.approvalAuthority}
               </span>
@@ -114,7 +114,7 @@ export default function DiscoverPropertyCard({
               {item.status}
             </span>
             {item.negotiable && (
-              <span className="rounded-full bg-[#2B010B]/90 px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-xs">
+              <span className="rounded-full bg-[#926C15]/90 px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-xs">
                 Negotiable
               </span>
             )}
@@ -128,13 +128,13 @@ export default function DiscoverPropertyCard({
         {/* SECTION 2: BASIC INFORMATION */}
         <div className="space-y-3 p-4">
           <div>
-            <div className="mb-1 flex items-center justify-between gap-2 text-[11px] text-[#48605E]">
+            <div className="mb-1 flex items-center justify-between gap-2 text-[11px] text-[#6B5E48]">
               <span className="inline-flex items-center gap-1 font-medium">
-                <MapPin size={12} className="shrink-0 text-[#0E8C84]" />
+                <MapPin size={12} className="shrink-0 text-[#926C15]" />
                 {item.locality}, {item.district}
               </span>
               {item.aiMatchScore !== undefined && (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#EAF4F2] px-2 py-0.5 text-[10px] font-bold text-[#0E8C84]">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FFFFFF] px-2 py-0.5 text-[10px] font-bold text-[#926C15]">
                   <Sparkles size={10} />
                   {item.aiMatchScore}% Match
                 </span>
@@ -144,7 +144,7 @@ export default function DiscoverPropertyCard({
             {onTitleClick ? (
               <button
                 type="button"
-                className="property-title !mb-1 text-left transition-colors hover:text-[#0E8C84]"
+                className="property-title !mb-1 text-left transition-colors hover:text-[#926C15]"
                 onClick={onTitleClick}
               >
                 {item.name}
@@ -153,11 +153,11 @@ export default function DiscoverPropertyCard({
               <h3 className="property-title !mb-1">{item.name}</h3>
             )}
 
-            <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#48605E]">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#6B5E48]">
               <span>{item.facing} facing</span>
               {item.roadWidthFt ? <span>· {item.roadWidthFt} ft road</span> : null}
               {item.verifiedSeller && (
-                <span className="inline-flex items-center gap-1 font-semibold text-[#0E8C84]">
+                <span className="inline-flex items-center gap-1 font-semibold text-[#926C15]">
                   · <BadgeCheck size={12} />
                   {item.verifiedSellerSource === 'sample-demo'
                     ? 'Verified Seller (Sample)'
@@ -167,53 +167,53 @@ export default function DiscoverPropertyCard({
             </div>
           </div>
 
-          <div className="border-t border-[#CFE3E0]/75" />
+          <div className="border-t border-[#E6DEC8]/75" />
 
           {/* SECTION 3: PROPERTY SPECIFICATIONS */}
-          <div className="grid grid-cols-3 gap-x-2.5 gap-y-2 rounded-xl bg-[#EAF4F2]/55 p-2.5">
+          <div className="grid grid-cols-3 gap-x-2.5 gap-y-2 rounded-xl bg-[#FFFFFF]/55 p-2.5">
             {isPlot ? (
               <>
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#48605E]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B5E48]">
                     Plot Area
                   </span>
-                  <strong className="text-xs font-bold text-[#152423]">{sqYd} sq yd</strong>
+                  <strong className="text-xs font-bold text-[#1C1710]">{sqYd} sq yd</strong>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#48605E]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B5E48]">
                     Price / sq yd
                   </span>
-                  <strong className="text-xs font-bold text-[#152423]">
+                  <strong className="text-xs font-bold text-[#1C1710]">
                     ₹{pricePerSqYd.toLocaleString('en-IN')}
                   </strong>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#48605E]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B5E48]">
                     Dimensions
                   </span>
-                  <strong className="text-xs font-bold text-[#152423]">
+                  <strong className="text-xs font-bold text-[#1C1710]">
                     {item.width && item.depth ? `${item.width} × ${item.depth} ft` : `${item.area} sf`}
                   </strong>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#48605E]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B5E48]">
                     Facing
                   </span>
-                  <strong className="text-xs font-bold text-[#152423]">{item.facing}</strong>
+                  <strong className="text-xs font-bold text-[#1C1710]">{item.facing}</strong>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#48605E]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B5E48]">
                     Road Width
                   </span>
-                  <strong className="text-xs font-bold text-[#152423]">
+                  <strong className="text-xs font-bold text-[#1C1710]">
                     {item.roadWidthFt ? `${item.roadWidthFt} ft` : '—'}
                   </strong>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#48605E]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B5E48]">
                     Approval
                   </span>
-                  <strong className="text-xs font-bold text-[#152423]">
+                  <strong className="text-xs font-bold text-[#1C1710]">
                     {item.approvalAuthority}
                   </strong>
                 </div>
@@ -221,48 +221,48 @@ export default function DiscoverPropertyCard({
             ) : isVilla ? (
               <>
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#48605E]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B5E48]">
                     Built-up Area
                   </span>
-                  <strong className="text-xs font-bold text-[#152423]">
+                  <strong className="text-xs font-bold text-[#1C1710]">
                     {(item.builtUpArea || item.area).toLocaleString('en-IN')} sf
                   </strong>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#48605E]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B5E48]">
                     Plot Area
                   </span>
-                  <strong className="text-xs font-bold text-[#152423]">{villaPlotSqYd} sq yd</strong>
+                  <strong className="text-xs font-bold text-[#1C1710]">{villaPlotSqYd} sq yd</strong>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#48605E]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B5E48]">
                     Rooms
                   </span>
-                  <strong className="text-xs font-bold text-[#152423]">
+                  <strong className="text-xs font-bold text-[#1C1710]">
                     {item.bedrooms ?? '—'}B · {item.bathrooms ?? '—'}Ba
                   </strong>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#48605E]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B5E48]">
                     Floors
                   </span>
-                  <strong className="text-xs font-bold text-[#152423]">
+                  <strong className="text-xs font-bold text-[#1C1710]">
                     {item.floors ?? 2} Floor(s)
                   </strong>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#48605E]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B5E48]">
                     Furnishing
                   </span>
-                  <strong className="truncate block text-xs font-bold text-[#152423]">
+                  <strong className="truncate block text-xs font-bold text-[#1C1710]">
                     {(item.furnishing ?? 'Semi-furnished').replace('-furnished', '')}
                   </strong>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#48605E]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B5E48]">
                     Price / sq ft
                   </span>
-                  <strong className="text-xs font-bold text-[#152423]">
+                  <strong className="text-xs font-bold text-[#1C1710]">
                     ₹{item.pricePerSqFt.toLocaleString('en-IN')}
                   </strong>
                 </div>
@@ -270,26 +270,26 @@ export default function DiscoverPropertyCard({
             ) : (
               <>
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#48605E]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B5E48]">
                     Area
                   </span>
-                  <strong className="text-xs font-bold text-[#152423]">
+                  <strong className="text-xs font-bold text-[#1C1710]">
                     {item.area.toLocaleString('en-IN')} sf
                   </strong>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#48605E]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B5E48]">
                     {item.bedrooms ? 'Bedrooms' : 'Seating'}
                   </span>
-                  <strong className="text-xs font-bold text-[#152423]">
+                  <strong className="text-xs font-bold text-[#1C1710]">
                     {item.bedrooms ? `${item.bedrooms} BHK` : `${item.seatingCapacity ?? 12}+ seats`}
                   </strong>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#48605E]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B5E48]">
                     Price / sq ft
                   </span>
-                  <strong className="text-xs font-bold text-[#152423]">
+                  <strong className="text-xs font-bold text-[#1C1710]">
                     ₹{item.pricePerSqFt.toLocaleString('en-IN')}
                   </strong>
                 </div>
@@ -297,34 +297,34 @@ export default function DiscoverPropertyCard({
             )}
           </div>
 
-          <div className="border-t border-[#CFE3E0]/75" />
+          <div className="border-t border-[#E6DEC8]/75" />
 
           {/* SECTION 4: PRICING */}
           <div className="flex items-end justify-between gap-2">
             <div>
-              <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#48605E]">
+              <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B5E48]">
                 {item.purpose === 'Rent' ? 'Monthly Rent' : 'Total Price'}
               </span>
-              <b className="text-lg font-bold tracking-tight text-[#152423]">
+              <b className="text-lg font-bold tracking-tight text-[#1C1710]">
                 {formatPrice(item)}
               </b>
             </div>
-            <div className="text-right text-[11px] text-[#48605E]">
-              <span className="block font-medium text-[#152423]">
+            <div className="text-right text-[11px] text-[#6B5E48]">
+              <span className="block font-medium text-[#1C1710]">
                 {isPlot
                   ? `₹${pricePerSqYd.toLocaleString('en-IN')} / sq yd`
                   : `₹${item.pricePerSqFt.toLocaleString('en-IN')} / sq ft`}
               </span>
               {item.distanceMetroKm !== undefined && (
                 <span className="inline-flex items-center gap-1">
-                  <TrainFront size={11} className="text-[#0E8C84]" />
+                  <TrainFront size={11} className="text-[#926C15]" />
                   Metro {item.distanceMetroKm} km
                 </span>
               )}
             </div>
           </div>
 
-          <div className="border-t border-[#CFE3E0]/75" />
+          <div className="border-t border-[#E6DEC8]/75" />
 
           {/* SECTION 5: ACTION BUTTONS */}
           <div className="space-y-2">
@@ -332,7 +332,7 @@ export default function DiscoverPropertyCard({
               <button
                 type="button"
                 onClick={onViewDetails}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#0E8C84] bg-[#EAF4F2] px-2.5 py-1.5 text-xs font-semibold text-[#0E8C84] transition hover:bg-[#0E8C84] hover:text-white"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#926C15] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold text-[#926C15] transition hover:bg-[#926C15] hover:text-white"
               >
                 <span>View Details</span>
                 <span className="sr-only"> — View cost and locality details</span>
@@ -342,7 +342,7 @@ export default function DiscoverPropertyCard({
                 <button
                   type="button"
                   onClick={onOpenStudio}
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#0E8C84] px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#E85D4A]"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#926C15] px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#DBB42C]"
                 >
                   <Box size={13} />
                   Open in Building Studio
@@ -350,7 +350,7 @@ export default function DiscoverPropertyCard({
               )}
 
               {showCompareCheckbox && onToggleCompare ? (
-                <label className="check-label !mb-0 text-xs font-medium text-[#152423]">
+                <label className="check-label !mb-0 text-xs font-medium text-[#1C1710]">
                   <input
                     type="checkbox"
                     checked={Boolean(compared)}
@@ -363,7 +363,7 @@ export default function DiscoverPropertyCard({
                   <button
                     type="button"
                     onClick={onAddToCompareButton}
-                    className="rounded-lg border border-[#CFE3E0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#152423] transition hover:border-[#0E8C84] hover:text-[#0E8C84]"
+                    className="rounded-lg border border-[#E6DEC8] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1C1710] transition hover:border-[#926C15] hover:text-[#926C15]"
                   >
                     {compared ? 'Added to Compare' : 'Add to Compare'}
                   </button>
@@ -377,7 +377,7 @@ export default function DiscoverPropertyCard({
                   <button
                     type="button"
                     onClick={onOpenTour}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#CFE3E0] bg-white px-2 py-1 text-[11px] font-semibold text-[#0E8C84] transition hover:border-[#0E8C84] hover:bg-[#EAF4F2]"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#E6DEC8] bg-white px-2 py-1 text-[11px] font-semibold text-[#926C15] transition hover:border-[#926C15] hover:bg-[#FFFFFF]"
                   >
                     <Eye size={12} />
                     360° Virtual Tour
@@ -389,7 +389,7 @@ export default function DiscoverPropertyCard({
                     type="button"
                     onClick={onScheduleVisit}
                     disabled={item.status === 'Sold'}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#CFE3E0] bg-white px-2 py-1 text-[11px] font-semibold text-[#152423] transition hover:border-[#0E8C84] hover:text-[#0E8C84] disabled:opacity-45"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#E6DEC8] bg-white px-2 py-1 text-[11px] font-semibold text-[#1C1710] transition hover:border-[#926C15] hover:text-[#926C15] disabled:opacity-45"
                   >
                     <CalendarCheck size={12} />
                     Schedule a Visit
@@ -400,7 +400,7 @@ export default function DiscoverPropertyCard({
                   <button
                     type="button"
                     onClick={onContactSeller}
-                    className="ml-auto inline-flex items-center gap-1 rounded-lg bg-[#2B010B] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[#E85D4A]"
+                    className="ml-auto inline-flex items-center gap-1 rounded-lg bg-[#926C15] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[#DBB42C]"
                   >
                     <MessageSquare size={12} />
                     Contact Seller

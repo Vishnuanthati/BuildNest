@@ -93,7 +93,7 @@ function CustomPieceMesh({
       {selected && (
         <mesh position={[0, 0.035, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[Math.max(wm, dm) * 0.55, Math.max(wm, dm) * 0.62, 24]} />
-          <meshBasicMaterial color="#E85D4A" />
+          <meshBasicMaterial color="#DBB42C" />
         </mesh>
       )}
     </group>

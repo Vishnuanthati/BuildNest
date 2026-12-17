@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import {Design} from '@/lib/engine';
 
 const RoomView=dynamic(()=>import('./room-view'),{ssr:false,loading:()=><p role="status" className="room-canvas">Preparing the room view…</p>});
-export const palettes={Coastal:['#dbeae8','#306a72','#bf926b'],Terracotta:['#f6e2d1','#a7543d','#634c42'],Nordic:['#edece6','#6c7867','#b69a76']} as const;
+export const palettes={Coastal:['#dbeae8','#76550F','#bf926b'],Terracotta:['#f6e2d1','#a7543d','#634c42'],Nordic:['#edece6','#6c7867','#b69a76']} as const;
 const wallColors={Ivory:'#efe7d7',Clay:'#ce9983',Sage:'#b2baa4'};
 export function Interior({design,onChange}:{design:Design;onChange?:(value:Design)=>void}){
   const [level,setLevel]=useState(0),[room,setRoom]=useState(0);

@@ -79,7 +79,7 @@ export default function AdminSellerRequests({ tell }: { tell: (msg: string) => v
     <div className="mb-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="!mb-1 text-xl font-semibold text-[#152423]">
+          <h3 className="!mb-1 text-xl font-semibold text-[#1C1710]">
             Seller Registration Verification Requests
           </h3>
           <p className="muted !m-0">
@@ -89,7 +89,7 @@ export default function AdminSellerRequests({ tell }: { tell: (msg: string) => v
         <button
           type="button"
           onClick={() => void loadRegistrations()}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2 text-xs font-semibold text-[#0E8C84] transition hover:border-[#0E8C84] hover:bg-[#EAF4F2]"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6DEC8] bg-white px-3.5 py-2 text-xs font-semibold text-[#926C15] transition hover:border-[#926C15] hover:bg-[#FFFFFF]"
         >
           <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           Refresh Requests
@@ -97,11 +97,11 @@ export default function AdminSellerRequests({ tell }: { tell: (msg: string) => v
       </div>
 
       {loading && registrations.length === 0 ? (
-        <div className="management-card mt-4 text-sm text-[#48605E]">
+        <div className="management-card mt-4 text-sm text-[#6B5E48]">
           Loading seller registration requests…
         </div>
       ) : registrations.length === 0 ? (
-        <div className="management-card mt-4 text-sm text-[#48605E]">
+        <div className="management-card mt-4 text-sm text-[#6B5E48]">
           No seller registration requests have been submitted yet.
         </div>
       ) : (
@@ -109,20 +109,20 @@ export default function AdminSellerRequests({ tell }: { tell: (msg: string) => v
           {registrations.map((reg) => {
             const statusStyle =
               reg.status === 'Accepted'
-                ? 'bg-[#0E8C84]/12 text-[#0E8C84] border-[#0E8C84]/35'
+                ? 'bg-[#926C15]/12 text-[#926C15] border-[#926C15]/35'
                 : reg.status === 'Declined'
-                ? 'bg-[#E85D4A]/12 text-[#2B010B] border-[#E85D4A]/45'
-                : 'bg-[#2B010B]/8 text-[#2B010B] border-[#2B010B]/25';
+                ? 'bg-[#DBB42C]/12 text-[#1C1710] border-[#DBB42C]/45'
+                : 'bg-[#926C15]/8 text-[#1C1710] border-[#1C1710]/25';
 
             return (
               <article
                 key={reg.id}
-                className="management-card !m-0 border border-[#CFE3E0] bg-white"
+                className="management-card !m-0 border border-[#E6DEC8] bg-white"
               >
-                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#CFE3E0] pb-4">
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E6DEC8] pb-4">
                   <div>
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <h4 className="!m-0 text-lg font-semibold text-[#152423]">
+                      <h4 className="!m-0 text-lg font-semibold text-[#1C1710]">
                         {reg.name}
                       </h4>
                       <span
@@ -131,30 +131,30 @@ export default function AdminSellerRequests({ tell }: { tell: (msg: string) => v
                         {reg.status}
                       </span>
                     </div>
-                    <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-[#48605E]">
+                    <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-[#6B5E48]">
                       <span className="inline-flex items-center gap-1.5">
-                        <Phone size={13} className="text-[#0E8C84]" />
+                        <Phone size={13} className="text-[#926C15]" />
                         {reg.phone}
                       </span>
                       <span className="inline-flex items-center gap-1.5">
-                        <Mail size={13} className="text-[#0E8C84]" />
+                        <Mail size={13} className="text-[#926C15]" />
                         {reg.email}
                       </span>
                       <span className="inline-flex items-center gap-1.5">
-                        <MapPin size={13} className="text-[#0E8C84]" />
+                        <MapPin size={13} className="text-[#926C15]" />
                         {reg.location}
                       </span>
                     </div>
                   </div>
 
-                  <span className="text-xs text-[#48605E]">
+                  <span className="text-xs text-[#6B5E48]">
                     Submitted {new Date(reg.createdAt).toLocaleString()}
                   </span>
                 </div>
 
                 {/* 4 Uploaded Verification Documents */}
                 <div className="mt-4">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[#48605E]">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#6B5E48]">
                     Uploaded Verification Documents
                   </div>
                   <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -163,15 +163,15 @@ export default function AdminSellerRequests({ tell }: { tell: (msg: string) => v
                       return (
                         <div
                           key={docKey}
-                          className="flex flex-col justify-between rounded-xl border border-[#CFE3E0] bg-[#EAF4F2]/55 p-3"
+                          className="flex flex-col justify-between rounded-xl border border-[#E6DEC8] bg-[#FFFFFF]/55 p-3"
                         >
                           <div className="flex items-start gap-2">
-                            <FileText size={16} className="mt-0.5 shrink-0 text-[#0E8C84]" />
+                            <FileText size={16} className="mt-0.5 shrink-0 text-[#926C15]" />
                             <div className="min-w-0">
-                              <div className="text-xs font-semibold text-[#152423]">
+                              <div className="text-xs font-semibold text-[#1C1710]">
                                 {doc.label}
                               </div>
-                              <div className="mt-0.5 truncate text-[11px] text-[#48605E]">
+                              <div className="mt-0.5 truncate text-[11px] text-[#6B5E48]">
                                 {doc.originalName}
                               </div>
                             </div>
@@ -187,7 +187,7 @@ export default function AdminSellerRequests({ tell }: { tell: (msg: string) => v
                                   url: doc.viewUrl,
                                 })
                               }
-                              className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0E8C84] border border-[#CFE3E0] transition hover:border-[#0E8C84]"
+                              className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-[#926C15] border border-[#E6DEC8] transition hover:border-[#926C15]"
                             >
                               <Eye size={12} />
                               Verify
@@ -196,7 +196,7 @@ export default function AdminSellerRequests({ tell }: { tell: (msg: string) => v
                               href={doc.viewUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2B010B] hover:text-[#E85D4A]"
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1C1710] hover:text-[#DBB42C]"
                             >
                               Open <ExternalLink size={11} />
                             </a>
@@ -208,8 +208,8 @@ export default function AdminSellerRequests({ tell }: { tell: (msg: string) => v
                 </div>
 
                 {/* Accept / Decline Action Buttons */}
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#CFE3E0]/70 pt-4">
-                  <div className="text-xs text-[#48605E]">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E6DEC8]/70 pt-4">
+                  <div className="text-xs text-[#6B5E48]">
                     {reg.status === 'Pending' ? (
                       <span>Awaiting administrator review &amp; verification.</span>
                     ) : (
@@ -231,7 +231,7 @@ export default function AdminSellerRequests({ tell }: { tell: (msg: string) => v
                         type="button"
                         disabled={busyId === reg.id}
                         onClick={() => void handleReview(reg.id, 'Accepted')}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#0E8C84] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0A6B65] disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#926C15] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#76550F] disabled:opacity-50"
                       >
                         <Check size={14} />
                         Accept
@@ -240,7 +240,7 @@ export default function AdminSellerRequests({ tell }: { tell: (msg: string) => v
                         type="button"
                         disabled={busyId === reg.id}
                         onClick={() => void handleReview(reg.id, 'Declined')}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#E85D4A] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#2B010B] disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#DBB42C] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#76550F] disabled:opacity-50"
                       >
                         <X size={14} />
                         Decline
@@ -257,7 +257,7 @@ export default function AdminSellerRequests({ tell }: { tell: (msg: string) => v
       {/* Secure Inline Document Viewer Modal */}
       {previewDoc && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#152423]/65 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#926C15]/65 p-4 backdrop-blur-sm"
           onClick={() => setPreviewDoc(null)}
         >
           <div
@@ -265,14 +265,14 @@ export default function AdminSellerRequests({ tell }: { tell: (msg: string) => v
             aria-modal="true"
             aria-label={`${previewDoc.label} preview`}
             onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white shadow-2xl"
+            className="relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[#E6DEC8] bg-white shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-[#CFE3E0] bg-[#EAF4F2] px-5 py-3.5">
+            <div className="flex items-center justify-between border-b border-[#E6DEC8] bg-[#FFFFFF] px-5 py-3.5">
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#0E8C84]">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#926C15]">
                   {previewDoc.sellerName}
                 </div>
-                <h4 className="!m-0 text-base font-semibold text-[#152423]">
+                <h4 className="!m-0 text-base font-semibold text-[#1C1710]">
                   {previewDoc.label}
                 </h4>
               </div>
@@ -281,7 +281,7 @@ export default function AdminSellerRequests({ tell }: { tell: (msg: string) => v
                   href={previewDoc.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#CFE3E0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0E8C84]"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E6DEC8] bg-white px-3 py-1.5 text-xs font-semibold text-[#926C15]"
                 >
                   New Tab <ExternalLink size={12} />
                 </a>
@@ -289,25 +289,25 @@ export default function AdminSellerRequests({ tell }: { tell: (msg: string) => v
                   type="button"
                   onClick={() => setPreviewDoc(null)}
                   aria-label="Close document preview"
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[#CFE3E0] bg-white text-[#152423] hover:bg-[#E85D4A] hover:text-white"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E6DEC8] bg-white text-[#1C1710] hover:bg-[#DBB42C] hover:text-white"
                 >
                   <X size={15} />
                 </button>
               </div>
             </div>
 
-            <div className="flex-1 overflow-auto bg-[#F7FAFA] p-4">
+            <div className="flex-1 overflow-auto bg-[#FFFFFF] p-4">
               {previewDoc.mimeType === 'application/pdf' ? (
                 <iframe
                   title={previewDoc.label}
                   src={previewDoc.url}
-                  className="h-[70vh] w-full rounded-xl border border-[#CFE3E0] bg-white"
+                  className="h-[70vh] w-full rounded-xl border border-[#E6DEC8] bg-white"
                 />
               ) : (
                 <img
                   src={previewDoc.url}
                   alt={`${previewDoc.sellerName} - ${previewDoc.label}`}
-                  className="mx-auto max-h-[70vh] rounded-xl border border-[#CFE3E0] object-contain"
+                  className="mx-auto max-h-[70vh] rounded-xl border border-[#E6DEC8] object-contain"
                 />
               )}
             </div>

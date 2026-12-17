@@ -37,11 +37,11 @@ export default function VirtualTourModal({
         </button>
 
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF4F2] px-2.5 py-0.5 text-[11px] font-bold text-[#0E8C84]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#FFFFFF] px-2.5 py-0.5 text-[11px] font-bold text-[#926C15]">
             <Eye size={12} /> 360° VIRTUAL TOUR PREVIEW
           </span>
           {property.sample && (
-            <span className="rounded-full bg-[#2B010B] px-2.5 py-0.5 text-[10px] font-semibold text-white">
+            <span className="rounded-full bg-[#926C15] px-2.5 py-0.5 text-[10px] font-semibold text-white">
               Illustrative Sample Tour
             </span>
           )}
@@ -53,7 +53,7 @@ export default function VirtualTourModal({
           {property.area.toLocaleString('en-IN')} sq ft
         </p>
 
-        <div className="relative h-64 overflow-hidden rounded-2xl border border-[#CFE3E0] bg-[#072B29] sm:h-80">
+        <div className="relative h-64 overflow-hidden rounded-2xl border border-[#E6DEC8] bg-[#76550F] sm:h-80">
           <img
             src={property.image}
             alt={`${property.name} ${activeAngle.label}`}
@@ -63,16 +63,16 @@ export default function VirtualTourModal({
               transform: zoomed ? 'scale(1.22)' : 'scale(1.04)',
             }}
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#072B29]/75 via-transparent to-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#634509]/75 via-transparent to-transparent" />
           <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs text-white">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 backdrop-blur-sm">
-              <Compass size={13} className="text-[#0E8C84]" />
+              <Compass size={13} className="text-[#926C15]" />
               {activeAngle.label}
             </span>
             <button
               type="button"
               onClick={() => setZoomed((z) => !z)}
-              className="pointer-events-auto inline-flex items-center gap-1 rounded-full bg-white/90 px-3 py-1 font-semibold text-[#152423] shadow-sm transition hover:bg-[#EAF4F2]"
+              className="pointer-events-auto inline-flex items-center gap-1 rounded-full bg-white/90 px-3 py-1 font-semibold text-[#1C1710] shadow-sm transition hover:bg-[#FFFFFF]"
             >
               <Maximize2 size={12} />
               {zoomed ? 'Reset zoom' : 'Zoom in'}
@@ -89,8 +89,8 @@ export default function VirtualTourModal({
                 onClick={() => setAngleIdx(idx)}
                 className={`inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                   idx === angleIdx
-                    ? 'border-[#0E8C84] bg-[#0E8C84] text-white'
-                    : 'border-[#CFE3E0] bg-[#EAF4F2] text-[#152423] hover:border-[#0E8C84]'
+                    ? 'border-[#926C15] bg-[#926C15] text-white'
+                    : 'border-[#E6DEC8] bg-[#FFFFFF] text-[#1C1710] hover:border-[#926C15]'
                 }`}
               >
                 <RotateCw size={11} />
@@ -103,7 +103,7 @@ export default function VirtualTourModal({
               href={property.virtualTourUrl}
               target="_blank"
               rel="noreferrer"
-              className="text-xs font-semibold text-[#0E8C84] underline-offset-2 hover:text-[#E85D4A] hover:underline"
+              className="text-xs font-semibold text-[#926C15] underline-offset-2 hover:text-[#DBB42C] hover:underline"
             >
               Open tour reference ↗
             </a>

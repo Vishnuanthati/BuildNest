@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="rhGold" x1="10" y1="18" x2="110" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DBB42C"/>
+      <stop offset="55%" stop-color="#926C15"/>
+      <stop offset="100%" stop-color="#76550F"/>
+    </linearGradient>
+  </defs>
+  <!-- Back Dark Obsidian Tower & Roof Outlines -->
+  <path d="M35 55V42L60 28" stroke="#1C1710" stroke-width="5.2" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M72 41L95 53V89" stroke="#1C1710" stroke-width="5.2" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M49 102H112" stroke="#1C1710" stroke-width="5.2" stroke-linecap="square"/>
+  <!-- Golden Front-Right High-Rise Tower -->
+  <path d="M60 51V18L84 31V91" stroke="url(#rhGold)" stroke-width="5.2" stroke-linecap="square" stroke-linejoin="miter"/>
+  <!-- Golden House Roof -->
+  <path d="M14 75L46 51L78 71" stroke="url(#rhGold)" stroke-width="5.2" stroke-linecap="square" stroke-linejoin="miter"/>
+  <!-- Golden Diagonal Swoosh -->
+  <path d="M57 86L113 67" stroke="url(#rhGold)" stroke-width="5.2" stroke-linecap="square"/>
+  <!-- Golden Base, Doorway & Ground Lines -->
+  <path d="M6 94H34V77L50 85V94H114" stroke="url(#rhGold)" stroke-width="5.2" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M6 102H43V84" stroke="url(#rhGold)" stroke-width="5.2" stroke-linecap="square" stroke-linejoin="miter"/>
+</svg>

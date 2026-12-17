@@ -280,7 +280,7 @@ export default function Discovery({
             <SlidersHorizontal size={15} />
             Filter &amp; Match
             {totalActiveFilters > 0 && (
-              <span className="rounded-full bg-[#0E8C84] px-1.5 py-0.5 text-[10px] font-bold text-white">
+              <span className="rounded-full bg-[#926C15] px-1.5 py-0.5 text-[10px] font-bold text-white">
                 {totalActiveFilters}
               </span>
             )}
@@ -336,7 +336,7 @@ export default function Discovery({
         {/* RIGHT COLUMN */}
         <div className="space-y-5 lg:col-span-8">
           {/* Animated Architectural Showcase */}
-          <div className="relative overflow-hidden rounded-3xl border border-[#CFE3E0] bg-[#094A46] text-white shadow-[0_22px_50px_rgba(14,140,132,0.16)]">
+          <div className="relative overflow-hidden rounded-3xl border border-[#E6DEC8] bg-[#926C15] text-white shadow-[0_22px_50px_rgba(146,108,21,0.16)]">
             <div className="relative h-[240px] w-full overflow-hidden sm:h-[285px]">
               <video
                 key={activeShowcase.video}
@@ -351,15 +351,15 @@ export default function Discovery({
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#072B29] via-[#072B29]/45 to-transparent"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#634509] via-[#634509]/45 to-transparent"
               />
               <div className="absolute left-5 right-5 top-5 flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#094A46]/80 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#EAF4F2] backdrop-blur-md">
-                  <Sparkles size={12} className="text-[#E85D4A]" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#926C15]/80 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#FFFFFF] backdrop-blur-md">
+                  <Sparkles size={12} className="text-[#DBB42C]" />
                   {activeShowcase.badge}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-medium text-[#EAF4F2] backdrop-blur-md">
-                  <Play size={11} className="fill-current text-[#E85D4A]" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-medium text-[#FFFFFF] backdrop-blur-md">
+                  <Play size={11} className="fill-current text-[#DBB42C]" />
                   Live Visual Preview
                 </span>
               </div>
@@ -369,7 +369,7 @@ export default function Discovery({
                   <h2 className="!m-0 !text-2xl !font-semibold !tracking-tight text-white sm:!text-[26px]">
                     {activeShowcase.title}
                   </h2>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#CFE3E0] sm:text-sm">
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#E6DEC8] sm:text-sm">
                     {activeShowcase.caption}
                   </p>
                 </div>
@@ -383,8 +383,8 @@ export default function Discovery({
                       aria-label={`Preview ${sc.badge}`}
                       className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
                         idx === showcaseIdx
-                          ? 'bg-[#E85D4A] text-white shadow-sm'
-                          : 'border border-white/25 bg-white/10 text-[#EAF4F2] hover:bg-white/20'
+                          ? 'bg-[#DBB42C] text-white shadow-sm'
+                          : 'border border-white/25 bg-white/10 text-[#FFFFFF] hover:bg-white/20'
                       }`}
                     >
                       0{idx + 1}
@@ -406,20 +406,20 @@ export default function Discovery({
           {(budgetScopeNote || apiError || changedSinceSaved.length > 0) && (
             <div className="space-y-1.5">
               {budgetScopeNote && (
-                <p className="!m-0 rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2 text-xs text-[#0E8C84]">
+                <p className="!m-0 rounded-xl border border-[#E6DEC8] bg-white px-3.5 py-2 text-xs text-[#926C15]">
                   {budgetScopeNote}
                 </p>
               )}
               {apiError && (
                 <p
-                  className="!m-0 rounded-xl border border-[#E85D4A]/40 bg-[#E85D4A]/10 px-3.5 py-2 text-xs font-medium text-[#2B010B]"
+                  className="!m-0 rounded-xl border border-[#DBB42C]/40 bg-[#DBB42C]/10 px-3.5 py-2 text-xs font-medium text-[#1C1710]"
                   role="alert"
                 >
                   {apiError}
                 </p>
               )}
               {changedSinceSaved.length > 0 && (
-                <p className="!m-0 rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2 text-xs text-[#0E8C84]">
+                <p className="!m-0 rounded-xl border border-[#E6DEC8] bg-white px-3.5 py-2 text-xs text-[#926C15]">
                   {changedSinceSaved.length} new or changed matches since saving.
                 </p>
               )}
@@ -461,8 +461,8 @@ export default function Discovery({
           )}
 
           {/* Results Summary Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#48605E]">
-            <p className="!m-0 font-semibold text-[#152423]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B5E48]">
+            <p className="!m-0 font-semibold text-[#1C1710]">
               {displayedItems.length} matching properties
             </p>
             <span>Select 2+ properties to compare side by side</span>
@@ -477,28 +477,28 @@ export default function Discovery({
               {[1, 2, 3, 4].map((n) => (
                 <div
                   key={n}
-                  className="animate-pulse overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white"
+                  className="animate-pulse overflow-hidden rounded-2xl border border-[#E6DEC8] bg-white"
                 >
-                  <div className="h-48 bg-[#CFE3E0]/55" />
+                  <div className="h-48 bg-[#E6DEC8]/55" />
                   <div className="space-y-3 p-4">
-                    <div className="h-3 w-1/2 rounded bg-[#CFE3E0]/70" />
-                    <div className="h-5 w-3/4 rounded bg-[#CFE3E0]/75" />
-                    <div className="h-3 w-full rounded bg-[#EAF4F2]" />
-                    <div className="h-8 w-full rounded-lg bg-[#EAF4F2]" />
+                    <div className="h-3 w-1/2 rounded bg-[#E6DEC8]/70" />
+                    <div className="h-5 w-3/4 rounded bg-[#E6DEC8]/75" />
+                    <div className="h-3 w-full rounded bg-[#FFFFFF]" />
+                    <div className="h-8 w-full rounded-lg bg-[#FFFFFF]" />
                   </div>
                 </div>
               ))}
             </div>
           ) : displayedItems.length === 0 ? (
             /* Empty State */
-            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#CFE3E0] bg-white px-6 py-12 text-center shadow-xs">
-              <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF4F2] text-[#0E8C84]">
+            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#E6DEC8] bg-white px-6 py-12 text-center shadow-xs">
+              <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFFFFF] text-[#926C15]">
                 <SearchX size={24} />
               </span>
-              <h3 className="!m-0 text-lg font-semibold text-[#152423]">
+              <h3 className="!m-0 text-lg font-semibold text-[#1C1710]">
                 No properties match your selected filters. Try adjusting your preferences.
               </h3>
-              <p className="mt-1.5 max-w-md text-xs text-[#48605E]">
+              <p className="mt-1.5 max-w-md text-xs text-[#6B5E48]">
                 Try widening your budget range, clearing a strict document or environmental condition,
                 or resetting all filters.
               </p>
@@ -569,14 +569,14 @@ export default function Discovery({
                   : 'Live Verified Catalogue'}
               </span>
               {detailProperty.verifiedSeller && (
-                <span className="inline-flex items-center rounded-full bg-[#0E8C84] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                <span className="inline-flex items-center rounded-full bg-[#926C15] px-2.5 py-0.5 text-[11px] font-semibold text-white">
                   {detailProperty.verifiedSellerSource === 'admin-approved'
                     ? 'Admin-Approved Seller'
                     : 'Sample Verified Seller'}
                 </span>
               )}
               {detailProperty.negotiable && (
-                <span className="inline-flex items-center rounded-full bg-[#2B010B] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                <span className="inline-flex items-center rounded-full bg-[#926C15] px-2.5 py-0.5 text-[11px] font-semibold text-white">
                   Price Negotiable
                 </span>
               )}
@@ -632,33 +632,33 @@ export default function Discovery({
             </p>
 
             {/* Legal, Verification & Environmental Transparency Box */}
-            <div className="my-3 grid grid-cols-1 gap-2 rounded-xl border border-[#CFE3E0] bg-[#EAF4F2]/60 p-3 text-xs sm:grid-cols-2">
+            <div className="my-3 grid grid-cols-1 gap-2 rounded-xl border border-[#E6DEC8] bg-[#FFFFFF]/60 p-3 text-xs sm:grid-cols-2">
               <div>
                 <strong>Legal &amp; Verification</strong>
-                <p className="!my-1 text-[#48605E]">
+                <p className="!my-1 text-[#6B5E48]">
                   Approval: {detailProperty.approvalAuthority} · RERA:{' '}
                   {detailProperty.reraRegistered ? 'Registered' : 'Not Listed'}
                 </p>
-                <p className="!my-1 text-[#48605E]">
+                <p className="!my-1 text-[#6B5E48]">
                   Building Permit: {detailProperty.buildingPermitStatus} · Encumbrance:{' '}
                   {detailProperty.encumbranceStatus}
                 </p>
-                <p className="!my-1 text-[#48605E]">
+                <p className="!my-1 text-[#6B5E48]">
                   Litigation: {detailProperty.litigationStatus} · Loan:{' '}
                   {detailProperty.loanAvailable ? 'Available' : 'Check with lender'}
                 </p>
               </div>
               <div>
                 <strong>Environment &amp; Connectivity</strong>
-                <p className="!my-1 text-[#48605E]">
+                <p className="!my-1 text-[#6B5E48]">
                   Flood Risk: {detailProperty.floodRisk} · Noise: {detailProperty.noiseLevel} · Air:{' '}
                   {detailProperty.airQuality}
                 </p>
-                <p className="!my-1 text-[#48605E]">
+                <p className="!my-1 text-[#6B5E48]">
                   Lighting: {detailProperty.naturalLighting} · Ventilation:{' '}
                   {detailProperty.ventilation}
                 </p>
-                <p className="!my-1 text-[#48605E]">
+                <p className="!my-1 text-[#6B5E48]">
                   Metro: {detailProperty.distanceMetroKm ?? 'Unknown'} km · Airport:{' '}
                   {detailProperty.distanceAirportKm ?? 'Unknown'} km
                 </p>

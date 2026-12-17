@@ -493,13 +493,13 @@ export default function AuthPanel({
     <div className="auth-content">
       <div className="mb-5 flex items-center justify-between gap-2">
         <BrandWordmark compact />
-        <span className="shrink-0 rounded-full border border-[#cfe3e0] bg-[#eaf4f2] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0e8c84]">
+        <span className="shrink-0 rounded-full border border-[#E6DEC8] bg-[#FFFFFF] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#926C15]">
           Account Sign In
         </span>
       </div>
 
       {promptNote && (
-        <p className="mb-4 rounded-xl border border-[#cfe3e0] bg-[#eaf4f2] px-3.5 py-2.5 text-xs font-medium text-[#152423]">
+        <p className="mb-4 rounded-xl border border-[#E6DEC8] bg-[#FFFFFF] px-3.5 py-2.5 text-xs font-medium text-[#1C1710]">
           {promptNote}
         </p>
       )}
@@ -532,7 +532,7 @@ export default function AuthPanel({
       <div
         role="tablist"
         aria-label="Select sign in role"
-        className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-[#cfe3e0] bg-[#eaf4f2] p-1"
+        className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-[#E6DEC8] bg-[#FFFFFF] p-1"
       >
         <button
           type="button"
@@ -540,8 +540,8 @@ export default function AuthPanel({
           aria-selected={role === 'buyer'}
           onClick={() => handleRoleChange('buyer')}
           className={`rounded-lg py-2.5 text-xs font-semibold transition ${role === 'buyer'
-              ? 'bg-[#0e8c84] text-white shadow-xs'
-              : 'text-[#152423] hover:text-[#0e8c84]'
+              ? 'bg-[#926C15] text-white shadow-xs'
+              : 'text-[#1C1710] hover:text-[#926C15]'
             }`}
         >
           User
@@ -552,8 +552,8 @@ export default function AuthPanel({
           aria-selected={role === 'seller'}
           onClick={() => handleRoleChange('seller')}
           className={`rounded-lg py-2.5 text-xs font-semibold transition ${role === 'seller'
-              ? 'bg-[#0e8c84] text-white shadow-xs'
-              : 'text-[#152423] hover:text-[#0e8c84]'
+              ? 'bg-[#926C15] text-white shadow-xs'
+              : 'text-[#1C1710] hover:text-[#926C15]'
             }`}
         >
           Seller
@@ -564,8 +564,8 @@ export default function AuthPanel({
           aria-selected={role === 'admin'}
           onClick={() => handleRoleChange('admin')}
           className={`rounded-lg py-2.5 text-xs font-semibold transition ${role === 'admin'
-              ? 'bg-[#2b010b] text-white shadow-xs'
-              : 'text-[#152423] hover:text-[#2b010b]'
+              ? 'bg-[#926C15] text-white shadow-xs'
+              : 'text-[#1C1710] hover:text-[#1C1710]'
             }`}
         >
           Admin
@@ -578,12 +578,12 @@ export default function AuthPanel({
             <div className="space-y-3">
               <div
                 role="status"
-                className="flex items-start gap-2.5 rounded-xl border border-[#0e8c84]/35 bg-[#eaf4f2] px-3.5 py-3 text-xs font-medium text-[#152423]"
+                className="flex items-start gap-2.5 rounded-xl border border-[#926C15]/35 bg-[#FFFFFF] px-3.5 py-3 text-xs font-medium text-[#1C1710]"
               >
-                <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#0e8c84]" />
+                <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#926C15]" />
                 <div>
                   <p className="!m-0 leading-relaxed">{notice || RECOVERY_SUCCESS_MESSAGE}</p>
-                  <p className="!m-0 mt-1.5 text-[11px] text-[#48605e]">
+                  <p className="!m-0 mt-1.5 text-[11px] text-[#6B5E48]">
                     Email address: <strong>{recoverySentEmail}</strong>
                   </p>
                 </div>
@@ -686,9 +686,9 @@ export default function AuthPanel({
             {notice && (
               <div
                 role="status"
-                className="flex items-start gap-2 rounded-xl border border-[#0e8c84]/35 bg-[#eaf4f2] px-3.5 py-2.5 text-xs font-medium text-[#152423]"
+                className="flex items-start gap-2 rounded-xl border border-[#926C15]/35 bg-[#FFFFFF] px-3.5 py-2.5 text-xs font-medium text-[#1C1710]"
               >
-                <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#0e8c84]" />
+                <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#926C15]" />
                 <span>{notice}</span>
               </div>
             )}
@@ -722,7 +722,7 @@ export default function AuthPanel({
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#48605E] hover:text-[#0E8C84]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B5E48] hover:text-[#926C15]"
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -807,7 +807,7 @@ export default function AuthPanel({
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#48605E] hover:text-[#0E8C84]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B5E48] hover:text-[#926C15]"
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -816,9 +816,9 @@ export default function AuthPanel({
             {notice && (
               <div
                 role="status"
-                className="mb-3 flex items-start gap-2 rounded-xl border border-[#0e8c84]/35 bg-[#eaf4f2] px-3.5 py-2.5 text-xs font-medium text-[#152423]"
+                className="mb-3 flex items-start gap-2 rounded-xl border border-[#926C15]/35 bg-[#FFFFFF] px-3.5 py-2.5 text-xs font-medium text-[#1C1710]"
               >
-                <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#0e8c84]" />
+                <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#926C15]" />
                 <span>{notice}</span>
               </div>
             )}
@@ -832,7 +832,7 @@ export default function AuthPanel({
                 type="button"
                 disabled={busy}
                 onClick={handleResendConfirmation}
-                className="mb-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#cfe3e0] bg-[#eaf4f2] px-3.5 py-2 text-xs font-semibold text-[#0e8c84] transition hover:border-[#0e8c84] disabled:opacity-60"
+                className="mb-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#E6DEC8] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#926C15] transition hover:border-[#926C15] disabled:opacity-60"
               >
                 <MailCheck size={14} />
                 Resend confirmation email to {pendingVerificationEmail}

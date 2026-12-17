@@ -26,20 +26,20 @@ export default function FooterSection({
   }
 
   return (
-    <footer className="bn-footer relative overflow-hidden bg-[#094A46] text-[#EAF4F2]">
+    <footer className="bn-footer relative overflow-hidden bg-[#926C15] text-[#FFFFFF]">
       {/* Subtle Architectural Blueprint Grid Pattern */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.09]">
         <svg viewBox="0 0 1440 400" className="h-full w-full" preserveAspectRatio="xMidYMax slice">
           <defs>
             <pattern id="bn-footer-grid" width="48" height="48" patternUnits="userSpaceOnUse">
-              <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#CFE3E0" strokeWidth="0.7" />
+              <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#E6DEC8" strokeWidth="0.7" />
             </pattern>
           </defs>
           <rect width="1440" height="400" fill="url(#bn-footer-grid)" />
           <path
             d="M0 370 L80 370 L80 300 L160 300 L160 370 L210 370 L210 240 L320 240 L320 370 L380 370 L380 280 L480 280 L480 215 L610 215 L610 370 L680 370 L680 265 L820 265 L820 370 L890 370 L890 200 L1020 200 L1020 315 L1140 315 L1140 260 L1270 260 L1270 370 L1440 370"
             fill="none"
-            stroke="#EAF4F2"
+            stroke="#FFFFFF"
             strokeWidth="1.2"
           />
         </svg>
@@ -56,14 +56,14 @@ export default function FooterSection({
             >
               <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm">
                 <img
-                  src="/images/buildvista-icon.png"
+                  src="/images/realhouz-icon.svg"
                   alt="RealHouz"
                   className="h-full w-full object-contain"
                 />
               </span>
             </button>
 
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#CFE3E0]">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#E6DEC8]">
               An integrated AI-powered real estate, architectural planning and construction management platform built to take you from property discovery to move-in.
             </p>
 
@@ -80,7 +80,7 @@ export default function FooterSection({
                   target={href.startsWith('http') ? '_blank' : undefined}
                   rel={href.startsWith('http') ? 'noreferrer' : undefined}
                   aria-label={name}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#CFE3E0] transition hover:border-[#E85D4A] hover:bg-[#E85D4A] hover:text-white"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#E6DEC8] transition hover:border-[#DBB42C] hover:bg-[#DBB42C] hover:text-white"
                 >
                   <Icon size={15} />
                 </a>
@@ -90,7 +90,7 @@ export default function FooterSection({
 
           {/* Quick Links */}
           <div className="lg:col-span-2">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#CFE3E0]">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E6DEC8]">
               Quick Links
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
@@ -104,7 +104,7 @@ export default function FooterSection({
                 <li key={link.label}>
                   <button
                     onClick={() => onScrollTo(link.id)}
-                    className="text-left text-[#EAF4F2]/85 transition hover:text-[#E85D4A]"
+                    className="text-left text-[#FFFFFF]/85 transition hover:text-[#DBB42C]"
                   >
                     {link.label}
                   </button>
@@ -115,10 +115,10 @@ export default function FooterSection({
 
           {/* Services */}
           <div className="lg:col-span-3">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#CFE3E0]">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E6DEC8]">
               Services
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#EAF4F2]/85">
+            <ul className="mt-4 space-y-2.5 text-sm text-[#FFFFFF]/85">
               <li>
                 <Link
                   href="/discover"
@@ -128,7 +128,7 @@ export default function FooterSection({
                       onNavigate('/discover');
                     }
                   }}
-                  className="text-[#EAF4F2]/85 transition hover:text-[#E85D4A]"
+                  className="text-[#FFFFFF]/85 transition hover:text-[#DBB42C]"
                 >
                   AI Property Discovery
                 </Link>
@@ -142,7 +142,7 @@ export default function FooterSection({
                       onNavigate('/studio');
                     }
                   }}
-                  className="text-[#EAF4F2]/85 transition hover:text-[#E85D4A]"
+                  className="text-[#FFFFFF]/85 transition hover:text-[#DBB42C]"
                 >
                   2D &amp; 3D Architectural Planning
                 </Link>
@@ -150,7 +150,7 @@ export default function FooterSection({
               <li>
                 <button
                   onClick={() => onScrollTo('whats-new')}
-                  className="text-left text-[#EAF4F2]/85 transition hover:text-[#E85D4A]"
+                  className="text-left text-[#FFFFFF]/85 transition hover:text-[#DBB42C]"
                 >
                   Builder &amp; Material Recommendations
                 </button>
@@ -158,7 +158,7 @@ export default function FooterSection({
               <li>
                 <button
                   onClick={() => onScrollTo('whats-new')}
-                  className="text-left text-[#EAF4F2]/85 transition hover:text-[#E85D4A]"
+                  className="text-left text-[#FFFFFF]/85 transition hover:text-[#DBB42C]"
                 >
                   Labour &amp; Cost Estimation
                 </button>
@@ -166,7 +166,7 @@ export default function FooterSection({
               <li>
                 <button
                   onClick={() => onScrollTo('process')}
-                  className="text-left text-[#EAF4F2]/85 transition hover:text-[#E85D4A]"
+                  className="text-left text-[#FFFFFF]/85 transition hover:text-[#DBB42C]"
                 >
                   Live Construction Tracking
                 </button>
@@ -176,25 +176,25 @@ export default function FooterSection({
 
           {/* Contact Information */}
           <div className="lg:col-span-3">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#CFE3E0]">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E6DEC8]">
               Contact Information
             </h3>
-            <ul className="mt-4 space-y-3 text-sm text-[#EAF4F2]/85">
+            <ul className="mt-4 space-y-3 text-sm text-[#FFFFFF]/85">
               <li className="flex items-start gap-2.5">
-                <MapPin size={16} className="mt-0.5 shrink-0 text-[#E85D4A]" />
+                <MapPin size={16} className="mt-0.5 shrink-0 text-[#DBB42C]" />
                 <span>RealHouz Architectural Studio, Hyderabad, Telangana</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Mail size={16} className="shrink-0 text-[#E85D4A]" />
+                <Mail size={16} className="shrink-0 text-[#DBB42C]" />
                 <a
                   href="mailto:studio@realhouz.in"
-                  className="text-[#EAF4F2]/90 hover:text-[#E85D4A]"
+                  className="text-[#FFFFFF]/90 hover:text-[#DBB42C]"
                 >
                   studio@realhouz.in
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
-                <Phone size={16} className="shrink-0 text-[#E85D4A]" />
+                <Phone size={16} className="shrink-0 text-[#DBB42C]" />
                 <span>Mon–Sat · 9:30 AM – 6:30 PM IST</span>
               </li>
             </ul>
@@ -202,7 +202,7 @@ export default function FooterSection({
         </div>
 
         {/* Bottom Legal & Copyright Bar */}
-        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/15 pt-8 text-xs text-[#CFE3E0] sm:flex-row">
+        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/15 pt-8 text-xs text-[#E6DEC8] sm:flex-row">
           <p className="m-0 text-center sm:text-left">
             © {new Date().getFullYear()} RealHouz. All rights reserved. Preliminary AI concepts and estimates require qualified architect verification.
           </p>
@@ -210,19 +210,19 @@ export default function FooterSection({
           <div className="flex flex-wrap items-center gap-5">
             <button
               onClick={() => onOpenLegal('Privacy Policy')}
-              className="text-[#CFE3E0] transition hover:text-[#E85D4A]"
+              className="text-[#E6DEC8] transition hover:text-[#DBB42C]"
             >
               Privacy Policy
             </button>
             <button
               onClick={() => onOpenLegal('Terms and Conditions')}
-              className="text-[#CFE3E0] transition hover:text-[#E85D4A]"
+              className="text-[#E6DEC8] transition hover:text-[#DBB42C]"
             >
               Terms and Conditions
             </button>
             <button
               onClick={backToTop}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#2B010B] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:border-[#E85D4A] hover:bg-[#E85D4A]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#926C15] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:border-[#DBB42C] hover:bg-[#DBB42C]"
             >
               Top <ArrowUp size={13} />
             </button>

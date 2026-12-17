@@ -42,7 +42,7 @@ import FutureExpansionPlanner from './future-expansion-planner';
 const Building3DView = dynamic(() => import('./building-3d-view'), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[480px] items-center justify-center rounded-2xl border border-[#CFE3E0] bg-[#EAF4F2] text-sm text-[#48605E]">
+    <div className="flex h-[480px] items-center justify-center rounded-2xl border border-[#E6DEC8] bg-[#FFFFFF] text-sm text-[#6B5E48]">
       Preparing interactive 3D studio…
     </div>
   ),
@@ -342,7 +342,7 @@ export default function CreateProjectStudio({
   return (
     <section className="section page-section space-y-8">
       {/* Studio Animated Hero Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-[#CFE3E0] bg-[#094A46] p-7 text-white shadow-[0_22px_55px_rgba(14,140,132,0.18)] sm:p-9">
+      <div className="relative overflow-hidden rounded-3xl border border-[#E6DEC8] bg-[#926C15] p-7 text-white shadow-[0_22px_55px_rgba(146,108,21,0.18)] sm:p-9">
         <video
           src="/videos/hero-structure.mp4"
           poster="/images/home/construction-project.jpg"
@@ -355,7 +355,7 @@ export default function CreateProjectStudio({
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#072B29]/95 via-[#094A46]/85 to-[#094A46]/65"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#634509]/95 via-[#76550F]/85 to-[#926C15]/65"
         />
 
         <div className="relative z-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
@@ -369,17 +369,17 @@ export default function CreateProjectStudio({
               Back to Projects
             </button>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E85D4A] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DBB42C] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white">
                 <Sparkles size={12} /> AI Building Design Studio
               </span>
-              <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#CFE3E0]">
+              <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#E6DEC8]">
                 2D Plan + Synchronized 3D + Cost &amp; Schedule
               </span>
             </div>
             <h1 className="mt-3 !text-3xl !font-semibold !tracking-tight text-white sm:!text-4xl">
               Create Your Project
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#CFE3E0]">
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#E6DEC8]">
               Upload your plot photo or blueprint, describe your ideal home or commercial space, generate synchronized 2D/3D concepts, customize via AI commands, and inspect dynamic INR cost &amp; 13-phase timelines.
             </p>
           </div>
@@ -391,7 +391,7 @@ export default function CreateProjectStudio({
                 onClick={() => setStudioTab('design')}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
                   studioTab === 'design'
-                    ? 'bg-white text-[#094A46]'
+                    ? 'bg-white text-[#1C1710]'
                     : 'border border-white/25 bg-white/10 text-white hover:bg-white/20'
                 }`}
               >
@@ -402,7 +402,7 @@ export default function CreateProjectStudio({
                 onClick={() => setStudioTab('estimation')}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
                   studioTab === 'estimation'
-                    ? 'bg-white text-[#094A46]'
+                    ? 'bg-white text-[#1C1710]'
                     : 'border border-white/25 bg-white/10 text-white hover:bg-white/20'
                 }`}
               >
@@ -413,7 +413,7 @@ export default function CreateProjectStudio({
                 onClick={() => setStudioTab('expansion')}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
                   studioTab === 'expansion'
-                    ? 'bg-white text-[#094A46]'
+                    ? 'bg-white text-[#1C1710]'
                     : 'border border-white/25 bg-white/10 text-white hover:bg-white/20'
                 }`}
               >
@@ -427,15 +427,15 @@ export default function CreateProjectStudio({
       {/* Step 1: Plot Information, Image Upload & User Requirements Form */}
       <form
         onSubmit={handleGenerateDesign}
-        className="grid grid-cols-1 gap-6 rounded-3xl border border-[#CFE3E0] bg-white p-6 shadow-sm lg:grid-cols-12"
+        className="grid grid-cols-1 gap-6 rounded-3xl border border-[#E6DEC8] bg-white p-6 shadow-sm lg:grid-cols-12"
       >
         {/* Left: Plot Info & Uploads */}
         <div className="space-y-4 lg:col-span-6">
-          <div className="border-b border-[#CFE3E0] pb-3">
-            <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0E8C84]">
+          <div className="border-b border-[#E6DEC8] pb-3">
+            <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#926C15]">
               Step 1 · Plot Information &amp; Image Upload
             </span>
-            <h2 className="mt-1 !text-xl font-semibold text-[#152423]">
+            <h2 className="mt-1 !text-xl font-semibold text-[#1C1710]">
               Plot Specs, Photo &amp; Blueprint
             </h2>
           </div>
@@ -593,8 +593,8 @@ export default function CreateProjectStudio({
 
           {/* Plot Photo & Blueprint Uploads with Preview, Replace, Remove */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-[#CFE3E0] bg-[#EAF4F2]/45 p-3.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#152423]">
+            <div className="rounded-2xl border border-[#E6DEC8] bg-[#FFFFFF]/45 p-3.5">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#1C1710]">
                 <span>Plot Photo / Land Image</span>
                 {plotPhotoUrl && (
                   <button
@@ -617,7 +617,7 @@ export default function CreateProjectStudio({
                     alt="Uploaded plot preview"
                     className="h-28 w-full rounded-xl object-cover"
                   />
-                  <label className="!mb-0 inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-[#0E8C84] hover:underline">
+                  <label className="!mb-0 inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-[#926C15] hover:underline">
                     <RefreshCw size={12} /> Replace photo
                     <input
                       type="file"
@@ -628,8 +628,8 @@ export default function CreateProjectStudio({
                   </label>
                 </div>
               ) : (
-                <label className="!mb-0 mt-2 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#0E8C84]/50 bg-white px-3 py-5 text-center text-xs text-[#48605E] hover:border-[#0E8C84]">
-                  <Upload size={18} className="mb-1 text-[#0E8C84]" />
+                <label className="!mb-0 mt-2 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#926C15]/50 bg-white px-3 py-5 text-center text-xs text-[#6B5E48] hover:border-[#926C15]">
+                  <Upload size={18} className="mb-1 text-[#926C15]" />
                   <span>{analyzingImage ? 'Analyzing plot image…' : 'Upload plot photo (PNG/JPG)'}</span>
                   <input
                     type="file"
@@ -641,8 +641,8 @@ export default function CreateProjectStudio({
               )}
             </div>
 
-            <div className="rounded-2xl border border-[#CFE3E0] bg-[#EAF4F2]/45 p-3.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#152423]">
+            <div className="rounded-2xl border border-[#E6DEC8] bg-[#FFFFFF]/45 p-3.5">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#1C1710]">
                 <span>Existing Layout / Blueprint (Optional)</span>
                 {brief.layoutImageName && (
                   <button
@@ -666,11 +666,11 @@ export default function CreateProjectStudio({
                       className="h-28 w-full rounded-xl object-cover"
                     />
                   ) : (
-                    <div className="flex h-28 items-center justify-center rounded-xl bg-white px-3 text-center text-xs font-medium text-[#0E8C84]">
+                    <div className="flex h-28 items-center justify-center rounded-xl bg-white px-3 text-center text-xs font-medium text-[#926C15]">
                       {brief.layoutImageName}
                     </div>
                   )}
-                  <label className="!mb-0 inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-[#0E8C84] hover:underline">
+                  <label className="!mb-0 inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-[#926C15] hover:underline">
                     <RefreshCw size={12} /> Replace layout
                     <input
                       type="file"
@@ -681,8 +681,8 @@ export default function CreateProjectStudio({
                   </label>
                 </div>
               ) : (
-                <label className="!mb-0 mt-2 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#0E8C84]/50 bg-white px-3 py-5 text-center text-xs text-[#48605E] hover:border-[#0E8C84]">
-                  <Upload size={18} className="mb-1 text-[#0E8C84]" />
+                <label className="!mb-0 mt-2 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#926C15]/50 bg-white px-3 py-5 text-center text-xs text-[#6B5E48] hover:border-[#926C15]">
+                  <Upload size={18} className="mb-1 text-[#926C15]" />
                   <span>Upload existing layout / PDF</span>
                   <input
                     type="file"
@@ -696,11 +696,11 @@ export default function CreateProjectStudio({
           </div>
 
           {plotAnalysis && (
-            <div className="rounded-2xl border border-[#0E8C84]/35 bg-[#EAF4F2] p-4 text-xs text-[#152423]">
-              <div className="flex items-center gap-1.5 font-semibold text-[#0E8C84]">
+            <div className="rounded-2xl border border-[#926C15]/35 bg-[#FFFFFF] p-4 text-xs text-[#1C1710]">
+              <div className="flex items-center gap-1.5 font-semibold text-[#926C15]">
                 <Eye size={14} /> AI Plot Photo Observation ({plotAnalysis.source})
               </div>
-              <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[#384F4D]">
+              <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[#4F4535]">
                 {plotAnalysis.observations.map((obs) => (
                   <li key={obs}>{obs}</li>
                 ))}
@@ -712,7 +712,7 @@ export default function CreateProjectStudio({
             </div>
           )}
 
-          <label className="check-label !mb-0 rounded-xl border border-[#CFE3E0] bg-[#EAF4F2]/55 p-3 text-xs">
+          <label className="check-label !mb-0 rounded-xl border border-[#E6DEC8] bg-[#FFFFFF]/55 p-3 text-xs">
             <input
               type="checkbox"
               checked={brief.plotDimensionsConfirmed}
@@ -727,11 +727,11 @@ export default function CreateProjectStudio({
         {/* Right: User Requirements & Natural Language Prompt */}
         <div className="flex flex-col justify-between space-y-4 lg:col-span-6">
           <div className="space-y-4">
-            <div className="border-b border-[#CFE3E0] pb-3">
-              <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0E8C84]">
+            <div className="border-b border-[#E6DEC8] pb-3">
+              <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#926C15]">
                 Step 2 · Requirements &amp; AI Prompt
               </span>
-              <h2 className="mt-1 !text-xl font-semibold text-[#152423]">
+              <h2 className="mt-1 !text-xl font-semibold text-[#1C1710]">
                 Rooms, Style, Vastu &amp; Custom Needs
               </h2>
             </div>
@@ -796,8 +796,8 @@ export default function CreateProjectStudio({
                   key={key}
                   className={`check-label !mb-0 rounded-xl border px-3 py-2 text-xs font-medium ${
                     brief[key]
-                      ? 'border-[#0E8C84] bg-[#EAF4F2] text-[#0E8C84]'
-                      : 'border-[#CFE3E0] bg-white text-[#48605E]'
+                      ? 'border-[#926C15] bg-[#FFFFFF] text-[#926C15]'
+                      : 'border-[#E6DEC8] bg-white text-[#6B5E48]'
                   }`}
                 >
                   <input
@@ -861,7 +861,7 @@ export default function CreateProjectStudio({
           <button
             type="submit"
             disabled={generating}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0E8C84] px-6 py-4 text-sm font-semibold text-white shadow-md transition hover:bg-[#E85D4A]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#926C15] px-6 py-4 text-sm font-semibold text-white shadow-md transition hover:bg-[#DBB42C]"
           >
             <Wand2 size={17} />
             {generating ? 'Generating 2D & 3D Building Design…' : 'Generate My Building Design'}
@@ -871,9 +871,9 @@ export default function CreateProjectStudio({
 
       {/* Skeleton Loading State during AI Generation */}
       {generating && (
-        <div className="grid animate-pulse grid-cols-1 gap-5 rounded-3xl border border-[#CFE3E0] bg-white p-6 lg:grid-cols-2">
-          <div className="h-[420px] rounded-2xl bg-[#EAF4F2]" />
-          <div className="h-[420px] rounded-2xl bg-[#EAF4F2]" />
+        <div className="grid animate-pulse grid-cols-1 gap-5 rounded-3xl border border-[#E6DEC8] bg-white p-6 lg:grid-cols-2">
+          <div className="h-[420px] rounded-2xl bg-[#FFFFFF]" />
+          <div className="h-[420px] rounded-2xl bg-[#FFFFFF]" />
         </div>
       )}
 
@@ -881,15 +881,15 @@ export default function CreateProjectStudio({
       {activePlan && !generating && (
         <>
           {/* Design Toolbar with ALL Required Action Buttons */}
-          <div className="rounded-3xl border border-[#CFE3E0] bg-white p-5 shadow-sm">
-            <div className="flex flex-col justify-between gap-4 border-b border-[#CFE3E0] pb-4 lg:flex-row lg:items-center">
+          <div className="rounded-3xl border border-[#E6DEC8] bg-white p-5 shadow-sm">
+            <div className="flex flex-col justify-between gap-4 border-b border-[#E6DEC8] pb-4 lg:flex-row lg:items-center">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-[#EAF4F2] px-3 py-1 text-[11px] font-bold text-[#0E8C84]">
+                  <span className="rounded-full bg-[#FFFFFF] px-3 py-1 text-[11px] font-bold text-[#926C15]">
                     {activePlan.versionLabel}
                   </span>
                   {activePlan.finalized && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#0E8C84] px-3 py-1 text-[11px] font-bold text-white">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#926C15] px-3 py-1 text-[11px] font-bold text-white">
                       <CheckCircle2 size={12} /> Finalized Design
                     </span>
                   )}
@@ -899,7 +899,7 @@ export default function CreateProjectStudio({
                     </span>
                   )}
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-[#384F4D]">{activePlan.summary}</p>
+                <p className="mt-2 text-xs leading-relaxed text-[#4F4535]">{activePlan.summary}</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -908,8 +908,8 @@ export default function CreateProjectStudio({
                   onClick={() => setEditDrawerOpen((v) => !v)}
                   className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                     editDrawerOpen
-                      ? 'bg-[#E85D4A] text-white'
-                      : 'border border-[#CFE3E0] bg-[#EAF4F2] text-[#152423] hover:border-[#0E8C84]'
+                      ? 'bg-[#DBB42C] text-white'
+                      : 'border border-[#E6DEC8] bg-[#FFFFFF] text-[#1C1710] hover:border-[#926C15]'
                   }`}
                 >
                   <Paintbrush size={14} /> Edit Design
@@ -917,14 +917,14 @@ export default function CreateProjectStudio({
                 <button
                   type="button"
                   onClick={handleApplyChanges}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#0E8C84] bg-white px-3.5 py-2 text-xs font-semibold text-[#0E8C84] hover:bg-[#EAF4F2]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#926C15] bg-white px-3.5 py-2 text-xs font-semibold text-[#926C15] hover:bg-[#FFFFFF]"
                 >
                   Apply Changes
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleGenerateDesign()}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2 text-xs font-semibold text-[#152423] hover:border-[#0E8C84]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6DEC8] bg-white px-3.5 py-2 text-xs font-semibold text-[#1C1710] hover:border-[#926C15]"
                 >
                   <RefreshCw size={13} /> Regenerate Design
                 </button>
@@ -932,7 +932,7 @@ export default function CreateProjectStudio({
                   type="button"
                   disabled={historyIdx <= 0}
                   onClick={handleUndo}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[#CFE3E0] bg-white px-3 py-2 text-xs font-semibold text-[#152423]"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#E6DEC8] bg-white px-3 py-2 text-xs font-semibold text-[#1C1710]"
                 >
                   <Undo2 size={13} /> Undo
                 </button>
@@ -940,14 +940,14 @@ export default function CreateProjectStudio({
                   type="button"
                   disabled={historyIdx >= history.length - 1}
                   onClick={handleRedo}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[#CFE3E0] bg-white px-3 py-2 text-xs font-semibold text-[#152423]"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#E6DEC8] bg-white px-3 py-2 text-xs font-semibold text-[#1C1710]"
                 >
                   <Redo2 size={13} /> Redo
                 </button>
                 <button
                   type="button"
                   onClick={handleResetDesign}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[#CFE3E0] bg-white px-3 py-2 text-xs font-semibold text-[#152423]"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#E6DEC8] bg-white px-3 py-2 text-xs font-semibold text-[#1C1710]"
                 >
                   <RotateCcw size={13} /> Reset Design
                 </button>
@@ -957,8 +957,8 @@ export default function CreateProjectStudio({
                   onClick={() => setComparePrevious((c) => !c)}
                   className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold ${
                     comparePrevious
-                      ? 'border-[#0E8C84] bg-[#0E8C84] text-white'
-                      : 'border-[#CFE3E0] bg-white text-[#152423]'
+                      ? 'border-[#926C15] bg-[#926C15] text-white'
+                      : 'border-[#E6DEC8] bg-white text-[#1C1710]'
                   }`}
                 >
                   Compare Previous Design
@@ -966,21 +966,21 @@ export default function CreateProjectStudio({
                 <button
                   type="button"
                   onClick={() => void persistDesign(false)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2 text-xs font-semibold text-[#0E8C84] hover:border-[#0E8C84]"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#E6DEC8] bg-white px-3.5 py-2 text-xs font-semibold text-[#926C15] hover:border-[#926C15]"
                 >
                   <BookmarkCheck size={14} /> Save Design
                 </button>
                 <button
                   type="button"
                   onClick={handleDownloadDesign}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2 text-xs font-semibold text-[#152423] hover:border-[#0E8C84]"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#E6DEC8] bg-white px-3.5 py-2 text-xs font-semibold text-[#1C1710] hover:border-[#926C15]"
                 >
                   <Download size={14} /> Download Design
                 </button>
                 <button
                   type="button"
                   onClick={() => void persistDesign(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0E8C84] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#E85D4A]"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#926C15] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#DBB42C]"
                 >
                   <FileCheck2 size={14} /> Finalize Design
                 </button>
@@ -1007,7 +1007,7 @@ export default function CreateProjectStudio({
                   type="button"
                   disabled={editingAi || !nlCommand.trim()}
                   onClick={() => void handleNaturalLanguageEdit(nlCommand)}
-                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#2B010B] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#E85D4A]"
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#926C15] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#DBB42C]"
                 >
                   <Send size={14} />
                   {editingAi ? 'Applying AI Edit…' : 'Apply AI Command'}
@@ -1019,7 +1019,7 @@ export default function CreateProjectStudio({
                     key={cmd}
                     type="button"
                     onClick={() => void handleNaturalLanguageEdit(cmd)}
-                    className="rounded-full border border-[#CFE3E0] bg-[#EAF4F2]/70 px-3 py-1 text-[11px] font-medium text-[#152423] transition hover:border-[#0E8C84] hover:bg-[#0E8C84] hover:text-white"
+                    className="rounded-full border border-[#E6DEC8] bg-[#FFFFFF]/70 px-3 py-1 text-[11px] font-medium text-[#1C1710] transition hover:border-[#926C15] hover:bg-[#926C15] hover:text-white"
                   >
                     {cmd}
                   </button>
@@ -1029,7 +1029,7 @@ export default function CreateProjectStudio({
 
             {/* Interactive Customization Drawer (All 16 Customizable Dimensions) */}
             {editDrawerOpen && (
-              <div className="mt-5 grid grid-cols-1 gap-4 rounded-2xl border border-[#CFE3E0] bg-[#EAF4F2]/55 p-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-5 grid grid-cols-1 gap-4 rounded-2xl border border-[#E6DEC8] bg-[#FFFFFF]/55 p-5 sm:grid-cols-2 lg:grid-cols-4">
                 <label className="!mb-0 text-xs">
                   Exterior Colour
                   <select
@@ -1041,7 +1041,7 @@ export default function CreateProjectStudio({
                       })
                     }
                   >
-                    <option value="#F7F9F8">Crisp White</option>
+                    <option value="#FFFFFF">Crisp White</option>
                     <option value="#F5EFE2">Warm Cream</option>
                     <option value="#EFE1D6">Sandstone Clay</option>
                     <option value="#DDE3E4">Architectural Stone Grey</option>
@@ -1060,10 +1060,10 @@ export default function CreateProjectStudio({
                       })
                     }
                   >
-                    <option value="#0E8C84">Ocean Teal</option>
+                    <option value="#926C15">Ocean Teal</option>
                     <option value="#7A543E">Walnut Brown</option>
                     <option value="#C65D45">Terracotta</option>
-                    <option value="#2E4341">Charcoal Slate</option>
+                    <option value="#3B301C">Charcoal Slate</option>
                   </select>
                 </label>
 
@@ -1083,7 +1083,7 @@ export default function CreateProjectStudio({
                   >
                     <option value="#FFFFFF">Pure Chalk White</option>
                     <option value="#FAF6EE">Ivory Cream</option>
-                    <option value="#F4FAF9">Sea Mist</option>
+                    <option value="#FFFFFF">Sea Mist</option>
                     <option value="#F4F8F5">Sage Whisper</option>
                   </select>
                 </label>
@@ -1237,7 +1237,7 @@ export default function CreateProjectStudio({
                   </select>
                 </label>
 
-                <label className="check-label !mb-0 self-end rounded-xl border border-[#CFE3E0] bg-white px-3 py-2 text-xs">
+                <label className="check-label !mb-0 self-end rounded-xl border border-[#E6DEC8] bg-white px-3 py-2 text-xs">
                   <input
                     type="checkbox"
                     checked={activePlan.features.balconyFloors.length > 0}
@@ -1253,10 +1253,10 @@ export default function CreateProjectStudio({
 
                 {/* Selected Room Width / Depth / Position Editor */}
                 {selectedRoom ? (
-                  <div className="sm:col-span-2 lg:col-span-4 grid grid-cols-1 gap-3 rounded-xl border border-[#0E8C84]/35 bg-white p-3.5 sm:grid-cols-4">
+                  <div className="sm:col-span-2 lg:col-span-4 grid grid-cols-1 gap-3 rounded-xl border border-[#926C15]/35 bg-white p-3.5 sm:grid-cols-4">
                     <div className="text-xs">
-                      <span className="font-bold text-[#0E8C84]">Selected Room</span>
-                      <div className="mt-1 font-semibold text-[#152423]">{selectedRoom.label}</div>
+                      <span className="font-bold text-[#926C15]">Selected Room</span>
+                      <div className="mt-1 font-semibold text-[#1C1710]">{selectedRoom.label}</div>
                     </div>
                     <label className="!mb-0 text-xs">
                       Room Width (ft)
@@ -1320,7 +1320,7 @@ export default function CreateProjectStudio({
                     </label>
                   </div>
                 ) : (
-                  <p className="sm:col-span-2 lg:col-span-4 !m-0 text-xs text-[#48605E]">
+                  <p className="sm:col-span-2 lg:col-span-4 !m-0 text-xs text-[#6B5E48]">
                     Tip: Click any room in the 2D Floor Plan below to adjust its width, depth, or position.
                   </p>
                 )}
@@ -1332,7 +1332,7 @@ export default function CreateProjectStudio({
           {studioTab === 'design' && (
             <div className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex rounded-xl border border-[#CFE3E0] bg-white p-1">
+                <div className="inline-flex rounded-xl border border-[#E6DEC8] bg-white p-1">
                   {(
                     [
                       ['split', 'Synchronized 2D + 3D'],
@@ -1345,7 +1345,7 @@ export default function CreateProjectStudio({
                       type="button"
                       onClick={() => setViewMode(key)}
                       className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
-                        viewMode === key ? 'bg-[#0E8C84] text-white' : 'text-[#152423]'
+                        viewMode === key ? 'bg-[#926C15] text-white' : 'text-[#1C1710]'
                       }`}
                     >
                       {label}
@@ -1354,7 +1354,7 @@ export default function CreateProjectStudio({
                 </div>
 
                 {activePlan.aiNotes.length > 0 && (
-                  <div className="text-xs text-[#384F4D]">
+                  <div className="text-xs text-[#4F4535]">
                     <strong>AI Design Note:</strong> {activePlan.aiNotes[0]}
                   </div>
                 )}
@@ -1385,8 +1385,8 @@ export default function CreateProjectStudio({
 
               {/* Design Version History */}
               {history.length > 0 && (
-                <div className="rounded-2xl border border-[#CFE3E0] bg-white p-4">
-                  <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0E8C84]">
+                <div className="rounded-2xl border border-[#E6DEC8] bg-white p-4">
+                  <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#926C15]">
                     <History size={14} /> Design Version History ({history.length})
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -1401,8 +1401,8 @@ export default function CreateProjectStudio({
                         }}
                         className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
                           idx === historyIdx && !draftPlan
-                            ? 'border-[#0E8C84] bg-[#0E8C84] text-white'
-                            : 'border-[#CFE3E0] bg-[#EAF4F2]/60 text-[#152423] hover:border-[#0E8C84]'
+                            ? 'border-[#926C15] bg-[#926C15] text-white'
+                            : 'border-[#E6DEC8] bg-[#FFFFFF]/60 text-[#1C1710] hover:border-[#926C15]'
                         }`}
                       >
                         {ver.versionLabel}

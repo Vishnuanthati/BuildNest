@@ -29,7 +29,7 @@ class StudioWebGLErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex h-[420px] items-center justify-center rounded-2xl border border-[#CFE3E0] bg-[#EAF4F2] p-6 text-center text-sm text-[#152423]">
+        <div className="flex h-[420px] items-center justify-center rounded-2xl border border-[#E6DEC8] bg-[#FFFFFF] p-6 text-center text-sm text-[#1C1710]">
           3D hardware preview is unavailable on this browser. Switch to the synchronized 2D Floor Plan view.
         </div>
       );
@@ -470,10 +470,10 @@ export default function Building3DView({
   return (
     <div
       ref={wrapperRef}
-      className="flex flex-col overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white shadow-sm"
+      className="flex flex-col overflow-hidden rounded-2xl border border-[#E6DEC8] bg-white shadow-sm"
     >
       {/* Interactive 3D Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#CFE3E0] bg-[#EAF4F2]/65 px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6DEC8] bg-[#FFFFFF]/65 px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -488,8 +488,8 @@ export default function Building3DView({
               onClick={() => setMode(key)}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 mode === key
-                  ? 'bg-[#0E8C84] text-white shadow-xs'
-                  : 'border border-[#CFE3E0] bg-white text-[#152423] hover:border-[#0E8C84]'
+                  ? 'bg-[#926C15] text-white shadow-xs'
+                  : 'border border-[#E6DEC8] bg-white text-[#1C1710] hover:border-[#926C15]'
               }`}
             >
               <Icon size={13} />
@@ -503,7 +503,7 @@ export default function Building3DView({
             onChange={(e) =>
               setIsolatedFloor(e.target.value === 'all' ? 'all' : Number(e.target.value))
             }
-            className="!min-h-0 !w-auto rounded-lg border border-[#CFE3E0] bg-white !px-2.5 !py-1.5 text-xs font-semibold text-[#152423]"
+            className="!min-h-0 !w-auto rounded-lg border border-[#E6DEC8] bg-white !px-2.5 !py-1.5 text-xs font-semibold text-[#1C1710]"
           >
             <option value="all">All Floors ({plan.floors})</option>
             {Array.from({ length: plan.floors }, (_, i) => (
@@ -520,8 +520,8 @@ export default function Building3DView({
             onClick={() => setNight((n) => !n)}
             className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
               night
-                ? 'border-[#2B010B] bg-[#2B010B] text-white'
-                : 'border-[#CFE3E0] bg-white text-[#152423]'
+                ? 'border-[#1C1710] bg-[#926C15] text-white'
+                : 'border-[#E6DEC8] bg-white text-[#1C1710]'
             }`}
           >
             {night ? <Moon size={13} /> : <Sun size={13} />}
@@ -533,8 +533,8 @@ export default function Building3DView({
             onClick={() => setShowFurniture((f) => !f)}
             className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
               showFurniture
-                ? 'border-[#0E8C84] bg-[#EAF4F2] text-[#0E8C84]'
-                : 'border-[#CFE3E0] bg-white text-[#48605E]'
+                ? 'border-[#926C15] bg-[#FFFFFF] text-[#926C15]'
+                : 'border-[#E6DEC8] bg-white text-[#6B5E48]'
             }`}
           >
             Furniture {showFurniture ? 'On' : 'Off'}
@@ -546,8 +546,8 @@ export default function Building3DView({
             aria-label="Toggle 360 rotation"
             className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
               autoRotate
-                ? 'border-[#E85D4A] bg-[#E85D4A] text-white'
-                : 'border-[#CFE3E0] bg-white text-[#152423]'
+                ? 'border-[#DBB42C] bg-[#DBB42C] text-white'
+                : 'border-[#E6DEC8] bg-white text-[#1C1710]'
             }`}
           >
             {autoRotate ? <Square size={12} /> : <RotateCw size={13} />}
@@ -558,7 +558,7 @@ export default function Building3DView({
             type="button"
             onClick={() => setZoomScale((s) => Math.max(0.65, Number((s - 0.15).toFixed(2))))}
             aria-label="Zoom in 3D"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#CFE3E0] bg-white text-[#152423] hover:border-[#0E8C84]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6DEC8] bg-white text-[#1C1710] hover:border-[#926C15]"
           >
             +
           </button>
@@ -566,7 +566,7 @@ export default function Building3DView({
             type="button"
             onClick={() => setZoomScale((s) => Math.min(1.8, Number((s + 0.15).toFixed(2))))}
             aria-label="Zoom out 3D"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#CFE3E0] bg-white text-[#152423] hover:border-[#0E8C84]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6DEC8] bg-white text-[#1C1710] hover:border-[#926C15]"
           >
             −
           </button>
@@ -575,7 +575,7 @@ export default function Building3DView({
             type="button"
             onClick={() => void toggleFullscreen()}
             aria-label="Toggle 3D fullscreen"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#CFE3E0] bg-white text-[#152423] hover:border-[#0E8C84]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6DEC8] bg-white text-[#1C1710] hover:border-[#926C15]"
           >
             {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
           </button>
@@ -590,7 +590,7 @@ export default function Building3DView({
       >
         <div className="relative h-[440px] w-full overflow-hidden rounded-xl sm:h-[500px]">
           {showBeforeAfter && comparisonPlan && (
-            <span className="absolute left-3 top-3 z-10 rounded-full bg-[#152423]/80 px-3 py-1 text-[11px] font-semibold text-white">
+            <span className="absolute left-3 top-3 z-10 rounded-full bg-[#926C15]/80 px-3 py-1 text-[11px] font-semibold text-white">
               Proposed Design
             </span>
           )}
@@ -606,7 +606,7 @@ export default function Building3DView({
                 far: span * 12,
               }}
             >
-              <color attach="background" args={[night ? '#162328' : '#EBF2F1']} />
+              <color attach="background" args={[night ? '#162328' : '#FFFFFF']} />
               <hemisphereLight
                 args={[night ? '#7C9BB3' : '#FFF8EC', night ? '#273238' : '#95A29B', night ? 0.65 : 1.5]}
               />
@@ -654,8 +654,8 @@ export default function Building3DView({
         </div>
 
         {showBeforeAfter && comparisonPlan && (
-          <div className="relative h-[440px] w-full overflow-hidden rounded-xl border border-[#CFE3E0] sm:h-[500px]">
-            <span className="absolute left-3 top-3 z-10 rounded-full bg-[#0E8C84] px-3 py-1 text-[11px] font-semibold text-white">
+          <div className="relative h-[440px] w-full overflow-hidden rounded-xl border border-[#E6DEC8] sm:h-[500px]">
+            <span className="absolute left-3 top-3 z-10 rounded-full bg-[#926C15] px-3 py-1 text-[11px] font-semibold text-white">
               Previous / Existing
             </span>
             <StudioWebGLErrorBoundary>
@@ -668,7 +668,7 @@ export default function Building3DView({
                   fov: 40,
                 }}
               >
-                <color attach="background" args={[night ? '#162328' : '#EBF2F1']} />
+                <color attach="background" args={[night ? '#162328' : '#FFFFFF']} />
                 <hemisphereLight args={['#FFF8EC', '#95A29B', 1.45]} />
                 <directionalLight position={[14, 24, 14]} intensity={2.1} castShadow />
                 <Suspense fallback={null}>
@@ -689,7 +689,7 @@ export default function Building3DView({
       </div>
 
       {/* Synchronized Metadata Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#CFE3E0] bg-white px-4 py-2.5 text-xs text-[#48605E]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E6DEC8] bg-white px-4 py-2.5 text-xs text-[#6B5E48]">
         <span>
           Synchronized 3D Model · {plan.floors} Floor(s) · {plan.style.interiorTheme} ·{' '}
           {plan.style.bedroomFlooring}

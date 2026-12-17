@@ -333,7 +333,9 @@ export default function HeroSection({
               <div className="md:col-span-5 md:pl-4">
                 <h1
                   style={EDITORIAL_SERIF}
-                  className="text-[64px] font-light leading-[0.94] tracking-[-0.02em] text-white drop-shadow-[0_6px_28px_rgba(10,20,18,0.68)] sm:text-[86px] lg:text-[112px]"
+                  className={`text-[64px] font-light leading-[0.94] tracking-[-0.02em] text-white drop-shadow-[0_6px_28px_rgba(10,20,18,0.68)] sm:text-[86px] lg:text-[112px] ${
+                    isExterior && introReady && !reducedMotion ? 'hero-real-slide' : ''
+                  }`}
                 >
                   Real
                 </h1>
@@ -342,7 +344,9 @@ export default function HeroSection({
               <div className="md:col-span-5 md:mt-24 md:pl-10">
                 <span
                   style={EDITORIAL_SERIF}
-                  className="block text-[64px] font-light leading-[0.94] tracking-[-0.02em] text-[#6EE7DF] drop-shadow-[0_6px_28px_rgba(10,20,18,0.75)] sm:text-[86px] lg:text-[112px]"
+                  className={`block text-[64px] font-light leading-[0.94] tracking-[-0.02em] text-[#FFE169] drop-shadow-[0_6px_28px_rgba(18,14,6,0.82)] sm:text-[86px] lg:text-[112px] ${
+                    isExterior && introReady && !reducedMotion ? 'hero-houz-slide' : ''
+                  }`}
                 >
                   Houz
                 </span>
@@ -355,13 +359,13 @@ export default function HeroSection({
         {/*  PASSIVE BOTTOM-LEFT REALHOUZ ARCHITECTURAL CARD (NO BUTTONS)    */}
         {/* ================================================================ */}
         <div className="pointer-events-none absolute bottom-7 left-5 right-5 z-20 mx-auto max-w-[1380px] sm:bottom-9 sm:left-10 sm:right-10">
-          <div className="w-full max-w-[440px] rounded-2xl border border-white/18 bg-[#10201E]/82 px-5 py-4 text-white shadow-[0_22px_55px_rgba(8,18,16,0.45)] backdrop-blur-xl">
+          <div className="w-full max-w-[440px] rounded-2xl border border-[#FFE169]/25 bg-[#16120B]/86 px-5 py-4 text-white shadow-[0_22px_55px_rgba(12,9,4,0.52)] backdrop-blur-xl">
             <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#6EE7DF]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#E85D4A]" />
+              <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#FAD643]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#DBB42C] shadow-[0_0_8px_rgba(250,214,67,0.8)]" />
                 {activeStage.eyebrow}
               </span>
-              <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-white tabular-nums">
+              <span className="rounded-full border border-[#FFE169]/30 bg-[#926C15]/40 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-[#FFE169] tabular-nums">
                 {activeStage.step} / 0{total}
               </span>
             </div>
@@ -373,12 +377,12 @@ export default function HeroSection({
               >
                 {activeStage.title}
               </h2>
-              <span className="text-[11px] font-medium tracking-wide text-[#BBD8D4]">
+              <span className="text-[11px] font-medium tracking-wide text-[#F3E2B3]">
                 {activeStage.dimensions}
               </span>
             </div>
 
-            <p className="mt-2 text-xs leading-relaxed text-[#E4EEEC]/92 sm:text-[13px]">
+            <p className="mt-2 text-xs leading-relaxed text-[#F7EFE0]/92 sm:text-[13px]">
               {activeStage.description}
             </p>
           </div>
@@ -391,8 +395,8 @@ export default function HeroSection({
           aria-hidden="true"
           className="pointer-events-none absolute right-5 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-end gap-2.5 md:flex sm:right-8"
         >
-          <div className="w-[184px] rounded-2xl border border-white/20 bg-[#0E1C1A]/85 p-2 shadow-[0_20px_50px_rgba(8,16,15,0.45)] backdrop-blur-xl">
-            <div className="mb-1.5 px-2.5 pt-0.5 text-[9px] font-bold uppercase tracking-[0.22em] text-[#8CCBC4]">
+          <div className="w-[188px] rounded-2xl border border-[#FFE169]/25 bg-[#16120B]/88 p-2 shadow-[0_20px_50px_rgba(10,8,3,0.52)] backdrop-blur-xl">
+            <div className="mb-1.5 px-2.5 pt-0.5 text-[9px] font-bold uppercase tracking-[0.22em] text-[#FAD643]">
               Walkthrough
             </div>
             <div className="flex flex-col gap-1">
@@ -404,10 +408,10 @@ export default function HeroSection({
                     key={stage.id}
                     className={`flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-1.5 font-sans transition-all duration-300 ${
                       isCurrent
-                        ? 'bg-[#0E8C84] text-white shadow-[0_4px_14px_rgba(14,140,132,0.45)]'
+                        ? 'border border-[#FFE169]/40 bg-gradient-to-r from-[#926C15] to-[#B6891E] text-white shadow-[0_4px_16px_rgba(219,180,44,0.35)]'
                         : isVisited
-                          ? 'text-[#CFE8E5]'
-                          : 'text-white/80'
+                          ? 'text-[#F3E2B3]'
+                          : 'text-white/82'
                     }`}
                   >
                     <span
@@ -420,9 +424,9 @@ export default function HeroSection({
                     <span
                       className={`block shrink-0 rounded-full transition-all duration-300 ${
                         isCurrent
-                          ? 'h-2 w-2 bg-[#E85D4A] ring-2 ring-white/80'
+                          ? 'h-2 w-2 bg-[#FFE169] ring-2 ring-[#FAD643]/80'
                           : isVisited
-                            ? 'h-1.5 w-1.5 bg-[#6EE7DF]'
+                            ? 'h-1.5 w-1.5 bg-[#EDC531]'
                             : 'h-1.5 w-1.5 bg-white/40'
                       }`}
                     />
@@ -432,7 +436,7 @@ export default function HeroSection({
             </div>
           </div>
 
-          <div className="rounded-full border border-white/18 bg-[#2B010B]/90 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#EAF4F2] shadow-lg backdrop-blur-md tabular-nums">
+          <div className="rounded-full border border-[#FFE169]/30 bg-[#16120B]/90 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#FFE169] shadow-lg backdrop-blur-md tabular-nums">
             {Math.round(progress * 100)}% TOUR
           </div>
         </div>
@@ -447,7 +451,7 @@ export default function HeroSection({
               progress < 0.04 ? 'opacity-100' : 'opacity-0'
             }`}
           >
-            <span className="rounded-full border border-white/20 bg-[#0E1C1A]/80 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-white shadow-lg backdrop-blur-md">
+            <span className="rounded-full border border-[#FFE169]/30 bg-[#16120B]/85 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#FFE169] shadow-lg backdrop-blur-md">
               Scroll to Walk Through
             </span>
           </div>

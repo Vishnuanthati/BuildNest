@@ -94,7 +94,7 @@ export default function PlotPlan({
       </text>
 
       {/* Plot boundary */}
-      <rect x={x} y={y} width={w} height={d} fill="url(#hatch)" stroke="#3d7274" strokeWidth="2" />
+      <rect x={x} y={y} width={w} height={d} fill="url(#hatch)" stroke="#926C15" strokeWidth="2" />
 
       {/* Setback zone */}
       {r.footprint !== undefined && (
@@ -105,13 +105,13 @@ export default function PlotPlan({
             width={r.buildWidth! * scale}
             height={r.buildDepth! * scale}
             fill="#e3f1ec"
-            stroke="#54827b"
+            stroke="#A68336"
             strokeDasharray="6 5"
           />
-          <text x="260" y={y + (r.rear! * scale) / 2 + 4} textAnchor="middle" fontSize="11" fill="#315956">
+          <text x="260" y={y + (r.rear! * scale) / 2 + 4} textAnchor="middle" fontSize="11" fill="#5C4A26">
             Rear {r.rear} m
           </text>
-          <text x="260" y={y + d - (r.front! * scale) / 2 + 4} textAnchor="middle" fontSize="11" fill="#315956">
+          <text x="260" y={y + d - (r.front! * scale) / 2 + 4} textAnchor="middle" fontSize="11" fill="#5C4A26">
             Front {r.front} m
           </text>
         </>
@@ -164,7 +164,7 @@ export default function PlotPlan({
             height="28"
             rx="3"
             fill="#dbe4ea"
-            stroke="#48605e"
+            stroke="#6B5E48"
             strokeDasharray="3 2"
           />
           <text
@@ -173,7 +173,7 @@ export default function PlotPlan({
             textAnchor="middle"
             fontSize="8"
             fontWeight="700"
-            fill="#152423"
+            fill="#1C1710"
           >
             PARKING ×{config.outdoor.parkingSpaces}
           </text>
@@ -186,8 +186,8 @@ export default function PlotPlan({
         y={y + g.y * scale}
         width={g.width * scale}
         height={g.depth * scale}
-        fill={failed ? '#edc4bc' : '#f8fbfa'}
-        stroke={failed ? '#bb5745' : '#08746b'}
+        fill={failed ? '#edc4bc' : '#FFFFFF'}
+        stroke={failed ? '#bb5745' : '#926C15'}
         strokeWidth="2.4"
       />
 
@@ -211,15 +211,15 @@ export default function PlotPlan({
                   y={ry + 1}
                   width={Math.max(10, rw - 2)}
                   height={Math.max(10, rd - 2)}
-                  fill={isSel ? '#cfe3e0' : rm.type === 'Kitchen' ? '#fef3c7' : rm.type.includes('bathroom') ? '#e0f2fe' : '#edf6f4'}
-                  stroke={isSel ? '#e85d4a' : '#0e8c84'}
+                  fill={isSel ? '#E6DEC8' : rm.type === 'Kitchen' ? '#fef3c7' : rm.type.includes('bathroom') ? '#e0f2fe' : '#FFFFFF'}
+                  stroke={isSel ? '#DBB42C' : '#926C15'}
                   strokeWidth={isSel ? '1.8' : '1'}
                 />
                 {/* Door swing arc */}
                 <path
                   d={`M${rx + 4} ${ry + rd - 1} A 8 8 0 0 1 ${rx + 12} ${ry + rd - 9}`}
                   fill="none"
-                  stroke="#0e8c84"
+                  stroke="#926C15"
                   strokeWidth="0.9"
                 />
                 {/* Window tick */}
@@ -237,7 +237,7 @@ export default function PlotPlan({
                   textAnchor="middle"
                   fontSize="7.8"
                   fontWeight="700"
-                  fill="#152423"
+                  fill="#1C1710"
                 >
                   {rm.label.length > 13 ? rm.label.slice(0, 12) + '…' : rm.label}
                 </text>
@@ -246,7 +246,7 @@ export default function PlotPlan({
                   y={ry + rd / 2 + 8}
                   textAnchor="middle"
                   fontSize="6.8"
-                  fill="#48605e"
+                  fill="#6B5E48"
                 >
                   {rm.widthFt}×{rm.depthFt}&apos; ({rm.areaSqFt} sf)
                 </text>
@@ -255,9 +255,9 @@ export default function PlotPlan({
           })}
           {/* Staircase symbol */}
           <g transform={`translate(${x + (g.x + g.width) * scale - 24}, ${y + g.y * scale + 6})`}>
-            <rect width="18" height="24" fill="#ffffff" stroke="#315956" strokeWidth="1" />
+            <rect width="18" height="24" fill="#ffffff" stroke="#5C4A26" strokeWidth="1" />
             {[4, 8, 12, 16, 20].map((sy) => (
-              <line key={sy} x1="0" y1={sy} x2="18" y2={sy} stroke="#315956" strokeWidth="0.8" />
+              <line key={sy} x1="0" y1={sy} x2="18" y2={sy} stroke="#5C4A26" strokeWidth="0.8" />
             ))}
           </g>
         </g>
@@ -265,7 +265,7 @@ export default function PlotPlan({
         <>
           <path
             d={`M${x + g.x * scale} ${y + (g.y + g.depth * 0.6) * scale}h${g.width * scale}M${x + (g.x + g.width * 0.52) * scale} ${y + g.y * scale}v${g.depth * 0.6 * scale}`}
-            stroke="#49877f"
+            stroke="#B58922"
           />
           <text x="260" y={y + d / 2} textAnchor="middle" fontSize="15" fill="#1a3c49">
             {design.name}
@@ -306,7 +306,7 @@ export default function PlotPlan({
     <div
       className={
         fullscreen
-          ? 'fixed inset-0 z-50 flex flex-col bg-[#EAF4F2] p-5'
+          ? 'fixed inset-0 z-50 flex flex-col bg-[#FFFFFF] p-5'
           : 'flex h-full w-full flex-col'
       }
     >
@@ -320,8 +320,8 @@ export default function PlotPlan({
               onClick={() => setFloor(idx)}
               className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                 floorIdx === idx
-                  ? 'bg-[#0E8C84] text-white'
-                  : 'border border-[#CFE3E0] bg-white text-[#152423] hover:border-[#0E8C84]'
+                  ? 'bg-[#926C15] text-white'
+                  : 'border border-[#E6DEC8] bg-white text-[#1C1710] hover:border-[#926C15]'
               }`}
             >
               {idx === 0 ? 'Ground Floor' : `Floor ${idx}`}
@@ -334,18 +334,18 @@ export default function PlotPlan({
             type="button"
             aria-label="Zoom out 2D plan"
             onClick={() => setZoom((z) => Math.max(0.8, Number((z - 0.15).toFixed(2))))}
-            className="rounded-lg border border-[#CFE3E0] bg-white p-1.5 text-[#152423] hover:border-[#0E8C84]"
+            className="rounded-lg border border-[#E6DEC8] bg-white p-1.5 text-[#1C1710] hover:border-[#926C15]"
           >
             <Minus size={13} />
           </button>
-          <span className="min-w-10 text-center text-[11px] font-bold text-[#152423]">
+          <span className="min-w-10 text-center text-[11px] font-bold text-[#1C1710]">
             {Math.round(zoom * 100)}%
           </span>
           <button
             type="button"
             aria-label="Zoom in 2D plan"
             onClick={() => setZoom((z) => Math.min(1.8, Number((z + 0.15).toFixed(2))))}
-            className="rounded-lg border border-[#CFE3E0] bg-white p-1.5 text-[#152423] hover:border-[#0E8C84]"
+            className="rounded-lg border border-[#E6DEC8] bg-white p-1.5 text-[#1C1710] hover:border-[#926C15]"
           >
             <Plus size={13} />
           </button>
@@ -353,7 +353,7 @@ export default function PlotPlan({
             type="button"
             aria-label="Reset 2D zoom"
             onClick={() => setZoom(1)}
-            className="rounded-lg border border-[#CFE3E0] bg-white p-1.5 text-[#48605E] hover:text-[#0E8C84]"
+            className="rounded-lg border border-[#E6DEC8] bg-white p-1.5 text-[#6B5E48] hover:text-[#926C15]"
           >
             <RotateCcw size={13} />
           </button>
@@ -361,7 +361,7 @@ export default function PlotPlan({
             type="button"
             aria-label={fullscreen ? 'Exit 2D fullscreen' : 'Fullscreen 2D plan'}
             onClick={() => setFullscreen((f) => !f)}
-            className="rounded-lg border border-[#CFE3E0] bg-white px-2 py-1 text-[11px] font-semibold text-[#152423] hover:border-[#0E8C84]"
+            className="rounded-lg border border-[#E6DEC8] bg-white px-2 py-1 text-[11px] font-semibold text-[#1C1710] hover:border-[#926C15]"
           >
             <Expand size={13} className="inline mr-1" />
             {fullscreen ? 'Exit' : 'Fullscreen'}
@@ -369,12 +369,12 @@ export default function PlotPlan({
         </div>
       </div>
 
-      <div className="relative flex-1 overflow-auto rounded-xl border border-[#CFE3E0] bg-[#f2f7fa]">
+      <div className="relative flex-1 overflow-auto rounded-xl border border-[#E6DEC8] bg-[#f2f7fa]">
         {renderSvg()}
       </div>
 
       {activeRoom && onRoomResize && (
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#0E8C84]/40 bg-white px-3 py-2 text-xs">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#926C15]/40 bg-white px-3 py-2 text-xs">
           <span>
             Editing <strong>{activeRoom.label}</strong> ({activeRoom.widthFt} × {activeRoom.depthFt}{' '}
             ft)

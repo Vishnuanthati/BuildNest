@@ -126,7 +126,7 @@ export default function HomePageView() {
   }
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#EAF4F2] text-[#152423] selection:bg-[#E85D4A] selection:text-white">
+    <div className="min-h-screen overflow-x-clip bg-[#FFFFFF] text-[#1C1710] selection:bg-[#DBB42C] selection:text-white">
       <main className="home-tab-enter">
         {/* 1. First Screen – Hero Section */}
         <HeroSection
@@ -171,7 +171,7 @@ export default function HomePageView() {
       {/* Interactive Modals (Working Process & Legal Info) */}
       {modal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#152423]/55 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#926C15]/55 p-4 backdrop-blur-sm"
           onClick={() => setModal(null)}
         >
           <div
@@ -179,12 +179,12 @@ export default function HomePageView() {
             aria-modal="true"
             aria-label="Dialog"
             onClick={(e) => e.stopPropagation()}
-            className="modal relative my-auto w-full max-w-lg rounded-3xl border border-[#CFE3E0] bg-[#EAF4F2] p-7 text-[#152423] shadow-2xl"
+            className="modal relative my-auto w-full max-w-lg rounded-3xl border border-[#E6DEC8] bg-[#FFFFFF] p-7 text-[#1C1710] shadow-2xl"
           >
             <button
               onClick={() => setModal(null)}
               aria-label="Close modal"
-              className="absolute right-5 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#CFE3E0] bg-white text-[#0E8C84] hover:border-[#E85D4A] hover:bg-[#E85D4A] hover:text-white"
+              className="absolute right-5 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#E6DEC8] bg-white text-[#926C15] hover:border-[#DBB42C] hover:bg-[#DBB42C] hover:text-white"
             >
               <X size={16} />
             </button>
@@ -198,39 +198,39 @@ export default function HomePageView() {
                   )
                 }
               >
-                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E85D4A]">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#DBB42C]">
                   Connect with Us
                 </span>
-                <h3 className="mt-2 text-2xl font-semibold text-[#152423]">
+                <h3 className="mt-2 text-2xl font-semibold text-[#1C1710]">
                   Share Your Project Details
                 </h3>
-                <p className="mt-1.5 text-sm text-[#384F4D]">
+                <p className="mt-1.5 text-sm text-[#4F4535]">
                   Tell us your location and construction goals to start planning.
                 </p>
                 <div className="mt-5 space-y-3.5">
-                  <label className="block text-xs font-semibold text-[#152423]">
+                  <label className="block text-xs font-semibold text-[#1C1710]">
                     Full Name
                     <input
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Karthik Rao"
-                      className="mt-1 w-full rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2.5 text-sm text-[#152423] focus:border-[#0E8C84] focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-[#E6DEC8] bg-white px-3.5 py-2.5 text-sm text-[#1C1710] focus:border-[#926C15] focus:outline-none"
                     />
                   </label>
-                  <label className="block text-xs font-semibold text-[#152423]">
+                  <label className="block text-xs font-semibold text-[#1C1710]">
                     City / Location
                     <input
                       required
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
                       placeholder="e.g. Hyderabad, Telangana"
-                      className="mt-1 w-full rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2.5 text-sm text-[#152423] focus:border-[#0E8C84] focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-[#E6DEC8] bg-white px-3.5 py-2.5 text-sm text-[#1C1710] focus:border-[#926C15] focus:outline-none"
                     />
                   </label>
-                  <label className="block text-xs font-semibold text-[#152423]">
+                  <label className="block text-xs font-semibold text-[#1C1710]">
                     Construction Requirement
-                    <select className="mt-1 w-full rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2.5 text-sm text-[#152423] focus:border-[#0E8C84] focus:outline-none">
+                    <select className="mt-1 w-full rounded-xl border border-[#E6DEC8] bg-white px-3.5 py-2.5 text-sm text-[#1C1710] focus:border-[#926C15] focus:outline-none">
                       <option>Property Discovery + New Construction</option>
                       <option>Custom Home on Existing Plot</option>
                       <option>Architectural &amp; Cost Estimation</option>
@@ -239,7 +239,7 @@ export default function HomePageView() {
                 </div>
                 <button
                   type="submit"
-                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0E8C84] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#E85D4A]"
+                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#926C15] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#DBB42C]"
                 >
                   <CheckCircle2 size={16} />
                   Submit Details
@@ -256,20 +256,20 @@ export default function HomePageView() {
                   router.push('/studio');
                 }}
               >
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E85D4A]">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#DBB42C]">
                   <Ruler size={13} />
                   Define Your Requirements
                 </span>
-                <h3 className="mt-2 text-2xl font-semibold text-[#152423]">
+                <h3 className="mt-2 text-2xl font-semibold text-[#1C1710]">
                   Plot, Building &amp; Timeline Brief
                 </h3>
                 <div className="mt-5 grid gap-3.5 sm:grid-cols-2">
-                  <label className="block text-xs font-semibold text-[#152423]">
+                  <label className="block text-xs font-semibold text-[#1C1710]">
                     Plot Size
                     <select
                       value={plotSize}
                       onChange={(e) => setPlotSize(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[#CFE3E0] bg-white px-3 py-2.5 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#E6DEC8] bg-white px-3 py-2.5 text-sm"
                     >
                       <option>30 × 40 ft</option>
                       <option>40 × 50 ft</option>
@@ -277,12 +277,12 @@ export default function HomePageView() {
                       <option>50 × 80 ft</option>
                     </select>
                   </label>
-                  <label className="block text-xs font-semibold text-[#152423]">
+                  <label className="block text-xs font-semibold text-[#1C1710]">
                     Building Type
                     <select
                       value={buildingType}
                       onChange={(e) => setBuildingType(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[#CFE3E0] bg-white px-3 py-2.5 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#E6DEC8] bg-white px-3 py-2.5 text-sm"
                     >
                       <option>Independent Residence</option>
                       <option>Luxury Villa</option>
@@ -290,12 +290,12 @@ export default function HomePageView() {
                       <option>Commercial Building</option>
                     </select>
                   </label>
-                  <label className="block text-xs font-semibold text-[#152423] sm:col-span-2">
+                  <label className="block text-xs font-semibold text-[#1C1710] sm:col-span-2">
                     Preferred Timeline
                     <select
                       value={timeline}
                       onChange={(e) => setTimeline(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[#CFE3E0] bg-white px-3 py-2.5 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#E6DEC8] bg-white px-3 py-2.5 text-sm"
                     >
                       <option>6–9 Months</option>
                       <option>9–12 Months</option>
@@ -305,7 +305,7 @@ export default function HomePageView() {
                 </div>
                 <button
                   type="submit"
-                  className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-[#E85D4A] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#2B010B]"
+                  className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-[#DBB42C] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#76550F]"
                 >
                   Generate Concept in 3D Studio
                 </button>
@@ -321,37 +321,37 @@ export default function HomePageView() {
                   )
                 }
               >
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E85D4A]">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#DBB42C]">
                   <PhoneCall size={13} />
                   Construction Advisory
                 </span>
-                <h3 className="mt-2 text-2xl font-semibold text-[#152423]">
+                <h3 className="mt-2 text-2xl font-semibold text-[#1C1710]">
                   Talk to Our Construction Advisor
                 </h3>
-                <p className="mt-1.5 text-sm text-[#384F4D]">
+                <p className="mt-1.5 text-sm text-[#4F4535]">
                   Discuss your plot dimensions, preliminary budget estimates and architect approval path.
                 </p>
                 <div className="mt-5 space-y-3.5">
                   <input
                     required
                     placeholder="Full Name"
-                    className="w-full rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-xl border border-[#E6DEC8] bg-white px-3.5 py-2.5 text-sm"
                   />
                   <input
                     required
                     type="email"
                     placeholder="Email Address"
-                    className="w-full rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-xl border border-[#E6DEC8] bg-white px-3.5 py-2.5 text-sm"
                   />
                   <textarea
                     rows={3}
                     placeholder="Tell us about your plot location, target built-up area or questions..."
-                    className="w-full rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-xl border border-[#E6DEC8] bg-white px-3.5 py-2.5 text-sm"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-[#E85D4A] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#2B010B]"
+                  className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-[#DBB42C] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#76550F]"
                 >
                   Request Expert Call
                 </button>
@@ -360,13 +360,13 @@ export default function HomePageView() {
 
             {modal.kind === 'legal' && (
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E85D4A]">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#DBB42C]">
                   RealHouz Studio
                 </span>
-                <h3 className="mt-2 text-2xl font-semibold text-[#152423]">
+                <h3 className="mt-2 text-2xl font-semibold text-[#1C1710]">
                   {modal.topic}
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-[#384F4D]">
+                <p className="mt-3 text-sm leading-relaxed text-[#4F4535]">
                   {modal.topic === 'Privacy Policy'
                     ? 'Form entries and sample configurations submitted in this preview stay local to your browser session unless you sign in to save private projects.'
                     : 'All AI architectural concepts, 2D floor plans, material recommendations, labour projections and cost estimates on the homepage are indicative planning aids and must be reviewed and certified by licensed architects and engineers prior to construction.'}
@@ -374,7 +374,7 @@ export default function HomePageView() {
                 <div className="mt-6 flex justify-end">
                   <button
                     onClick={() => setModal(null)}
-                    className="rounded-full bg-[#0E8C84] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#E85D4A]"
+                    className="rounded-full bg-[#926C15] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#DBB42C]"
                   >
                     Close
                   </button>

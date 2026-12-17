@@ -50,7 +50,7 @@ const RoomView = dynamic(() => import('../room-view'), {
 });
 
 export const palettes = {
-  Coastal: ['#dbeae8', '#306a72', '#bf926b'],
+  Coastal: ['#dbeae8', '#76550F', '#bf926b'],
   Terracotta: ['#f6e2d1', '#a7543d', '#634c42'],
   Nordic: ['#edece6', '#6c7867', '#b69a76'],
 } as const;
@@ -158,7 +158,7 @@ export default function InteriorStudioModal({
   const [cameraResetToken, setCameraResetToken] = useState(0);
 
   const [colorTarget, setColorTarget] = useState<ColorTargetKey>('sofaColor');
-  const [recentColors, setRecentColors] = useState<string[]>(['#0E8C84', '#E85D4A', '#F3EEE4']);
+  const [recentColors, setRecentColors] = useState<string[]>(['#926C15', '#DBB42C', '#F3EEE4']);
   const [selectedFurnitureId, setSelectedFurnitureId] = useState<string | null>(null);
   const [addFurnCat, setAddFurnCat] = useState<FurnitureCategory>('Chairs');
 
@@ -302,8 +302,8 @@ export default function InteriorStudioModal({
       aria-label="Interior Design Studio"
       className={
         isPage
-          ? 'design-panel interior interior-workspace flex w-full flex-col gap-4 bg-[#EAF4F2] px-3 py-4 sm:px-[2.5%]'
-          : `design-panel interior interior-workspace flex flex-col overflow-hidden border border-[#CFE3E0] bg-[#EAF4F2] shadow-2xl ${
+          ? 'design-panel interior interior-workspace flex w-full flex-col gap-4 bg-[#FFFFFF] px-3 py-4 sm:px-[2.5%]'
+          : `design-panel interior interior-workspace flex flex-col overflow-hidden border border-[#E6DEC8] bg-[#FFFFFF] shadow-2xl ${
               fullscreenWindow
                 ? 'h-screen w-screen rounded-none'
                 : 'max-h-[96vh] w-full max-w-[1440px] rounded-2xl'
@@ -314,19 +314,19 @@ export default function InteriorStudioModal({
       <div
         className={`flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-3 ${
           isPage
-            ? 'rounded-2xl border border-[#CFE3E0] shadow-xs sm:px-5'
-            : 'border-b border-[#CFE3E0]'
+            ? 'rounded-2xl border border-[#E6DEC8] shadow-xs sm:px-5'
+            : 'border-b border-[#E6DEC8]'
         }`}
       >
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0E8C84] text-white">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#926C15] text-white">
             <Sparkles size={17} />
           </span>
           <div>
-            <h1 className="!m-0 !text-base font-bold text-[#152423] sm:!text-xl">
+            <h1 className="!m-0 !text-base font-bold text-[#1C1710] sm:!text-xl">
               Interior Design Studio
             </h1>
-            <p className="!m-0 text-[11px] text-[#48605E]">
+            <p className="!m-0 text-[11px] text-[#6B5E48]">
               {studioConfig.buildingType} · {studioConfig.rooms.length} Configured Rooms ·{' '}
               {activeCfg.style} Theme
             </p>
@@ -338,7 +338,7 @@ export default function InteriorStudioModal({
             type="button"
             onClick={handleUndo}
             disabled={!undoStack.length}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#CFE3E0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#152423] disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#E6DEC8] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1C1710] disabled:opacity-40"
           >
             <Undo2 size={13} /> Undo
           </button>
@@ -346,7 +346,7 @@ export default function InteriorStudioModal({
             type="button"
             onClick={handleRedo}
             disabled={!redoStack.length}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#CFE3E0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#152423] disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#E6DEC8] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1C1710] disabled:opacity-40"
           >
             <Redo2 size={13} /> Redo
           </button>
@@ -356,7 +356,7 @@ export default function InteriorStudioModal({
               onSaveInterior(draftConfigs, costReport.totalInteriorCostInr);
               setDirty(false);
             }}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#0E8C84] bg-[#EAF4F2] px-2.5 py-1.5 text-xs font-semibold text-[#0E8C84] hover:bg-[#0E8C84] hover:text-white"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#926C15] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold text-[#926C15] hover:bg-[#926C15] hover:text-white"
           >
             <Check size={13} /> Apply Changes
           </button>
@@ -366,7 +366,7 @@ export default function InteriorStudioModal({
               onSaveInterior(draftConfigs, costReport.totalInteriorCostInr);
               setDirty(false);
             }}
-            className="inline-flex items-center gap-1 rounded-lg bg-[#0E8C84] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#09736D]"
+            className="inline-flex items-center gap-1 rounded-lg bg-[#926C15] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#926C15]"
           >
             <Save size={13} /> Save Interior Design
           </button>
@@ -376,7 +376,7 @@ export default function InteriorStudioModal({
               setDirty(false);
               onReturnToDesign(draftConfigs, costReport.totalInteriorCostInr);
             }}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#2B010B] bg-[#2B010B] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#E85D4A]"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#1C1710] bg-[#926C15] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#DBB42C]"
           >
             Your design
           </button>
@@ -384,7 +384,7 @@ export default function InteriorStudioModal({
             type="button"
             onClick={handleCancelClick}
             aria-label="Cancel interior editing"
-            className="inline-flex items-center gap-1 rounded-lg border border-[#CFE3E0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#48605E] hover:text-[#E85D4A]"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#E6DEC8] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#6B5E48] hover:text-[#DBB42C]"
           >
             <X size={13} /> Cancel
           </button>
@@ -401,19 +401,19 @@ export default function InteriorStudioModal({
         <aside
           className={`space-y-3 bg-white p-4 shadow-xs ${
             isPage
-              ? 'rounded-2xl border border-[#CFE3E0] lg:sticky lg:top-16 lg:max-h-[calc(100vh-120px)] lg:overflow-y-auto'
-              : 'border-b border-[#CFE3E0] lg:max-h-[78vh] lg:overflow-y-auto lg:border-b-0 lg:border-r'
+              ? 'rounded-2xl border border-[#E6DEC8] lg:sticky lg:top-16 lg:max-h-[calc(100vh-120px)] lg:overflow-y-auto'
+              : 'border-b border-[#E6DEC8] lg:max-h-[78vh] lg:overflow-y-auto lg:border-b-0 lg:border-r'
           } ${fullscreenWindow ? 'hidden' : ''}`}
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {/* 1. Floor & Room Selection (Full Left-Panel Width with Side-by-Side Dropdowns) */}
-            <div className="space-y-2.5 rounded-xl border border-[#CFE3E0] bg-[#EAF4F2]/40 p-3 sm:col-span-2">
-              <strong className="block text-xs font-bold uppercase tracking-wider text-[#0E8C84]">
+            <div className="space-y-2.5 rounded-xl border border-[#E6DEC8] bg-[#FFFFFF]/40 p-3 sm:col-span-2">
+              <strong className="block text-xs font-bold uppercase tracking-wider text-[#926C15]">
                 1. Floor &amp; Room Selection
               </strong>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label htmlFor="interior-floor-select" className="block text-xs font-semibold text-[#152423]">
+                  <label htmlFor="interior-floor-select" className="block text-xs font-semibold text-[#1C1710]">
                     Floor
                   </label>
                   <select
@@ -434,7 +434,7 @@ export default function InteriorStudioModal({
                 </div>
 
                 <div>
-                  <label htmlFor="interior-room-select" className="block text-xs font-semibold text-[#152423]">
+                  <label htmlFor="interior-room-select" className="block text-xs font-semibold text-[#1C1710]">
                     Room
                   </label>
                   <select
@@ -461,12 +461,12 @@ export default function InteriorStudioModal({
                     onClick={() => setRoomIdx(i)}
                     className={`rounded-lg border px-2.5 py-1.5 text-left text-[11px] transition ${
                       i === safeIdx
-                        ? 'border-[#0E8C84] bg-[#0E8C84] font-bold text-white'
-                        : 'border-[#CFE3E0] bg-white font-medium text-[#152423] hover:border-[#0E8C84]'
+                        ? 'border-[#926C15] bg-[#926C15] font-bold text-white'
+                        : 'border-[#E6DEC8] bg-white font-medium text-[#1C1710] hover:border-[#926C15]'
                     }`}
                   >
                     <span>{r.label}</span>{' '}
-                    <span className={i === safeIdx ? 'text-white/80' : 'text-[#48605E]'}>
+                    <span className={i === safeIdx ? 'text-white/80' : 'text-[#6B5E48]'}>
                       ({r.widthFt}×{r.depthFt}&apos;)
                     </span>
                   </button>
@@ -475,8 +475,8 @@ export default function InteriorStudioModal({
             </div>
 
             {/* 2A. Design Finishes (Side by Side Left) */}
-            <fieldset className="interior-finishes !m-0 !border-[#CFE3E0] !p-3">
-              <legend className="px-1 text-xs font-bold text-[#0E8C84]">Design finishes</legend>
+            <fieldset className="interior-finishes !m-0 !border-[#E6DEC8] !p-3">
+              <legend className="px-1 text-xs font-bold text-[#926C15]">Design finishes</legend>
               <div className="form-grid !gap-2">
                 <label>
                   Material palette
@@ -563,10 +563,10 @@ export default function InteriorStudioModal({
             </fieldset>
 
             {/* 2B. Interior Style & Targeted Colors (Side by Side Right) */}
-            <div className="space-y-2.5 rounded-xl border border-[#CFE3E0] bg-[#EAF4F2]/40 p-3">
+            <div className="space-y-2.5 rounded-xl border border-[#E6DEC8] bg-[#FFFFFF]/40 p-3">
               <div className="space-y-1">
-                <strong className="flex items-center gap-1 text-xs font-bold text-[#152423]">
-                  <Layers size={13} className="text-[#0E8C84]" /> Interior Style (13)
+                <strong className="flex items-center gap-1 text-xs font-bold text-[#1C1710]">
+                  <Layers size={13} className="text-[#926C15]" /> Interior Style (13)
                 </strong>
                 <select
                   aria-label="Interior theme style"
@@ -583,9 +583,9 @@ export default function InteriorStudioModal({
                 </select>
               </div>
 
-              <div className="space-y-1.5 border-t border-[#CFE3E0] pt-2">
-                <strong className="flex items-center gap-1 text-xs font-bold text-[#152423]">
-                  <Paintbrush size={13} className="text-[#0E8C84]" /> Targeted Object Colors
+              <div className="space-y-1.5 border-t border-[#E6DEC8] pt-2">
+                <strong className="flex items-center gap-1 text-xs font-bold text-[#1C1710]">
+                  <Paintbrush size={13} className="text-[#926C15]" /> Targeted Object Colors
                 </strong>
                 <select
                   aria-label="Target color object"
@@ -611,7 +611,7 @@ export default function InteriorStudioModal({
                       }}
                       className={`h-5 w-5 rounded-full border ${
                         activeCfg[colorTarget] === hex
-                          ? 'scale-110 ring-2 ring-[#0E8C84]'
+                          ? 'scale-110 ring-2 ring-[#926C15]'
                           : 'border-black/15'
                       }`}
                       style={{ background: hex }}
@@ -620,7 +620,7 @@ export default function InteriorStudioModal({
                   <input
                     type="color"
                     aria-label="Custom HEX color picker"
-                    value={(activeCfg[colorTarget] as string) || '#0E8C84'}
+                    value={(activeCfg[colorTarget] as string) || '#926C15'}
                     onChange={(e) => {
                       const hex = e.target.value;
                       commitRoomUpdate((cur) => ({ ...cur, [colorTarget]: hex }));
@@ -630,7 +630,7 @@ export default function InteriorStudioModal({
                   <input
                     type="text"
                     aria-label="Custom HEX code"
-                    value={(activeCfg[colorTarget] as string) || '#0E8C84'}
+                    value={(activeCfg[colorTarget] as string) || '#926C15'}
                     onChange={(e) =>
                       commitRoomUpdate((cur) => ({ ...cur, [colorTarget]: e.target.value }))
                     }
@@ -639,7 +639,7 @@ export default function InteriorStudioModal({
                 </div>
 
                 {recentColors.length > 0 && (
-                  <div className="flex items-center gap-1 text-[10px] text-[#48605E]">
+                  <div className="flex items-center gap-1 text-[10px] text-[#6B5E48]">
                     <span>Recent:</span>
                     {recentColors.map((rc) => (
                       <button
@@ -656,8 +656,8 @@ export default function InteriorStudioModal({
             </div>
 
             {/* 3. Room-Specific Options, Surfaces & Lighting (Full Left-Panel Width, Multi-Column) */}
-            <div className="space-y-2.5 rounded-xl border border-[#CFE3E0] bg-white p-3 text-xs sm:col-span-2">
-              <strong className="block text-[#0E8C84]">
+            <div className="space-y-2.5 rounded-xl border border-[#E6DEC8] bg-white p-3 text-xs sm:col-span-2">
+              <strong className="block text-[#926C15]">
                 {activeRoom.type} Configuration, Surfaces &amp; Lighting
               </strong>
 
@@ -881,7 +881,7 @@ export default function InteriorStudioModal({
                 </label>
               )}
 
-              <div className="grid grid-cols-2 gap-2 border-t border-[#CFE3E0] pt-2 sm:grid-cols-3">
+              <div className="grid grid-cols-2 gap-2 border-t border-[#E6DEC8] pt-2 sm:grid-cols-3">
                 <label>
                   Wall finish
                   <select
@@ -1057,8 +1057,8 @@ export default function InteriorStudioModal({
             </div>
 
             {/* 4A. Furniture Layout (Side by Side Left) */}
-            <div className="space-y-2 rounded-xl border border-[#CFE3E0] bg-white p-3">
-              <strong className="block text-[11px] font-bold uppercase tracking-wider text-[#48605E]">
+            <div className="space-y-2 rounded-xl border border-[#E6DEC8] bg-white p-3">
+              <strong className="block text-[11px] font-bold uppercase tracking-wider text-[#6B5E48]">
                 Furniture Layout ({activeCfg.furniture.length})
               </strong>
               <div className="flex gap-1.5">
@@ -1100,7 +1100,7 @@ export default function InteriorStudioModal({
                     }));
                     setSelectedFurnitureId(id);
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#0E8C84] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#09736D]"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#926C15] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#926C15]"
                 >
                   <Plus size={12} /> Add
                 </button>
@@ -1112,15 +1112,15 @@ export default function InteriorStudioModal({
                     key={fp.id}
                     className={`rounded-lg border px-2 py-1.5 text-[11px] ${
                       fp.id === selectedFurnitureId
-                        ? 'border-[#E85D4A] bg-[#E85D4A]/5'
-                        : 'border-[#CFE3E0] bg-[#EAF4F2]/40'
+                        ? 'border-[#DBB42C] bg-[#DBB42C]/5'
+                        : 'border-[#E6DEC8] bg-[#FFFFFF]/40'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
                       <button
                         type="button"
                         onClick={() => setSelectedFurnitureId(fp.id)}
-                        className="truncate text-left font-semibold text-[#152423] hover:text-[#0E8C84]"
+                        className="truncate text-left font-semibold text-[#1C1710] hover:text-[#926C15]"
                       >
                         {fp.label} · {formatInr(fp.priceInr)}
                       </button>
@@ -1133,7 +1133,7 @@ export default function InteriorStudioModal({
                             furniture: cur.furniture.filter((x) => x.id !== fp.id),
                           }))
                         }
-                        className="text-[#48605E] hover:text-[#E85D4A]"
+                        className="text-[#6B5E48] hover:text-[#DBB42C]"
                       >
                         <Trash2 size={11} />
                       </button>
@@ -1143,8 +1143,8 @@ export default function InteriorStudioModal({
               </div>
 
               {selectedPiece && (
-                <div className="space-y-1.5 rounded-xl border border-[#0E8C84]/35 bg-[#EAF4F2] p-2 text-[11px]">
-                  <strong className="block text-[#0E8C84]">
+                <div className="space-y-1.5 rounded-xl border border-[#926C15]/35 bg-[#FFFFFF] p-2 text-[11px]">
+                  <strong className="block text-[#926C15]">
                     Selected: {selectedPiece.label}
                   </strong>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -1230,45 +1230,45 @@ export default function InteriorStudioModal({
             </div>
 
             {/* 4B. Interior Cost Estimate (Side by Side Right) */}
-            <div className="flex flex-col justify-between rounded-xl border border-[#0E8C84]/35 bg-[#EAF4F2] p-3 text-xs">
+            <div className="flex flex-col justify-between rounded-xl border border-[#926C15]/35 bg-[#FFFFFF] p-3 text-xs">
               <div>
-                <div className="mb-2 flex items-center justify-between border-b border-[#CFE3E0] pb-2">
-                  <strong className="flex items-center gap-1 text-[#0E8C84]">
+                <div className="mb-2 flex items-center justify-between border-b border-[#E6DEC8] pb-2">
+                  <strong className="flex items-center gap-1 text-[#926C15]">
                     <IndianRupee size={13} /> Interior Cost Estimate
                   </strong>
-                  <strong className="text-sm text-[#152423]">
+                  <strong className="text-sm text-[#1C1710]">
                     {formatInr(costReport.totalInteriorCostInr)}
                   </strong>
                 </div>
-                <dl className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-[#48605E]">
+                <dl className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-[#6B5E48]">
                   <dt>Furniture ({studioConfig.rooms.length} rooms)</dt>
-                  <dd className="text-right font-semibold text-[#152423]">
+                  <dd className="text-right font-semibold text-[#1C1710]">
                     {formatInr(costReport.furnitureCostInr)}
                   </dd>
                   <dt>Flooring &amp; Finishes</dt>
-                  <dd className="text-right font-semibold text-[#152423]">
+                  <dd className="text-right font-semibold text-[#1C1710]">
                     {formatInr(costReport.flooringCostInr)}
                   </dd>
                   <dt>Wall &amp; Panelling</dt>
-                  <dd className="text-right font-semibold text-[#152423]">
+                  <dd className="text-right font-semibold text-[#1C1710]">
                     {formatInr(costReport.wallFinishingCostInr)}
                   </dd>
                   <dt>Ceiling &amp; Lighting</dt>
-                  <dd className="text-right font-semibold text-[#152423]">
+                  <dd className="text-right font-semibold text-[#1C1710]">
                     {formatInr(costReport.ceilingCostInr + costReport.lightingCostInr)}
                   </dd>
                   <dt>Kitchen &amp; Bath Fit-out</dt>
-                  <dd className="text-right font-semibold text-[#152423]">
+                  <dd className="text-right font-semibold text-[#1C1710]">
                     {formatInr(costReport.kitchenInteriorCostInr + costReport.bathroomInteriorCostInr)}
                   </dd>
                   <dt>Decor &amp; Installation (8%)</dt>
-                  <dd className="text-right font-semibold text-[#152423]">
+                  <dd className="text-right font-semibold text-[#1C1710]">
                     {formatInr(costReport.decorativeCostInr + costReport.installationCostInr)}
                   </dd>
-                  <dt className="border-t border-[#CFE3E0] pt-1 font-bold text-[#152423]">
+                  <dt className="border-t border-[#E6DEC8] pt-1 font-bold text-[#1C1710]">
                     Selected ({activeRoom.label})
                   </dt>
-                  <dd className="border-t border-[#CFE3E0] pt-1 text-right font-bold text-[#0E8C84]">
+                  <dd className="border-t border-[#E6DEC8] pt-1 text-right font-bold text-[#926C15]">
                     {formatInr(costReport.costPerRoom[activeRoom.id] ?? 0)}
                   </dd>
                 </dl>
@@ -1277,14 +1277,14 @@ export default function InteriorStudioModal({
                 <button
                   type="button"
                   onClick={handleResetRoom}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#CFE3E0] bg-white px-2 py-1 text-[11px] font-semibold text-[#152423]"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E6DEC8] bg-white px-2 py-1 text-[11px] font-semibold text-[#1C1710]"
                 >
                   <RotateCcw size={11} /> Reset Room
                 </button>
                 <button
                   type="button"
                   onClick={handleResetAll}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#CFE3E0] bg-white px-2 py-1 text-[11px] font-semibold text-[#48605E]"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E6DEC8] bg-white px-2 py-1 text-[11px] font-semibold text-[#6B5E48]"
                 >
                   Reset All Interior Changes
                 </button>
@@ -1296,7 +1296,7 @@ export default function InteriorStudioModal({
         {/* RIGHT PANE: LARGE INTERACTIVE 3D / EYE-LEVEL / 2D ROOM CANVAS */}
         <div
           className={`flex flex-col justify-between gap-3 bg-white p-4 shadow-xs ${
-            isPage ? 'rounded-2xl border border-[#CFE3E0]' : 'lg:overflow-y-auto'
+            isPage ? 'rounded-2xl border border-[#E6DEC8]' : 'lg:overflow-y-auto'
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1314,13 +1314,13 @@ export default function InteriorStudioModal({
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <label className="!mb-0 inline-flex items-center gap-1.5 rounded-lg border border-[#CFE3E0] bg-white px-2.5 py-1 text-xs font-semibold text-[#152423]">
+              <label className="!mb-0 inline-flex items-center gap-1.5 rounded-lg border border-[#E6DEC8] bg-white px-2.5 py-1 text-xs font-semibold text-[#1C1710]">
                 Lighting
                 <select
                   aria-label="Lighting"
                   value={lightingVal}
                   onChange={(e) => setLightingVal(e.target.value)}
-                  className="!m-0 !min-h-0 !border-0 !bg-transparent !p-0 text-xs font-bold text-[#0E8C84]"
+                  className="!m-0 !min-h-0 !border-0 !bg-transparent !p-0 text-xs font-bold text-[#926C15]"
                 >
                   <option value="Daylight">Daylight</option>
                   <option value="Evening">Evening light</option>
@@ -1336,8 +1336,8 @@ export default function InteriorStudioModal({
                 onClick={() => setBeforeAfter((b) => !b)}
                 className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
                   beforeAfter
-                    ? 'border-[#0E8C84] bg-[#0E8C84] text-white'
-                    : 'border-[#CFE3E0] bg-white text-[#152423]'
+                    ? 'border-[#926C15] bg-[#926C15] text-white'
+                    : 'border-[#E6DEC8] bg-white text-[#1C1710]'
                 }`}
               >
                 <Columns2 size={13} /> Compare Before &amp; After
@@ -1346,7 +1346,7 @@ export default function InteriorStudioModal({
               <button
                 type="button"
                 onClick={() => setCameraResetToken((t) => t + 1)}
-                className="rounded-lg border border-[#CFE3E0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#152423] hover:border-[#0E8C84]"
+                className="rounded-lg border border-[#E6DEC8] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1C1710] hover:border-[#926C15]"
               >
                 Reset camera
               </button>
@@ -1355,7 +1355,7 @@ export default function InteriorStudioModal({
                 type="button"
                 aria-label="Expand preview canvas"
                 onClick={() => setFullscreenWindow((f) => !f)}
-                className="rounded-lg border border-[#CFE3E0] bg-white px-2 py-1.5 text-xs font-semibold text-[#152423] hover:border-[#0E8C84]"
+                className="rounded-lg border border-[#E6DEC8] bg-white px-2 py-1.5 text-xs font-semibold text-[#1C1710] hover:border-[#926C15]"
               >
                 <Expand size={13} />
               </button>
@@ -1391,7 +1391,7 @@ export default function InteriorStudioModal({
                       textAnchor="middle"
                       fontSize={Math.min(13, (r.w * planW) / 6, r.h * planD * 0.4)}
                       fontWeight="700"
-                      fill="#152423"
+                      fill="#1C1710"
                     >
                       {r.name}
                     </text>
@@ -1401,7 +1401,7 @@ export default function InteriorStudioModal({
             ) : beforeAfter ? (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <div>
-                  <span className="mb-1 block text-center text-[11px] font-bold uppercase text-[#48605E]">
+                  <span className="mb-1 block text-center text-[11px] font-bold uppercase text-[#6B5E48]">
                     Baseline Concept
                   </span>
                   <RoomView
@@ -1417,7 +1417,7 @@ export default function InteriorStudioModal({
                   />
                 </div>
                 <div>
-                  <span className="mb-1 block text-center text-[11px] font-bold uppercase text-[#0E8C84]">
+                  <span className="mb-1 block text-center text-[11px] font-bold uppercase text-[#926C15]">
                     Customized ({activeCfg.style})
                   </span>
                   <RoomView
@@ -1478,34 +1478,34 @@ export default function InteriorStudioModal({
           </div>
 
           {/* Summary KPI Strip Under Preview Stage */}
-          <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-[#CFE3E0] bg-[#EAF4F2]/40 p-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-[#E6DEC8] bg-[#FFFFFF]/40 p-3 sm:grid-cols-4">
             <div>
-              <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#48605E]">
+              <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B5E48]">
                 Active Room Area
               </span>
-              <strong className="text-sm font-bold text-[#152423]">
+              <strong className="text-sm font-bold text-[#1C1710]">
                 {Math.round(activeRoom.widthFt * activeRoom.depthFt)} sq ft
               </strong>
             </div>
             <div>
-              <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#48605E]">
+              <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B5E48]">
                 Theme Style
               </span>
-              <strong className="text-sm font-bold text-[#152423]">{activeCfg.style}</strong>
+              <strong className="text-sm font-bold text-[#1C1710]">{activeCfg.style}</strong>
             </div>
             <div>
-              <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#48605E]">
+              <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B5E48]">
                 Flooring / Wall
               </span>
-              <strong className="truncate block text-sm font-bold text-[#152423]">
+              <strong className="truncate block text-sm font-bold text-[#1C1710]">
                 {activeCfg.flooringMaterial}
               </strong>
             </div>
             <div>
-              <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#0E8C84]">
+              <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#926C15]">
                 Total Interior Budget
               </span>
-              <strong className="text-sm font-bold text-[#0E8C84]">
+              <strong className="text-sm font-bold text-[#926C15]">
                 {formatInr(costReport.totalInteriorCostInr)}
               </strong>
             </div>
@@ -1519,7 +1519,7 @@ export default function InteriorStudioModal({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#072B29]/75 backdrop-blur-xs ${
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#76550F]/75 backdrop-blur-xs ${
         fullscreenWindow ? 'p-0' : 'p-1.5 sm:p-4'
       }`}
     >

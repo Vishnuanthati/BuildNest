@@ -39,8 +39,8 @@ function getPasswordStrength(password: string): {
     return {
       score: 0,
       label: 'Enter a password',
-      barColor: 'bg-[#CFE3E0]',
-      textColor: 'text-[#48605E]',
+      barColor: 'bg-[#E6DEC8]',
+      textColor: 'text-[#6B5E48]',
     };
   }
   let score = 0;
@@ -54,8 +54,8 @@ function getPasswordStrength(password: string): {
     return {
       score: 1,
       label: 'Weak',
-      barColor: 'bg-[#E85D4A]',
-      textColor: 'text-[#E85D4A]',
+      barColor: 'bg-[#DBB42C]',
+      textColor: 'text-[#DBB42C]',
     };
   }
   if (score === 2) {
@@ -70,15 +70,15 @@ function getPasswordStrength(password: string): {
     return {
       score: 3,
       label: 'Good',
-      barColor: 'bg-[#0E8C84]',
-      textColor: 'text-[#0E8C84]',
+      barColor: 'bg-[#926C15]',
+      textColor: 'text-[#926C15]',
     };
   }
   return {
     score: 4,
     label: 'Strong',
-    barColor: 'bg-[#086A64]',
-    textColor: 'text-[#086A64]',
+    barColor: 'bg-[#76550F]',
+    textColor: 'text-[#76550F]',
   };
 }
 
@@ -350,45 +350,45 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#EAF4F2] px-4 py-10 text-[#152423]">
-      <div className="w-full max-w-md border border-[#CFE3E0] bg-white p-8 shadow-[0_18px_45px_rgba(14,140,132,0.1)]">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#FFFFFF] px-4 py-10 text-[#1C1710]">
+      <div className="w-full max-w-md border border-[#E6DEC8] bg-white p-8 shadow-[0_18px_45px_rgba(146,108,21,0.1)]">
         {/* Header Branding */}
-        <div className="mb-6 flex items-center justify-between border-b border-[#CFE3E0] pb-4">
+        <div className="mb-6 flex items-center justify-between border-b border-[#E6DEC8] pb-4">
           <Link href="/" className="inline-flex items-center" aria-label="RealHouz Home">
             <BrandWordmark />
           </Link>
-          <span className="border border-[#CFE3E0] bg-[#EAF4F2] px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-[#0E8C84]">
+          <span className="border border-[#E6DEC8] bg-[#FFFFFF] px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-[#926C15]">
             Security
           </span>
         </div>
 
-        <h1 className="!m-0 text-2xl font-bold tracking-tight text-[#152423]">
+        <h1 className="!m-0 text-2xl font-bold tracking-tight text-[#1C1710]">
           Reset Password
         </h1>
 
         {checking ? (
           <div className="mt-6 space-y-3 py-4" aria-busy="true">
-            <div className="h-4 w-3/4 animate-pulse bg-[#CFE3E0]/70" />
-            <div className="h-10 w-full animate-pulse bg-[#EAF4F2]" />
-            <div className="h-10 w-full animate-pulse bg-[#EAF4F2]" />
+            <div className="h-4 w-3/4 animate-pulse bg-[#E6DEC8]/70" />
+            <div className="h-10 w-full animate-pulse bg-[#FFFFFF]" />
+            <div className="h-10 w-full animate-pulse bg-[#FFFFFF]" />
           </div>
         ) : successMessage ? (
           <div className="mt-5 space-y-4">
             <div
               role="status"
-              className="flex items-start gap-3 border border-[#0E8C84] bg-[#EAF4F2] p-4 text-sm text-[#152423]"
+              className="flex items-start gap-3 border border-[#926C15] bg-[#FFFFFF] p-4 text-sm text-[#1C1710]"
             >
-              <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-[#0E8C84]" />
+              <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-[#926C15]" />
               <div>
                 <p className="!m-0 font-semibold">{successMessage}</p>
-                <p className="mt-1.5 text-xs text-[#48605E]">
+                <p className="mt-1.5 text-xs text-[#6B5E48]">
                   Redirecting you to Sign In…
                 </p>
               </div>
             </div>
             <Link
               href={`/?signin=1&role=${encodeURIComponent(tokenRole)}&reset=1`}
-              className="button primary full !rounded-none !bg-[#0E8C84] text-center hover:!bg-[#E85D4A]"
+              className="button primary full !rounded-none !bg-[#926C15] text-center hover:!bg-[#DBB42C]"
             >
               Go to Sign In <ArrowRight size={16} />
             </Link>
@@ -397,24 +397,24 @@ export default function ResetPasswordPage() {
           <div className="mt-5 space-y-5">
             <div
               role="alert"
-              className="flex items-start gap-3 border border-[#E85D4A]/45 bg-[#E85D4A]/10 p-4 text-sm text-[#2B010B]"
+              className="flex items-start gap-3 border border-[#DBB42C]/45 bg-[#DBB42C]/10 p-4 text-sm text-[#1C1710]"
             >
-              <ShieldAlert size={20} className="mt-0.5 shrink-0 text-[#E85D4A]" />
+              <ShieldAlert size={20} className="mt-0.5 shrink-0 text-[#DBB42C]" />
               <div>
                 <p className="!m-0 font-semibold">Reset Link Unavailable</p>
                 <p className="mt-1 text-xs">{tokenError}</p>
               </div>
             </div>
 
-            <div className="space-y-3 border border-[#CFE3E0] bg-[#EAF4F2]/50 p-4">
-              <p className="!m-0 text-xs font-semibold uppercase tracking-wider text-[#0E8C84]">
+            <div className="space-y-3 border border-[#E6DEC8] bg-[#FFFFFF]/50 p-4">
+              <p className="!m-0 text-xs font-semibold uppercase tracking-wider text-[#926C15]">
                 Request a New Reset Link
               </p>
 
               <div
                 role="tablist"
                 aria-label="Account role for recovery"
-                className="grid grid-cols-3 gap-1 border border-[#CFE3E0] bg-white p-1"
+                className="grid grid-cols-3 gap-1 border border-[#E6DEC8] bg-white p-1"
               >
                 {(['buyer', 'seller', 'admin'] as const).map((r) => (
                   <button
@@ -431,9 +431,9 @@ export default function ResetPasswordPage() {
                     className={`py-1.5 text-xs font-semibold transition ${
                       resendRole === r
                         ? r === 'admin'
-                          ? 'bg-[#2B010B] text-white'
-                          : 'bg-[#0E8C84] text-white'
-                        : 'text-[#152423] hover:text-[#0E8C84]'
+                          ? 'bg-[#926C15] text-white'
+                          : 'bg-[#926C15] text-white'
+                        : 'text-[#1C1710] hover:text-[#926C15]'
                     }`}
                   >
                     {r === 'buyer' ? 'User' : r === 'seller' ? 'Seller' : 'Admin'}
@@ -445,13 +445,13 @@ export default function ResetPasswordPage() {
                 <div className="space-y-3">
                   <div
                     role="status"
-                    className="flex items-start gap-2 border border-[#0E8C84]/40 bg-white p-3 text-xs text-[#152423]"
+                    className="flex items-start gap-2 border border-[#926C15]/40 bg-white p-3 text-xs text-[#1C1710]"
                   >
-                    <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#0E8C84]" />
+                    <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#926C15]" />
                     <span>{resendMessage || RECOVERY_SUCCESS_MESSAGE}</span>
                   </div>
                   {resendError && (
-                    <p className="!m-0 text-xs font-medium text-[#E85D4A]" role="alert">
+                    <p className="!m-0 text-xs font-medium text-[#DBB42C]" role="alert">
                       {resendError}
                     </p>
                   )}
@@ -459,7 +459,7 @@ export default function ResetPasswordPage() {
                     type="button"
                     disabled={resending || resendCooldownSeconds > 0}
                     onClick={() => void sendRecoveryRequest(resendEmail, resendRole)}
-                    className="button primary full !rounded-none !bg-[#0E8C84] hover:!bg-[#E85D4A] disabled:opacity-60"
+                    className="button primary full !rounded-none !bg-[#926C15] hover:!bg-[#DBB42C] disabled:opacity-60"
                   >
                     {resending ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={14} />}
                     {resending
@@ -475,14 +475,14 @@ export default function ResetPasswordPage() {
                       setResendMessage('');
                       setResendError('');
                     }}
-                    className="w-full text-center text-xs font-semibold text-[#0E8C84] hover:text-[#E85D4A]"
+                    className="w-full text-center text-xs font-semibold text-[#926C15] hover:text-[#DBB42C]"
                   >
                     Change email address
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handleRequestNewLink} className="space-y-3">
-                  <label className="block text-xs font-medium text-[#152423]">
+                  <label className="block text-xs font-medium text-[#1C1710]">
                     Registered email address
                     <input
                       type="email"
@@ -490,18 +490,18 @@ export default function ResetPasswordPage() {
                       value={resendEmail}
                       onChange={(e) => setResendEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="mt-1 w-full border border-[#CFE3E0] bg-white px-3 py-2 text-sm text-[#152423] outline-none focus:border-[#0E8C84]"
+                      className="mt-1 w-full border border-[#E6DEC8] bg-white px-3 py-2 text-sm text-[#1C1710] outline-none focus:border-[#926C15]"
                     />
                   </label>
                   {resendError && (
-                    <p className="!m-0 text-xs font-medium text-[#E85D4A]" role="alert">
+                    <p className="!m-0 text-xs font-medium text-[#DBB42C]" role="alert">
                       {resendError}
                     </p>
                   )}
                   <button
                     type="submit"
                     disabled={resending || resendCooldownSeconds > 0}
-                    className="button primary full !rounded-none !bg-[#0E8C84] hover:!bg-[#E85D4A] disabled:opacity-60"
+                    className="button primary full !rounded-none !bg-[#926C15] hover:!bg-[#DBB42C] disabled:opacity-60"
                   >
                     {resending ? <Loader2 size={15} className="animate-spin" /> : <Mail size={15} />}
                     {resending
@@ -516,7 +516,7 @@ export default function ResetPasswordPage() {
 
             <Link
               href="/?signin=1"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0E8C84] hover:text-[#E85D4A]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#926C15] hover:text-[#DBB42C]"
             >
               <ArrowLeft size={14} />
               Back to sign in
@@ -525,12 +525,12 @@ export default function ResetPasswordPage() {
         ) : (
           <form onSubmit={handleResetSubmit} className="mt-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="!m-0 text-xs leading-relaxed text-[#48605E]">
+              <p className="!m-0 text-xs leading-relaxed text-[#6B5E48]">
                 {maskedEmail
                   ? `Create a strong new password for ${maskedEmail}.`
                   : 'Enter a strong new password for your RealHouz account.'}
               </p>
-              <span className="border border-[#CFE3E0] bg-[#EAF4F2] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#2B010B]">
+              <span className="border border-[#E6DEC8] bg-[#FFFFFF] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1C1710]">
                 {ROLE_LABELS[tokenRole]}
               </span>
             </div>
@@ -539,7 +539,7 @@ export default function ResetPasswordPage() {
             <div>
               <label
                 htmlFor="reset-new-password"
-                className="mb-1 block text-xs font-semibold text-[#152423]"
+                className="mb-1 block text-xs font-semibold text-[#1C1710]"
               >
                 New Password
               </label>
@@ -552,13 +552,13 @@ export default function ResetPasswordPage() {
                   onChange={(e) => setNewPassword(e.target.value)}
                   autoComplete="new-password"
                   placeholder="At least 8 characters"
-                  className="w-full border border-[#CFE3E0] bg-white px-3 py-2.5 pr-10 text-sm text-[#152423] outline-none focus:border-[#0E8C84]"
+                  className="w-full border border-[#E6DEC8] bg-white px-3 py-2.5 pr-10 text-sm text-[#1C1710] outline-none focus:border-[#926C15]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNew((prev) => !prev)}
                   aria-label={showNew ? 'Hide new password' : 'Show new password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#48605E] hover:text-[#0E8C84]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B5E48] hover:text-[#926C15]"
                 >
                   {showNew ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
@@ -568,7 +568,7 @@ export default function ResetPasswordPage() {
             {/* Password Strength Indicator */}
             <div className="space-y-1.5" aria-live="polite">
               <div className="flex items-center justify-between text-[11px]">
-                <span className="font-medium text-[#48605E]">Password strength</span>
+                <span className="font-medium text-[#6B5E48]">Password strength</span>
                 <span className={`font-semibold ${strength.textColor}`}>{strength.label}</span>
               </div>
               <div
@@ -583,7 +583,7 @@ export default function ResetPasswordPage() {
                   <span
                     key={segment}
                     className={`h-1.5 transition-colors duration-200 ${
-                      strength.score >= segment ? strength.barColor : 'bg-[#CFE3E0]/70'
+                      strength.score >= segment ? strength.barColor : 'bg-[#E6DEC8]/70'
                     }`}
                   />
                 ))}
@@ -594,7 +594,7 @@ export default function ResetPasswordPage() {
             <div>
               <label
                 htmlFor="reset-confirm-password"
-                className="mb-1 block text-xs font-semibold text-[#152423]"
+                className="mb-1 block text-xs font-semibold text-[#1C1710]"
               >
                 Confirm Password
               </label>
@@ -607,13 +607,13 @@ export default function ResetPasswordPage() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   autoComplete="new-password"
                   placeholder="Re-enter your new password"
-                  className="w-full border border-[#CFE3E0] bg-white px-3 py-2.5 pr-10 text-sm text-[#152423] outline-none focus:border-[#0E8C84]"
+                  className="w-full border border-[#E6DEC8] bg-white px-3 py-2.5 pr-10 text-sm text-[#1C1710] outline-none focus:border-[#926C15]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirm((prev) => !prev)}
                   aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#48605E] hover:text-[#0E8C84]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B5E48] hover:text-[#926C15]"
                 >
                   {showConfirm ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
@@ -621,22 +621,22 @@ export default function ResetPasswordPage() {
             </div>
 
             {/* Strength Checklist */}
-            <div className="space-y-1 border border-[#CFE3E0] bg-[#EAF4F2]/60 p-3 text-[11px] text-[#48605E]">
-              <div className={hasLength ? 'font-semibold text-[#0E8C84]' : ''}>
+            <div className="space-y-1 border border-[#E6DEC8] bg-[#FFFFFF]/60 p-3 text-[11px] text-[#6B5E48]">
+              <div className={hasLength ? 'font-semibold text-[#926C15]' : ''}>
                 • At least 8 characters
               </div>
-              <div className={hasUpperAndLower ? 'font-semibold text-[#0E8C84]' : ''}>
+              <div className={hasUpperAndLower ? 'font-semibold text-[#926C15]' : ''}>
                 • Contains both uppercase and lowercase letters
               </div>
-              <div className={hasNumberOrSymbol ? 'font-semibold text-[#0E8C84]' : ''}>
+              <div className={hasNumberOrSymbol ? 'font-semibold text-[#926C15]' : ''}>
                 • Contains at least one number or symbol
               </div>
               {confirmPassword && (
                 <div
                   className={
                     passwordsMatch
-                      ? 'font-semibold text-[#0E8C84]'
-                      : 'font-semibold text-[#E85D4A]'
+                      ? 'font-semibold text-[#926C15]'
+                      : 'font-semibold text-[#DBB42C]'
                   }
                 >
                   • {passwordsMatch ? 'Passwords match' : 'Passwords do not match'}
@@ -645,7 +645,7 @@ export default function ResetPasswordPage() {
             </div>
 
             {formError && (
-              <p className="!m-0 text-xs font-semibold text-[#E85D4A]" role="alert">
+              <p className="!m-0 text-xs font-semibold text-[#DBB42C]" role="alert">
                 {formError}
               </p>
             )}
@@ -653,7 +653,7 @@ export default function ResetPasswordPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="button primary full !rounded-none !bg-[#0E8C84] hover:!bg-[#E85D4A] disabled:opacity-60"
+              className="button primary full !rounded-none !bg-[#926C15] hover:!bg-[#DBB42C] disabled:opacity-60"
             >
               {submitting ? <Loader2 size={16} className="animate-spin" /> : <KeyRound size={16} />}
               {submitting ? 'Updating password…' : 'Update Password'}
@@ -662,7 +662,7 @@ export default function ResetPasswordPage() {
             <div className="pt-1 text-center">
               <Link
                 href="/?signin=1"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#48605E] hover:text-[#0E8C84]"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#6B5E48] hover:text-[#926C15]"
               >
                 <ArrowLeft size={13} />
                 Back to sign in

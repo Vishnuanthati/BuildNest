@@ -486,10 +486,10 @@ export default function ActiveFilterChips({
 
   return (
     <div
-      className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#CFE3E0] bg-white px-4 py-3 shadow-xs"
+      className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E6DEC8] bg-white px-4 py-3 shadow-xs"
       aria-label="Active filters"
     >
-      <span className="text-[11px] font-bold uppercase tracking-wider text-[#48605E]">
+      <span className="text-[11px] font-bold uppercase tracking-wider text-[#6B5E48]">
         Active ({chips.length}):
       </span>
       {chips.map((chip) => (
@@ -498,7 +498,7 @@ export default function ActiveFilterChips({
           type="button"
           onClick={chip.onRemove}
           aria-label={`Remove filter ${chip.label}`}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#0E8C84]/30 bg-[#EAF4F2] px-2.5 py-1 text-xs font-medium text-[#0E8C84] transition hover:border-[#E85D4A] hover:bg-[#E85D4A]/10 hover:text-[#E85D4A]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#926C15]/30 bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#926C15] transition hover:border-[#DBB42C] hover:bg-[#DBB42C]/10 hover:text-[#DBB42C]"
         >
           <span>{chip.label}</span>
           <X size={12} />
@@ -511,7 +511,7 @@ export default function ActiveFilterChips({
             onClearAll();
           }
         }}
-        className="ml-auto text-xs font-semibold text-[#2B010B] underline-offset-2 hover:text-[#E85D4A] hover:underline"
+        className="ml-auto text-xs font-semibold text-[#1C1710] underline-offset-2 hover:text-[#DBB42C] hover:underline"
       >
         Clear All
       </button>

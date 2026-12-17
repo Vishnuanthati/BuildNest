@@ -290,7 +290,7 @@ export default function HomeNavbar({
 
   return (
     <>
-      <header className="fixed left-0 right-0 top-0 z-50 w-full border-b border-[#CFE3E0] bg-white/95 backdrop-blur-md">
+      <header className="fixed left-0 right-0 top-0 z-50 w-full border-b border-[#E6DEC8] bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:grid xl:grid-cols-[1fr_auto_1fr]">
           {/* Left: Logo + Animated RealHouz Wordmark */}
           <div className="flex shrink-0 items-center justify-self-start">
@@ -334,19 +334,19 @@ export default function HomeNavbar({
               onKeyDown={handleHomeTriggerKeyDown}
               aria-expanded={homeDropdownOpen}
               aria-haspopup="menu"
-              className="group relative flex h-full items-center gap-1.5 text-[14px] font-medium text-[#0E8C84] transition-colors hover:text-[#0E8C84]"
+              className="group relative flex h-full items-center gap-1.5 text-[14px] font-medium text-[#926C15] transition-colors hover:text-[#926C15]"
             >
               <span>Home</span>
               <ChevronDown
                 size={14}
                 strokeWidth={2.2}
                 className={`transition-transform duration-200 ${
-                  homeDropdownOpen ? 'rotate-180 text-[#E85D4A]' : 'text-[#0E8C84]'
+                  homeDropdownOpen ? 'rotate-180 text-[#DBB42C]' : 'text-[#926C15]'
                 }`}
               />
               <span
                 aria-hidden="true"
-                className="absolute bottom-0 left-0 right-0 h-[3px] origin-left scale-x-100 rounded-t-full bg-[#0E8C84] transition-transform duration-200"
+                className="absolute bottom-0 left-0 right-0 h-[3px] origin-left scale-x-100 rounded-t-full bg-[#926C15] transition-transform duration-200"
               />
             </button>
 
@@ -359,7 +359,7 @@ export default function HomeNavbar({
                   : 'pointer-events-none -translate-y-2 opacity-0'
               }`}
             >
-              <div className="overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white p-1.5 shadow-[0_18px_40px_rgba(14,140,132,0.14)]">
+              <div className="overflow-hidden rounded-2xl border border-[#E6DEC8] bg-white p-1.5 shadow-[0_18px_40px_rgba(146,108,21,0.14)]">
                 {HOME_DROPDOWN_ITEMS.map((item, idx) => {
                   const isActive = activeSection === item.target;
                   return (
@@ -374,14 +374,14 @@ export default function HomeNavbar({
                       onKeyDown={(e) => handleHomeItemKeyDown(e, idx)}
                       className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-[13px] font-medium transition ${
                         isActive
-                          ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]'
-                          : 'text-[#152423] hover:bg-[#EAF4F2]/80 hover:text-[#E85D4A]'
+                          ? 'bg-[#FFFFFF] font-semibold text-[#926C15]'
+                          : 'text-[#1C1710] hover:bg-[#FFFFFF]/80 hover:text-[#DBB42C]'
                       }`}
                     >
                       <span>{item.label}</span>
                       <span
                         className={`h-1.5 w-1.5 rounded-full transition-opacity ${
-                          isActive ? 'bg-[#0E8C84] opacity-100' : 'bg-[#E85D4A] opacity-0'
+                          isActive ? 'bg-[#926C15] opacity-100' : 'bg-[#DBB42C] opacity-0'
                         }`}
                       />
                     </button>
@@ -395,12 +395,12 @@ export default function HomeNavbar({
           <Link
             href="/discover"
             onClick={(e) => handleProtectedRouteClick(e, '/discover')}
-            className="group relative flex h-full items-center whitespace-nowrap text-[14px] font-medium text-[#48605E] transition-colors hover:text-[#152423]"
+            className="group relative flex h-full items-center whitespace-nowrap text-[14px] font-medium text-[#6B5E48] transition-colors hover:text-[#1C1710]"
           >
             <span>Discover</span>
             <span
               aria-hidden="true"
-              className="absolute bottom-0 left-0 right-0 h-[3px] origin-left scale-x-0 rounded-t-full bg-[#0E8C84] transition-transform duration-200 group-hover:scale-x-100 group-hover:bg-[#E85D4A]"
+              className="absolute bottom-0 left-0 right-0 h-[3px] origin-left scale-x-0 rounded-t-full bg-[#926C15] transition-transform duration-200 group-hover:scale-x-100 group-hover:bg-[#DBB42C]"
             />
           </Link>
 
@@ -430,22 +430,22 @@ export default function HomeNavbar({
               onKeyDown={handleBuyTriggerKeyDown}
               aria-expanded={buyDropdownOpen}
               aria-haspopup="menu"
-              className="group relative flex h-full items-center gap-1.5 whitespace-nowrap text-[14px] font-medium text-[#48605E] transition-colors hover:text-[#152423]"
+              className="group relative flex h-full items-center gap-1.5 whitespace-nowrap text-[14px] font-medium text-[#6B5E48] transition-colors hover:text-[#1C1710]"
             >
               <span>Buy</span>
               <ChevronDown
                 size={14}
                 strokeWidth={2.2}
                 className={`transition-transform duration-200 ${
-                  buyDropdownOpen ? 'rotate-180 text-[#E85D4A]' : 'text-[#48605E]'
+                  buyDropdownOpen ? 'rotate-180 text-[#DBB42C]' : 'text-[#6B5E48]'
                 }`}
               />
               <span
                 aria-hidden="true"
                 className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${
                   buyDropdownOpen
-                    ? 'scale-x-100 bg-[#E85D4A]'
-                    : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'
+                    ? 'scale-x-100 bg-[#DBB42C]'
+                    : 'scale-x-0 bg-[#926C15] group-hover:scale-x-100 group-hover:bg-[#DBB42C]'
                 }`}
               />
             </button>
@@ -459,7 +459,7 @@ export default function HomeNavbar({
                   : 'pointer-events-none -translate-y-2 opacity-0'
               }`}
             >
-              <div className="overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white p-1.5 shadow-[0_18px_40px_rgba(14,140,132,0.14)]">
+              <div className="overflow-hidden rounded-2xl border border-[#E6DEC8] bg-white p-1.5 shadow-[0_18px_40px_rgba(146,108,21,0.14)]">
                 {BUY_DROPDOWN_ITEMS.map((item, idx) => (
                   <Link
                     key={item.href}
@@ -471,17 +471,17 @@ export default function HomeNavbar({
                     tabIndex={buyDropdownOpen ? 0 : -1}
                     onClick={(e) => handleProtectedRouteClick(e, item.href)}
                     onKeyDown={(e) => handleBuyItemKeyDown(e, idx)}
-                    className="group/item flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition hover:bg-[#EAF4F2]/80"
+                    className="group/item flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition hover:bg-[#FFFFFF]/80"
                   >
                     <span>
-                      <span className="block text-[13px] font-semibold text-[#152423] group-hover/item:text-[#0E8C84]">
+                      <span className="block text-[13px] font-semibold text-[#1C1710] group-hover/item:text-[#926C15]">
                         {item.label}
                       </span>
-                      <span className="block text-[11px] text-[#48605E]">{item.note}</span>
+                      <span className="block text-[11px] text-[#6B5E48]">{item.note}</span>
                     </span>
                     <ArrowUpRight
                       size={14}
-                      className="shrink-0 text-[#0E8C84] transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#E85D4A]"
+                      className="shrink-0 text-[#926C15] transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#DBB42C]"
                     />
                   </Link>
                 ))}
@@ -495,12 +495,12 @@ export default function HomeNavbar({
               key={item.href}
               href={item.href}
               onClick={(e) => handleProtectedRouteClick(e, item.href)}
-              className="group relative flex h-full items-center whitespace-nowrap text-[14px] font-medium text-[#48605E] transition-colors hover:text-[#152423]"
+              className="group relative flex h-full items-center whitespace-nowrap text-[14px] font-medium text-[#6B5E48] transition-colors hover:text-[#1C1710]"
             >
               <span>{item.label}</span>
               <span
                 aria-hidden="true"
-                className="absolute bottom-0 left-0 right-0 h-[3px] origin-left scale-x-0 rounded-t-full bg-[#0E8C84] transition-transform duration-200 group-hover:scale-x-100 group-hover:bg-[#E85D4A]"
+                className="absolute bottom-0 left-0 right-0 h-[3px] origin-left scale-x-0 rounded-t-full bg-[#926C15] transition-transform duration-200 group-hover:scale-x-100 group-hover:bg-[#DBB42C]"
               />
             </Link>
           ))}
@@ -531,7 +531,7 @@ export default function HomeNavbar({
                     setProjectsDropdownOpen(false);
                   }
                 }}
-                className="flex h-full items-center text-[14px] font-medium text-[#48605E] transition-colors hover:text-[#152423]"
+                className="flex h-full items-center text-[14px] font-medium text-[#6B5E48] transition-colors hover:text-[#1C1710]"
               >
                 Projects
               </Link>
@@ -541,13 +541,13 @@ export default function HomeNavbar({
                 aria-expanded={projectsDropdownOpen}
                 aria-haspopup="menu"
                 onClick={() => setProjectsDropdownOpen((prev) => !prev)}
-                className="flex items-center text-[#48605E] transition-colors hover:text-[#E85D4A]"
+                className="flex items-center text-[#6B5E48] transition-colors hover:text-[#DBB42C]"
               >
                 <ChevronDown
                   size={14}
                   strokeWidth={2.2}
                   className={`transition-transform duration-200 ${
-                    projectsDropdownOpen ? 'rotate-180 text-[#E85D4A]' : ''
+                    projectsDropdownOpen ? 'rotate-180 text-[#DBB42C]' : ''
                   }`}
                 />
               </button>
@@ -555,8 +555,8 @@ export default function HomeNavbar({
                 aria-hidden="true"
                 className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${
                   projectsDropdownOpen
-                    ? 'scale-x-100 bg-[#E85D4A]'
-                    : 'scale-x-0 bg-[#0E8C84] group-hover:scale-x-100 group-hover:bg-[#E85D4A]'
+                    ? 'scale-x-100 bg-[#DBB42C]'
+                    : 'scale-x-0 bg-[#926C15] group-hover:scale-x-100 group-hover:bg-[#DBB42C]'
                 }`}
               />
             </div>
@@ -570,7 +570,7 @@ export default function HomeNavbar({
                   : 'pointer-events-none -translate-y-2 opacity-0'
               }`}
             >
-              <div className="overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white p-1.5 shadow-[0_18px_40px_rgba(14,140,132,0.14)]">
+              <div className="overflow-hidden rounded-2xl border border-[#E6DEC8] bg-white p-1.5 shadow-[0_18px_40px_rgba(146,108,21,0.14)]">
                 {PROJECTS_DROPDOWN_ITEMS.map((item) => (
                   <Link
                     key={item.href}
@@ -586,17 +586,17 @@ export default function HomeNavbar({
                         projectsLinkRef.current?.focus();
                       }
                     }}
-                    className="group/item flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition hover:bg-[#EAF4F2]/85"
+                    className="group/item flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition hover:bg-[#FFFFFF]/85"
                   >
                     <span>
-                      <span className="block text-[13px] font-semibold text-[#152423] group-hover/item:text-[#0E8C84]">
+                      <span className="block text-[13px] font-semibold text-[#1C1710] group-hover/item:text-[#926C15]">
                         {item.label}
                       </span>
-                      <span className="block text-[11px] text-[#48605E]">{item.note}</span>
+                      <span className="block text-[11px] text-[#6B5E48]">{item.note}</span>
                     </span>
                     <ArrowUpRight
                       size={14}
-                      className="shrink-0 text-[#0E8C84] transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#E85D4A]"
+                      className="shrink-0 text-[#926C15] transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#DBB42C]"
                     />
                   </Link>
                 ))}
@@ -611,15 +611,15 @@ export default function HomeNavbar({
             <div className="flex items-center gap-2">
               <Link
                 href={workspaceHref}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#CFE3E0] bg-[#EAF4F2] px-2 py-1 sm:px-3 sm:py-1.5 text-[12px] font-semibold text-[#152423] transition hover:border-[#0E8C84]"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#E6DEC8] bg-[#FFFFFF] px-2 py-1 sm:px-3 sm:py-1.5 text-[12px] font-semibold text-[#1C1710] transition hover:border-[#926C15]"
                 title={`${user.name} workspace`}
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0E8C84] text-[11px] font-bold text-white">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#926C15] text-[11px] font-bold text-white">
                   {user.name[0]?.toUpperCase() || 'M'}
                 </span>
                 <span className="hidden sm:inline">{user.name}</span>
                 {user.role !== 'buyer' && (
-                  <span className="hidden sm:inline rounded-full bg-white px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#0E8C84]">
+                  <span className="hidden sm:inline rounded-full bg-white px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#926C15]">
                     {user.role}
                   </span>
                 )}
@@ -629,7 +629,7 @@ export default function HomeNavbar({
                   type="button"
                   onClick={onSignOut}
                   aria-label="Sign out"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#CFE3E0] bg-white text-[#48605E] transition hover:border-[#E85D4A] hover:text-[#E85D4A]"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E6DEC8] bg-white text-[#6B5E48] transition hover:border-[#DBB42C] hover:text-[#DBB42C]"
                 >
                   <LogOut size={15} />
                 </button>
@@ -639,17 +639,17 @@ export default function HomeNavbar({
             <button
               type="button"
               onClick={() => onOpenAuth?.()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE3E0] bg-white px-2.5 py-1.5 text-[12px] font-semibold text-[#152423] shadow-xs transition hover:border-[#E85D4A] hover:bg-[#EAF4F2] hover:text-[#2B010B] sm:gap-2 sm:px-4 sm:py-2 sm:text-[13px]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6DEC8] bg-white px-2.5 py-1.5 text-[12px] font-semibold text-[#1C1710] shadow-xs transition hover:border-[#DBB42C] hover:bg-[#FFFFFF] hover:text-[#1C1710] sm:gap-2 sm:px-4 sm:py-2 sm:text-[13px]"
             >
               <span>Sign In</span>
-              <ArrowUpRight size={15} className="text-[#0E8C84]" />
+              <ArrowUpRight size={15} className="text-[#926C15]" />
             </button>
           )}
 
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#CFE3E0] text-[#152423] transition hover:bg-[#EAF4F2] sm:h-10 sm:w-10 lg:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E6DEC8] text-[#1C1710] transition hover:bg-[#FFFFFF] sm:h-10 sm:w-10 lg:hidden"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
           >
@@ -660,33 +660,33 @@ export default function HomeNavbar({
 
       {/* Mobile & Tablet Drawer */}
       {mobileOpen && (
-        <div className="border-t border-[#CFE3E0] bg-white px-4 py-4 shadow-lg lg:hidden">
+        <div className="border-t border-[#E6DEC8] bg-white px-4 py-4 shadow-lg lg:hidden">
           <div className="flex flex-col gap-1">
             {/* Mobile Home Accordion */}
             <button
               type="button"
               onClick={() => setMobileHomeOpen((prev) => !prev)}
               aria-expanded={mobileHomeOpen}
-              className="flex items-center justify-between rounded-xl bg-[#EAF4F2] px-4 py-2.5 text-left text-sm font-semibold text-[#0E8C84]"
+              className="flex items-center justify-between rounded-xl bg-[#FFFFFF] px-4 py-2.5 text-left text-sm font-semibold text-[#926C15]"
             >
               <span>Home</span>
               <ChevronDown
                 size={16}
                 className={`transition-transform duration-200 ${
-                  mobileHomeOpen ? 'rotate-180 text-[#E85D4A]' : ''
+                  mobileHomeOpen ? 'rotate-180 text-[#DBB42C]' : ''
                 }`}
               />
             </button>
 
             {mobileHomeOpen && (
-              <div className="ml-3 flex flex-col gap-0.5 border-l-2 border-[#CFE3E0] py-1 pl-3">
+              <div className="ml-3 flex flex-col gap-0.5 border-l-2 border-[#E6DEC8] py-1 pl-3">
                 <button
                   type="button"
                   onClick={() => goSection('hero')}
                   className={`rounded-lg px-3 py-2 text-left text-xs font-medium transition ${
                     activeSection === 'hero'
-                      ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]'
-                      : 'text-[#48605E] hover:bg-[#EAF4F2]/60 hover:text-[#152423]'
+                      ? 'bg-[#FFFFFF] font-semibold text-[#926C15]'
+                      : 'text-[#6B5E48] hover:bg-[#FFFFFF]/60 hover:text-[#1C1710]'
                   }`}
                 >
                   Overview
@@ -700,8 +700,8 @@ export default function HomeNavbar({
                       onClick={() => goSection(item.target)}
                       className={`rounded-lg px-3 py-2 text-left text-xs font-medium transition ${
                         isActive
-                          ? 'bg-[#EAF4F2] font-semibold text-[#0E8C84]'
-                          : 'text-[#48605E] hover:bg-[#EAF4F2]/60 hover:text-[#152423]'
+                          ? 'bg-[#FFFFFF] font-semibold text-[#926C15]'
+                          : 'text-[#6B5E48] hover:bg-[#FFFFFF]/60 hover:text-[#1C1710]'
                       }`}
                     >
                       {item.label}
@@ -714,7 +714,7 @@ export default function HomeNavbar({
             <Link
               href="/discover"
               onClick={(e) => handleProtectedRouteClick(e, '/discover')}
-              className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#152423] transition hover:bg-[#EAF4F2] hover:text-[#0E8C84]"
+              className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#1C1710] transition hover:bg-[#FFFFFF] hover:text-[#926C15]"
             >
               Discover
             </Link>
@@ -724,25 +724,25 @@ export default function HomeNavbar({
               type="button"
               onClick={() => setMobileBuyOpen((prev) => !prev)}
               aria-expanded={mobileBuyOpen}
-              className="flex items-center justify-between rounded-xl px-4 py-2.5 text-left text-sm font-medium text-[#152423] transition hover:bg-[#EAF4F2] hover:text-[#0E8C84]"
+              className="flex items-center justify-between rounded-xl px-4 py-2.5 text-left text-sm font-medium text-[#1C1710] transition hover:bg-[#FFFFFF] hover:text-[#926C15]"
             >
               <span>Buy</span>
               <ChevronDown
                 size={16}
                 className={`transition-transform duration-200 ${
-                  mobileBuyOpen ? 'rotate-180 text-[#E85D4A]' : ''
+                  mobileBuyOpen ? 'rotate-180 text-[#DBB42C]' : ''
                 }`}
               />
             </button>
 
             {mobileBuyOpen && (
-              <div className="ml-3 flex flex-col gap-0.5 border-l-2 border-[#CFE3E0] py-1 pl-3">
+              <div className="ml-3 flex flex-col gap-0.5 border-l-2 border-[#E6DEC8] py-1 pl-3">
                 {BUY_DROPDOWN_ITEMS.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={(e) => handleProtectedRouteClick(e, item.href)}
-                    className="rounded-lg px-3 py-2 text-left text-xs font-medium text-[#152423] transition hover:bg-[#EAF4F2] hover:text-[#0E8C84]"
+                    className="rounded-lg px-3 py-2 text-left text-xs font-medium text-[#1C1710] transition hover:bg-[#FFFFFF] hover:text-[#926C15]"
                   >
                     {item.label}
                   </Link>
@@ -755,7 +755,7 @@ export default function HomeNavbar({
                 key={item.href}
                 href={item.href}
                 onClick={(e) => handleProtectedRouteClick(e, item.href)}
-                className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#152423] transition hover:bg-[#EAF4F2] hover:text-[#0E8C84]"
+                className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#1C1710] transition hover:bg-[#FFFFFF] hover:text-[#926C15]"
               >
                 {item.label}
               </Link>
@@ -763,11 +763,11 @@ export default function HomeNavbar({
 
             {/* Mobile Projects Accordion */}
             <div className="flex flex-col gap-1">
-              <div className="flex items-center justify-between rounded-xl px-4 py-2.5 hover:bg-[#EAF4F2]">
+              <div className="flex items-center justify-between rounded-xl px-4 py-2.5 hover:bg-[#FFFFFF]">
                 <Link
                   href="/projects"
                   onClick={(e) => handleProtectedRouteClick(e, '/projects')}
-                  className="flex-1 text-sm font-medium text-[#152423] hover:text-[#0E8C84]"
+                  className="flex-1 text-sm font-medium text-[#1C1710] hover:text-[#926C15]"
                 >
                   Projects
                 </Link>
@@ -776,24 +776,24 @@ export default function HomeNavbar({
                   onClick={() => setMobileProjectsOpen((prev) => !prev)}
                   aria-label="Toggle Projects submenu"
                   aria-expanded={mobileProjectsOpen}
-                  className="p-1 text-[#48605E]"
+                  className="p-1 text-[#6B5E48]"
                 >
                   <ChevronDown
                     size={16}
                     className={`transition-transform duration-200 ${
-                      mobileProjectsOpen ? 'rotate-180 text-[#E85D4A]' : ''
+                      mobileProjectsOpen ? 'rotate-180 text-[#DBB42C]' : ''
                     }`}
                   />
                 </button>
               </div>
               {mobileProjectsOpen && (
-                <div className="ml-3 flex flex-col gap-0.5 border-l-2 border-[#CFE3E0] py-1 pl-3">
+                <div className="ml-3 flex flex-col gap-0.5 border-l-2 border-[#E6DEC8] py-1 pl-3">
                   {PROJECTS_DROPDOWN_ITEMS.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
                       onClick={(e) => handleProtectedRouteClick(e, item.href)}
-                      className="rounded-lg px-3 py-2 text-left text-xs font-medium text-[#152423] transition hover:bg-[#EAF4F2] hover:text-[#0E8C84]"
+                      className="rounded-lg px-3 py-2 text-left text-xs font-medium text-[#1C1710] transition hover:bg-[#FFFFFF] hover:text-[#926C15]"
                     >
                       {item.label}
                     </Link>

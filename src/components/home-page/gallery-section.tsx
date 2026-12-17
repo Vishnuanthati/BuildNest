@@ -105,22 +105,22 @@ export default function GallerySection({
     <section
       id="gallery"
       aria-labelledby="gallery-heading"
-      className="scroll-mt-[76px] bg-[#094A46] py-24 text-[#EAF4F2] sm:py-32"
+      className="scroll-mt-[76px] border-y border-[#E6DEC8]/70 bg-white py-24 text-[#1C1710] sm:py-32"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#CFE3E0]/30 bg-white/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#CFE3E0]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#DBB42C]/45 bg-[#FFFDF5] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#926C15]">
               Architectural Showcase
             </span>
             <h2
               id="gallery-heading"
-              className="mt-4 text-3xl font-semibold leading-[1.12] tracking-tight text-white sm:text-4xl lg:text-[44px]"
+              className="mt-4 text-3xl font-semibold leading-[1.12] tracking-tight text-[#1C1710] sm:text-4xl lg:text-[44px]"
             >
               Explore Spaces, Plans &amp; Built Structures.
             </h2>
           </div>
-          <p className="max-w-md text-sm leading-relaxed text-[#CFE3E0]">
+          <p className="max-w-md text-sm leading-relaxed text-[#6B5E48]">
             Hover over any card to inspect architectural context, or jump straight into interactive property discovery and 3D building planning.
           </p>
         </div>
@@ -130,7 +130,7 @@ export default function GallerySection({
           {GALLERY_ITEMS.map((item, idx) => (
             <article
               key={item.id}
-              className="group relative flex h-[390px] flex-col justify-end overflow-hidden rounded-[1.75rem] border border-[#CFE3E0]/25 bg-[#073B38] shadow-[0_22px_50px_rgba(0,0,0,0.24)] transition duration-500 hover:-translate-y-1.5"
+              className="group relative flex h-[390px] flex-col justify-end overflow-hidden rounded-[1.75rem] border border-[#E6DEC8] bg-[#926C15] shadow-[0_18px_42px_rgba(146,108,21,0.14)] transition duration-500 hover:-translate-y-1.5"
             >
               <img
                 src={item.image}
@@ -138,14 +138,14 @@ export default function GallerySection({
                 loading="lazy"
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#062C2A] via-[#062C2A]/45 to-transparent transition-opacity duration-300 group-hover:via-[#062C2A]/72" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#5C410A]/92 via-[#5C410A]/38 to-transparent transition-opacity duration-300 group-hover:via-[#5C410A]/65" />
 
               {/* Top Tag */}
               <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
-                <span className="rounded-full border border-white/25 bg-[#094A46]/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#EAF4F2] backdrop-blur-md">
+                <span className="rounded-full border border-[#FFE169]/35 bg-[#76550F]/85 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#FFFFFF] backdrop-blur-md">
                   0{idx + 1} · {item.tag}
                 </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-[#094A46]/75 text-[#CFE3E0] backdrop-blur-md transition group-hover:border-[#E85D4A] group-hover:bg-[#E85D4A] group-hover:text-white">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#FFE169]/35 bg-[#76550F]/80 text-[#FFE169] backdrop-blur-md transition group-hover:border-[#FAD643] group-hover:bg-[#DBB42C] group-hover:text-white">
                   <Compass size={14} />
                 </span>
               </div>
@@ -155,12 +155,12 @@ export default function GallerySection({
                 <h3 className="text-xl font-semibold tracking-tight text-white">
                   {item.title}
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#CFE3E0]">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#FFF6DC]">
                   {item.description}
                 </p>
 
                 <div className="mt-0 max-h-0 overflow-hidden opacity-0 transition-all duration-300 group-hover:mt-3 group-hover:max-h-24 group-hover:opacity-100">
-                  <div className="rounded-xl border border-white/20 bg-white/12 px-3 py-2 text-[11px] text-[#EAF4F2] backdrop-blur-md">
+                  <div className="rounded-xl border border-[#FFE169]/30 bg-[#76550F]/75 px-3 py-2 text-[11px] text-[#FFFFFF] backdrop-blur-md">
                     {item.overlayDetail}
                   </div>
                 </div>
@@ -173,7 +173,7 @@ export default function GallerySection({
                       onNavigate(item.href);
                     }
                   }}
-                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-white transition group-hover:text-[#E85D4A]"
+                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-white transition group-hover:text-[#DBB42C]"
                 >
                   <span>Explore Category</span>
                   <ArrowUpRight size={14} />

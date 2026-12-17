@@ -119,17 +119,17 @@ export default function ProcessSection({
       id="process"
       ref={sectionRef}
       aria-labelledby="process-heading"
-      className="scroll-mt-[76px] bg-white py-24 text-[#152423] sm:py-32"
+      className="scroll-mt-[76px] bg-white py-24 text-[#1C1710] sm:py-32"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="max-w-3xl">
           <h2
             id="process-heading"
-            className="text-3xl font-semibold leading-[1.12] tracking-tight text-[#0E8C84] sm:text-4xl lg:text-[42px]"
+            className="text-3xl font-semibold leading-[1.12] tracking-tight text-[#926C15] sm:text-4xl lg:text-[42px]"
           >
             Our Construction Process:
           </h2>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#152423] sm:text-3xl">
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#1C1710] sm:text-3xl">
             Discover. Plan. Design. Build. Track. Move In.
           </p>
         </div>
@@ -145,28 +145,28 @@ export default function ProcessSection({
                 style={{
                   transitionDelay: reducedMotion ? '0ms' : `${index * 70}ms`,
                 }}
-                className={`group flex min-h-[225px] cursor-pointer flex-col justify-between rounded-2xl border border-[#CFE3E0] bg-[#EAF4F2] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-[#0E8C84] hover:bg-white hover:shadow-[0_18px_40px_rgba(14,140,132,0.1)] ${
+                className={`group flex min-h-[225px] cursor-pointer flex-col justify-between rounded-2xl border border-[#E6DEC8] bg-[#FFFFFF] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-[#926C15] hover:bg-white hover:shadow-[0_18px_40px_rgba(146,108,21,0.1)] ${
                   visible ? 'translate-y-0' : 'translate-y-3'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#0E8C84] transition group-hover:bg-[#0E8C84] group-hover:text-white">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#926C15] transition group-hover:bg-[#926C15] group-hover:text-white">
                       <Icon size={20} strokeWidth={1.75} />
                     </span>
-                    <span className="text-xs font-bold tabular-nums tracking-widest text-[#2B010B]/45 transition group-hover:text-[#E85D4A]">
+                    <span className="text-xs font-bold tabular-nums tracking-widest text-[#1C1710]/45 transition group-hover:text-[#DBB42C]">
                       {stage.step}
                     </span>
                   </div>
-                  <h3 className="mt-4 text-xl font-semibold tracking-tight text-[#152423]">
+                  <h3 className="mt-4 text-xl font-semibold tracking-tight text-[#1C1710]">
                     {stage.title}
                   </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#384F4D]">
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#4F4535]">
                     {stage.description}
                   </p>
                 </div>
 
-                <div className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-[#0E8C84] transition group-hover:text-[#E85D4A]">
+                <div className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-[#926C15] transition group-hover:text-[#DBB42C]">
                   <span>Open Stage</span>
                   <ArrowRight
                     size={13}
@@ -179,7 +179,7 @@ export default function ProcessSection({
         </div>
 
         {/* Talk to an Expert Split-Layout Consultation Card */}
-        <article className="mt-6 grid grid-cols-1 overflow-hidden rounded-2xl border border-[#CFE3E0] bg-[#EAF4F2] shadow-sm transition hover:shadow-[0_18px_45px_rgba(14,140,132,0.12)] md:grid-cols-12">
+        <article className="mt-6 grid grid-cols-1 overflow-hidden rounded-2xl border border-[#E6DEC8] bg-[#FFFFFF] shadow-sm transition hover:shadow-[0_18px_45px_rgba(146,108,21,0.12)] md:grid-cols-12">
           <div className="relative min-h-[220px] overflow-hidden md:col-span-5">
             <img
               src="/images/home/advisor-consultation.jpg"
@@ -191,20 +191,20 @@ export default function ProcessSection({
 
           <div className="flex flex-col justify-between gap-6 p-7 sm:p-9 md:col-span-7 md:flex-row md:items-center">
             <div className="max-w-md">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#2B010B]/70">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1C1710]/70">
                 Construction Advisory
               </span>
-              <h3 className="mt-2 text-2xl font-semibold tracking-tight text-[#152423] sm:text-[28px]">
+              <h3 className="mt-2 text-2xl font-semibold tracking-tight text-[#1C1710] sm:text-[28px]">
                 Talk to our Construction Advisor
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#384F4D]">
+              <p className="mt-2 text-sm leading-relaxed text-[#4F4535]">
                 Get guidance on plot readiness, preliminary AI estimates, material selection and connecting with qualified architects.
               </p>
             </div>
 
             <button
               onClick={onOpenExpert}
-              className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#E85D4A] px-7 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#2B010B]"
+              className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#DBB42C] px-7 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#76550F]"
             >
               Talk to an Expert
             </button>

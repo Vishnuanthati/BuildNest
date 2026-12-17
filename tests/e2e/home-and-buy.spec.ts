@@ -3,16 +3,16 @@ import { test, expect } from '@playwright/test';
 test('home navbar RealHouz wordmark, fixed header positioning, inline Sign In gating, and Buy dropdown pages', async ({ page }) => {
   await page.goto('/');
 
-  // 1. Brand wordmark "RealHouz" with #0E8C84 only on "Houz"
+  // 1. Brand wordmark "RealHouz" with #926C15 burnished gold only on "Houz"
   const houzSpan = page.locator('header .realhouz-houz').first();
   await expect(houzSpan).toHaveText('Houz');
   const houzColor = await houzSpan.evaluate((el) => getComputedStyle(el).color);
-  expect(houzColor).toBe('rgb(14, 140, 132)');
+  expect(houzColor).toBe('rgb(146, 108, 21)');
 
   const realSpan = page.locator('header .realhouz-wordmark > span').first();
   await expect(realSpan).toHaveText('Real');
   const realColor = await realSpan.evaluate((el) => getComputedStyle(el).color);
-  expect(realColor).not.toBe('rgb(14, 140, 132)');
+  expect(realColor).not.toBe('rgb(146, 108, 21)');
 
   const headerPosition = await page.locator('header').first().evaluate((el) => getComputedStyle(el).position);
   expect(headerPosition).toBe('fixed');

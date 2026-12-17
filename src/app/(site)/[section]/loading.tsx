@@ -3,7 +3,7 @@ export default function Loading() {
     <div
       aria-busy="true"
       aria-label="Loading section"
-      className="min-h-[calc(100vh-76px)] w-full bg-[#EAF4F2]"
+      className="min-h-[calc(100vh-76px)] w-full bg-[#FFFFFF]"
     />
   );
 }

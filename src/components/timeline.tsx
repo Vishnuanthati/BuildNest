@@ -211,22 +211,22 @@ export default function Timeline({
 
             {/* Section 5: 11-Stage Construction Schedule & Weighted Roadmap */}
             {stageTimeline && (
-              <div className="rounded-2xl border border-[#CFE3E0] bg-white p-4 shadow-xs">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#CFE3E0] pb-3">
+              <div className="rounded-2xl border border-[#E6DEC8] bg-white p-4 shadow-xs">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#E6DEC8] pb-3">
                   <div>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF4F2] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0E8C84]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#FFFFFF] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#926C15]">
                       <Clock3 size={11} /> 11-Stage Execution Roadmap
                     </span>
-                    <h3 className="!mb-0 !mt-1 text-base font-bold text-[#152423]">
+                    <h3 className="!mb-0 !mt-1 text-base font-bold text-[#1C1710]">
                       Stage-Wise Schedule ({stageTimeline.totalDays} days · {stageTimeline.totalMonths}{' '}
                       months)
                     </h3>
                   </div>
-                  <div className="text-right text-xs text-[#48605E]">
-                    <span className="block font-semibold text-[#152423]">
+                  <div className="text-right text-xs text-[#6B5E48]">
+                    <span className="block font-semibold text-[#1C1710]">
                       Est. Completion: {stageTimeline.completionDate}
                     </span>
-                    <span className="text-[11px] text-[#E85D4A]">
+                    <span className="text-[11px] text-[#DBB42C]">
                       Actual on-site progress: 0% (Pre-construction concept)
                     </span>
                   </div>
@@ -238,7 +238,7 @@ export default function Timeline({
                     return (
                       <div
                         key={st.id}
-                        className="rounded-xl border border-[#CFE3E0]/80 bg-[#EAF4F2]/35 px-3 py-2 text-xs transition hover:border-[#0E8C84]"
+                        className="rounded-xl border border-[#E6DEC8]/80 bg-[#FFFFFF]/35 px-3 py-2 text-xs transition hover:border-[#926C15]"
                       >
                         <button
                           type="button"
@@ -246,47 +246,47 @@ export default function Timeline({
                           className="flex w-full flex-wrap items-center justify-between gap-2 text-left"
                         >
                           <div className="flex items-center gap-2">
-                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0E8C84] text-[10px] font-bold text-white">
+                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#926C15] text-[10px] font-bold text-white">
                               {idx + 1}
                             </span>
                             <div>
-                              <strong className="text-[#152423]">{st.name}</strong>
-                              <span className="ml-2 text-[11px] text-[#48605E]">
+                              <strong className="text-[#1C1710]">{st.name}</strong>
+                              <span className="ml-2 text-[11px] text-[#6B5E48]">
                                 {st.days} days · {st.startDate} to {st.endDate}
                               </span>
                             </div>
                           </div>
 
                           <div className="flex items-center gap-3 text-[11px]">
-                            <span className="font-semibold text-[#0E8C84]">
+                            <span className="font-semibold text-[#926C15]">
                               Weight {st.weightPct}%
                             </span>
-                            <span className="rounded-full bg-white px-2 py-0.5 font-bold text-[#152423]">
+                            <span className="rounded-full bg-white px-2 py-0.5 font-bold text-[#1C1710]">
                               Cumulative {st.cumulativePct}%
                             </span>
                             <ChevronDown
                               size={14}
-                              className={`text-[#48605E] transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                              className={`text-[#6B5E48] transition-transform ${isOpen ? 'rotate-180' : ''}`}
                             />
                           </div>
                         </button>
 
-                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#CFE3E0]">
+                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E6DEC8]">
                           <div
-                            className="h-full rounded-full bg-[#0E8C84] transition-all duration-500"
+                            className="h-full rounded-full bg-[#926C15] transition-all duration-500"
                             style={{ width: `${st.cumulativePct}%` }}
                           />
                         </div>
 
                         {isOpen && (
-                          <div className="mt-2 grid grid-cols-1 gap-2 border-t border-[#CFE3E0]/70 pt-2 text-[11px] text-[#48605E] sm:grid-cols-3">
+                          <div className="mt-2 grid grid-cols-1 gap-2 border-t border-[#E6DEC8]/70 pt-2 text-[11px] text-[#6B5E48] sm:grid-cols-3">
                             <p className="!m-0 sm:col-span-2">{st.details}</p>
                             <div className="space-y-0.5 sm:text-right">
-                              <span className="block font-semibold text-[#152423]">
+                              <span className="block font-semibold text-[#1C1710]">
                                 Est. Stage Cost: {formatInrShort(st.estimatedCostInr)}
                               </span>
                               <span className="inline-flex items-center gap-1">
-                                <HardHat size={11} className="text-[#0E8C84]" /> Crew ~{st.labourCount}{' '}
+                                <HardHat size={11} className="text-[#926C15]" /> Crew ~{st.labourCount}{' '}
                                 workers
                               </span>
                               {st.dependencies.length > 0 && (

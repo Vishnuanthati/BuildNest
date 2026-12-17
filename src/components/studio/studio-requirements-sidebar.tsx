@@ -86,7 +86,7 @@ const WALL_COLOR_SWATCHES = [
   '#E2D3C1',
   '#C7D5D2',
 ];
-const ROOF_COLOR_SWATCHES = ['#4A5156', '#635C52', '#9E4B32', '#393E41', '#4F5A45', '#2B010B'];
+const ROOF_COLOR_SWATCHES = ['#4A5156', '#635C52', '#9E4B32', '#393E41', '#4F5A45', '#1C1710'];
 
 const formatInrShort = (n: number) =>
   n >= 10000000
@@ -114,8 +114,8 @@ function AccordionSection({
 }) {
   return (
     <div
-      className={`rounded-xl border border-[#CFE3E0] bg-white/95 transition-all ${
-        open ? 'sm:col-span-2 border-[#0E8C84]/45 shadow-xs' : 'hover:border-[#0E8C84]/50'
+      className={`rounded-xl border border-[#E6DEC8] bg-white/95 transition-all ${
+        open ? 'sm:col-span-2 border-[#926C15]/45 shadow-xs' : 'hover:border-[#926C15]/50'
       }`}
     >
       <div className="flex items-center justify-between gap-1 px-3 py-2.5">
@@ -124,20 +124,20 @@ function AccordionSection({
           aria-expanded={open}
           aria-controls={`studio-sec-${id}`}
           onClick={onToggle}
-          className="flex min-w-0 flex-1 items-center gap-2 text-left text-xs font-bold text-[#152423] transition hover:text-[#0E8C84]"
+          className="flex min-w-0 flex-1 items-center gap-2 text-left text-xs font-bold text-[#1C1710] transition hover:text-[#926C15]"
         >
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#EAF4F2] text-[#0E8C84]">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#FFFFFF] text-[#926C15]">
             {icon}
           </span>
           <span className="flex-1 truncate">{title}</span>
           {count !== undefined && count > 0 && (
-            <span className="rounded-full bg-[#0E8C84]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#0E8C84]">
+            <span className="rounded-full bg-[#926C15]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#926C15]">
               {count}
             </span>
           )}
           <ChevronDown
             size={14}
-            className={`shrink-0 text-[#48605E] transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+            className={`shrink-0 text-[#6B5E48] transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
           />
         </button>
         <button
@@ -145,7 +145,7 @@ function AccordionSection({
           onClick={onReset}
           title={`Reset ${title}`}
           aria-label={`Reset section ${id}`}
-          className="rounded-md p-1 text-[#48605E] transition hover:bg-[#EAF4F2] hover:text-[#E85D4A]"
+          className="rounded-md p-1 text-[#6B5E48] transition hover:bg-[#FFFFFF] hover:text-[#DBB42C]"
         >
           <RotateCcw size={12} />
         </button>
@@ -153,7 +153,7 @@ function AccordionSection({
       {open && (
         <div
           id={`studio-sec-${id}`}
-          className="space-y-3 border-t border-[#CFE3E0]/75 px-3 py-3 text-xs"
+          className="space-y-3 border-t border-[#E6DEC8]/75 px-3 py-3 text-xs"
         >
           {children}
         </div>
@@ -329,7 +329,7 @@ export default function StudioRequirementsSidebar({
   const Wrapper = sectionScope === 'extended' ? 'section' : 'aside';
   const wrapperClass =
     sectionScope === 'extended'
-      ? 'mt-6 space-y-4 rounded-2xl border border-[#CFE3E0] bg-white p-4 shadow-xs sm:p-6'
+      ? 'mt-6 space-y-4 rounded-2xl border border-[#E6DEC8] bg-white p-4 shadow-xs sm:p-6'
       : 'site-panel !space-y-3 lg:sticky lg:top-16 lg:max-h-[calc(100vh-88px)] lg:overflow-y-auto';
 
   return (
@@ -338,12 +338,12 @@ export default function StudioRequirementsSidebar({
       aria-label={sectionScope === 'extended' ? 'Architectural and construction requirements' : undefined}
     >
       {sectionScope === 'extended' ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#CFE3E0] pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6DEC8] pb-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF4F2] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0E8C84]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFFFF] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#926C15]">
               Full-Width Studio Controls
             </span>
-            <h2 className="!mb-0 !mt-1 text-lg font-bold text-[#152423] sm:text-xl">
+            <h2 className="!mb-0 !mt-1 text-lg font-bold text-[#1C1710] sm:text-xl">
               Building Requirements, Styles, Materials &amp; Budget (Sections 2–13)
             </h2>
           </div>
@@ -351,14 +351,14 @@ export default function StudioRequirementsSidebar({
             <button
               type="button"
               onClick={expandAllExtended}
-              className="rounded-lg border border-[#CFE3E0] bg-white px-3 py-1.5 text-xs font-semibold text-[#152423] hover:border-[#0E8C84] hover:text-[#0E8C84]"
+              className="rounded-lg border border-[#E6DEC8] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C1710] hover:border-[#926C15] hover:text-[#926C15]"
             >
               Expand All
             </button>
             <button
               type="button"
               onClick={collapseAllExtended}
-              className="rounded-lg border border-[#CFE3E0] bg-white px-3 py-1.5 text-xs font-semibold text-[#48605E] hover:border-[#0E8C84]"
+              className="rounded-lg border border-[#E6DEC8] bg-white px-3 py-1.5 text-xs font-semibold text-[#6B5E48] hover:border-[#926C15]"
             >
               Collapse All
             </button>
@@ -374,14 +374,14 @@ export default function StudioRequirementsSidebar({
             <button
               type="button"
               onClick={expandAllExtended}
-              className="rounded-md border border-[#CFE3E0] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#152423] hover:border-[#0E8C84]"
+              className="rounded-md border border-[#E6DEC8] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#1C1710] hover:border-[#926C15]"
             >
               Expand all
             </button>
             <button
               type="button"
               onClick={collapseAllExtended}
-              className="rounded-md border border-[#CFE3E0] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#48605E] hover:border-[#0E8C84]"
+              className="rounded-md border border-[#E6DEC8] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#6B5E48] hover:border-[#926C15]"
             >
               Collapse
             </button>
@@ -392,8 +392,8 @@ export default function StudioRequirementsSidebar({
       {sectionScope !== 'extended' && (
         <>
           {config.plot.linkedPropertyName && (
-            <div className="rounded-xl border border-[#0E8C84]/35 bg-[#EAF4F2] px-3 py-2 text-[11px] font-medium text-[#152423]">
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#0E8C84]">
+            <div className="rounded-xl border border-[#926C15]/35 bg-[#FFFFFF] px-3 py-2 text-[11px] font-medium text-[#1C1710]">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#926C15]">
                 Linked Marketplace Plot
               </span>
               <strong>{config.plot.linkedPropertyName}</strong> · {config.plot.width} × {config.plot.depth} ft ({config.plot.facing})
@@ -871,8 +871,8 @@ export default function StudioRequirementsSidebar({
               onClick={() => onConfigChange({ ...config, buildingType: bt })}
               className={`rounded-lg border px-2.5 py-2 text-left text-xs font-medium transition ${
                 config.buildingType === bt
-                  ? 'border-[#0E8C84] bg-[#EAF4F2] font-bold text-[#0E8C84]'
-                  : 'border-[#CFE3E0] bg-white text-[#152423] hover:border-[#0E8C84]/60'
+                  ? 'border-[#926C15] bg-[#FFFFFF] font-bold text-[#926C15]'
+                  : 'border-[#E6DEC8] bg-white text-[#1C1710] hover:border-[#926C15]/60'
               }`}
             >
               {bt}
@@ -1004,12 +1004,12 @@ export default function StudioRequirementsSidebar({
           ))}
         </div>
 
-        <div className="rounded-lg border border-[#CFE3E0] bg-[#EAF4F2]/70 p-2.5 text-[11px]">
-          <strong className="block text-[#0E8C84]">Floor-by-floor space zoning</strong>
+        <div className="rounded-lg border border-[#E6DEC8] bg-[#FFFFFF]/70 p-2.5 text-[11px]">
+          <strong className="block text-[#926C15]">Floor-by-floor space zoning</strong>
           {Array.from({ length: config.floors.count }, (_, idx) => {
             const flRooms = config.rooms.filter((rm) => rm.floorIndex === idx);
             return (
-              <p key={idx} className="!m-0 mt-1 text-[#152423]">
+              <p key={idx} className="!m-0 mt-1 text-[#1C1710]">
                 <b>{idx === 0 ? 'Ground' : `Floor ${idx}`}:</b>{' '}
                 {flRooms.length ? flRooms.map((rm) => rm.label).join(', ') : 'Open multi-purpose zone'}
               </p>
@@ -1032,7 +1032,7 @@ export default function StudioRequirementsSidebar({
         }}
       >
         {capacityWarning && (
-          <div className="rounded-lg border border-[#E85D4A]/45 bg-[#E85D4A]/10 p-2 text-[11px] font-medium text-[#2B010B]">
+          <div className="rounded-lg border border-[#DBB42C]/45 bg-[#DBB42C]/10 p-2 text-[11px] font-medium text-[#1C1710]">
             {capacityWarning}
           </div>
         )}
@@ -1085,7 +1085,7 @@ export default function StudioRequirementsSidebar({
                 onDesignChange({ ...design, bedrooms: Math.min(8, Math.max(1, nextBeds)) });
               }
             }}
-            className="mb-0.5 inline-flex h-[34px] items-center gap-1 rounded-lg bg-[#0E8C84] px-2.5 text-xs font-semibold text-white hover:bg-[#09736D]"
+            className="mb-0.5 inline-flex h-[34px] items-center gap-1 rounded-lg bg-[#926C15] px-2.5 text-xs font-semibold text-white hover:bg-[#926C15]"
           >
             <Plus size={13} /> Add
           </button>
@@ -1095,9 +1095,9 @@ export default function StudioRequirementsSidebar({
           {config.rooms.map((rm) => (
             <div
               key={rm.id}
-              className="rounded-lg border border-[#CFE3E0] bg-[#EAF4F2]/40 p-2 text-[11px]"
+              className="rounded-lg border border-[#E6DEC8] bg-[#FFFFFF]/40 p-2 text-[11px]"
             >
-              <div className="flex items-center justify-between gap-1 font-semibold text-[#152423]">
+              <div className="flex items-center justify-between gap-1 font-semibold text-[#1C1710]">
                 <span className="truncate">
                   {rm.label} ({rm.floorIndex === 0 ? 'Ground' : `F${rm.floorIndex}`})
                 </span>
@@ -1109,7 +1109,7 @@ export default function StudioRequirementsSidebar({
                     const nextRooms = config.rooms.filter((x) => x.id !== rm.id);
                     onConfigChange({ ...config, rooms: nextRooms });
                   }}
-                  className="text-[#48605E] hover:text-[#E85D4A]"
+                  className="text-[#6B5E48] hover:text-[#DBB42C]"
                 >
                   <Trash2 size={12} />
                 </button>
@@ -1275,8 +1275,8 @@ export default function StudioRequirementsSidebar({
                 }
                 className={`rounded-xl border p-2 text-left transition ${
                   active
-                    ? 'border-[#0E8C84] bg-[#EAF4F2] shadow-xs'
-                    : 'border-[#CFE3E0] bg-white hover:border-[#0E8C84]/60'
+                    ? 'border-[#926C15] bg-[#FFFFFF] shadow-xs'
+                    : 'border-[#E6DEC8] bg-white hover:border-[#926C15]/60'
                 }`}
               >
                 <div className="mb-1.5 flex items-center gap-1">
@@ -1293,8 +1293,8 @@ export default function StudioRequirementsSidebar({
                     style={{ background: p.windowFrameColor }}
                   />
                 </div>
-                <strong className="block text-[11px] font-bold text-[#152423]">{st}</strong>
-                <span className="line-clamp-2 text-[10px] text-[#48605E]">{p.tagline}</span>
+                <strong className="block text-[11px] font-bold text-[#1C1710]">{st}</strong>
+                <span className="line-clamp-2 text-[10px] text-[#6B5E48]">{p.tagline}</span>
               </button>
             );
           })}
@@ -1324,8 +1324,8 @@ export default function StudioRequirementsSidebar({
                 }
                 className={`h-6 w-6 rounded-full border ${
                   config.exterior.wallColor === hex
-                    ? 'scale-110 ring-2 ring-[#0E8C84]'
-                    : 'border-[#CFE3E0]'
+                    ? 'scale-110 ring-2 ring-[#926C15]'
+                    : 'border-[#E6DEC8]'
                 }`}
                 style={{ background: hex }}
               />
@@ -1358,8 +1358,8 @@ export default function StudioRequirementsSidebar({
                 }
                 className={`h-5 w-5 rounded-full border ${
                   config.exterior.roofColor === hex
-                    ? 'scale-110 ring-2 ring-[#0E8C84]'
-                    : 'border-[#CFE3E0]'
+                    ? 'scale-110 ring-2 ring-[#926C15]'
+                    : 'border-[#E6DEC8]'
                 }`}
                 style={{ background: hex }}
               />
@@ -1649,8 +1649,8 @@ export default function StudioRequirementsSidebar({
         </div>
 
         {config.outdoor.swimmingPool && (
-          <div className="space-y-2 rounded-xl border border-[#0E8C84]/30 bg-[#EAF4F2]/70 p-2.5">
-            <strong className="block text-[11px] font-bold text-[#0E8C84]">
+          <div className="space-y-2 rounded-xl border border-[#926C15]/30 bg-[#FFFFFF]/70 p-2.5">
+            <strong className="block text-[11px] font-bold text-[#926C15]">
               Swimming Pool Configuration
             </strong>
             <div className="form-grid">
@@ -1755,7 +1755,7 @@ export default function StudioRequirementsSidebar({
           />
           Align room placement preferences with Vastu guide
         </label>
-        <p className="!m-0 text-[10px] text-[#48605E]">
+        <p className="!m-0 text-[10px] text-[#6B5E48]">
           Directional preferences serve as architectural layout suggestions rather than statutory code rules.
         </p>
         {config.vastu.enabled && (
@@ -2077,7 +2077,7 @@ export default function StudioRequirementsSidebar({
         onReset={() => onConfigChange({ ...config, budget: defaults.budget })}
       >
         {!budgetReport.isWithinMaxBudget && (
-          <div className="rounded-lg border border-[#E85D4A]/45 bg-[#E85D4A]/10 p-2 text-[11px] font-semibold text-[#2B010B]">
+          <div className="rounded-lg border border-[#DBB42C]/45 bg-[#DBB42C]/10 p-2 text-[11px] font-semibold text-[#1C1710]">
             Estimated cost ({formatInrShort(budgetReport.totalEstimatedBudgetInr)}) exceeds max budget ({formatInrShort(config.budget.maxBudgetInr)}).
           </div>
         )}
@@ -2197,26 +2197,26 @@ export default function StudioRequirementsSidebar({
           </div>
 
       {/* Section 13 Action Buttons */}
-      <div className={sectionScope === 'extended' ? 'flex flex-wrap items-center justify-between gap-2 border-t border-[#CFE3E0] pt-4' : 'grid grid-cols-2 gap-2 border-t border-[#CFE3E0] pt-3'}>
+      <div className={sectionScope === 'extended' ? 'flex flex-wrap items-center justify-between gap-2 border-t border-[#E6DEC8] pt-4' : 'grid grid-cols-2 gap-2 border-t border-[#E6DEC8] pt-3'}>
         <div className={sectionScope === 'extended' ? 'flex flex-wrap items-center gap-2' : 'contents'}>
           <button
             type="button"
             onClick={onGenerateBuilding}
-            className={sectionScope === 'extended' ? 'inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0E8C84] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#E85D4A]' : 'col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0E8C84] px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#E85D4A]'}
+            className={sectionScope === 'extended' ? 'inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#926C15] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#DBB42C]' : 'col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#926C15] px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#DBB42C]'}
           >
             <Wand2 size={14} /> Generate Building
           </button>
           <button
             type="button"
             onClick={onUpdateDesign}
-            className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#0E8C84] bg-white px-3.5 py-2 text-xs font-semibold text-[#0E8C84] transition hover:bg-[#EAF4F2]"
+            className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#926C15] bg-white px-3.5 py-2 text-xs font-semibold text-[#926C15] transition hover:bg-[#FFFFFF]"
           >
             Apply Requirements
           </button>
           <button
             type="button"
             onClick={onUpdateDesign}
-            className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2 text-xs font-semibold text-[#152423] transition hover:border-[#0E8C84]"
+            className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#E6DEC8] bg-white px-3.5 py-2 text-xs font-semibold text-[#1C1710] transition hover:border-[#926C15]"
           >
             Update Design
           </button>
@@ -2225,21 +2225,21 @@ export default function StudioRequirementsSidebar({
           <button
             type="button"
             onClick={onOpenInteriorStudio}
-            className={sectionScope === 'extended' ? 'inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2B010B] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#E85D4A]' : 'col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2B010B] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#E85D4A]'}
+            className={sectionScope === 'extended' ? 'inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#926C15] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#DBB42C]' : 'col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#926C15] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#DBB42C]'}
           >
             <Palette size={14} /> Open Interior Studio
           </button>
           <button
             type="button"
             onClick={onSaveToProjects}
-            className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#CFE3E0] bg-[#EAF4F2] px-3.5 py-2 text-xs font-semibold text-[#152423] transition hover:border-[#0E8C84]"
+            className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#E6DEC8] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#1C1710] transition hover:border-[#926C15]"
           >
             <Bookmark size={12} /> Save to Projects
           </button>
           <button
             type="button"
             onClick={onResetRequirements}
-            className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2 text-xs font-semibold text-[#48605E] transition hover:text-[#E85D4A]"
+            className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#E6DEC8] bg-white px-3.5 py-2 text-xs font-semibold text-[#6B5E48] transition hover:text-[#DBB42C]"
           >
             <RotateCcw size={12} /> Reset Requirements
           </button>

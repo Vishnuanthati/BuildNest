@@ -147,19 +147,19 @@ export default function SellerRegistrationCard({
 
   return (
     <div className="application-card">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#CFE3E0] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6DEC8] pb-4">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0E8C84]">
+          <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#926C15]">
             Seller Verification &amp; Onboarding
           </span>
-          <h2 className="mt-1 !mb-0 text-2xl font-semibold text-[#152423]">
+          <h2 className="mt-1 !mb-0 text-2xl font-semibold text-[#1C1710]">
             Seller Registration Form
           </h2>
         </div>
         <button
           type="button"
           onClick={onSignIn}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#CFE3E0] bg-[#EAF4F2] px-3 py-1.5 text-xs font-semibold text-[#0E8C84] transition hover:border-[#E85D4A] hover:text-[#2B010B]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6DEC8] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#926C15] transition hover:border-[#DBB42C] hover:text-[#1C1710]"
         >
           <UserCheck size={14} />
           Approved? Sign In
@@ -169,29 +169,29 @@ export default function SellerRegistrationCard({
       {submittedMsg ? (
         <div
           role="status"
-          className="mt-5 rounded-2xl border border-[#0E8C84]/35 bg-[#EAF4F2] p-5 text-[#152423]"
+          className="mt-5 rounded-2xl border border-[#926C15]/35 bg-[#FFFFFF] p-5 text-[#1C1710]"
         >
           <div className="flex items-start gap-3">
-            <CheckCircle2 size={22} className="mt-0.5 shrink-0 text-[#0E8C84]" />
+            <CheckCircle2 size={22} className="mt-0.5 shrink-0 text-[#926C15]" />
             <div>
-              <h3 className="text-base font-semibold text-[#152423]">
+              <h3 className="text-base font-semibold text-[#1C1710]">
                 Registration Submitted
               </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#384F4D]">
+              <p className="mt-1.5 text-sm leading-relaxed text-[#4F4535]">
                 {submittedMsg}
               </p>
               <div className="mt-4 flex flex-wrap gap-2.5">
                 <button
                   type="button"
                   onClick={() => setSubmittedMsg('')}
-                  className="rounded-lg border border-[#CFE3E0] bg-white px-4 py-2 text-xs font-semibold text-[#2B010B] transition hover:border-[#0E8C84]"
+                  className="rounded-lg border border-[#E6DEC8] bg-white px-4 py-2 text-xs font-semibold text-[#1C1710] transition hover:border-[#926C15]"
                 >
                   Submit Another Request
                 </button>
                 <button
                   type="button"
                   onClick={onSignIn}
-                  className="rounded-lg bg-[#0E8C84] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#E85D4A]"
+                  className="rounded-lg bg-[#926C15] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#DBB42C]"
                 >
                   Go to Sign In
                 </button>
@@ -201,8 +201,8 @@ export default function SellerRegistrationCard({
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
-          <label className="block text-xs font-semibold text-[#152423]">
-            1. Name <span className="text-[#E85D4A]">*</span>
+          <label className="block text-xs font-semibold text-[#1C1710]">
+            1. Name <span className="text-[#DBB42C]">*</span>
             <input
               type="text"
               required
@@ -210,13 +210,13 @@ export default function SellerRegistrationCard({
               onChange={(e) => setName(e.target.value)}
               placeholder="Enter full name as mentioned on the Aadhaar card"
               maxLength={120}
-              className="mt-1.5 w-full rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2.5 text-sm font-normal text-[#152423] focus:border-[#0E8C84] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#E6DEC8] bg-white px-3.5 py-2.5 text-sm font-normal text-[#1C1710] focus:border-[#926C15] focus:outline-none"
             />
           </label>
 
           <div className="grid gap-3.5 sm:grid-cols-2">
-            <label className="block text-xs font-semibold text-[#152423]">
-              2. Phone Number <span className="text-[#E85D4A]">*</span>
+            <label className="block text-xs font-semibold text-[#1C1710]">
+              2. Phone Number <span className="text-[#DBB42C]">*</span>
               <input
                 type="tel"
                 required
@@ -224,12 +224,12 @@ export default function SellerRegistrationCard({
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="Aadhaar-linked phone number"
                 maxLength={20}
-                className="mt-1.5 w-full rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2.5 text-sm font-normal text-[#152423] focus:border-[#0E8C84] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#E6DEC8] bg-white px-3.5 py-2.5 text-sm font-normal text-[#1C1710] focus:border-[#926C15] focus:outline-none"
               />
             </label>
 
-            <label className="block text-xs font-semibold text-[#152423]">
-              3. Email <span className="text-[#E85D4A]">*</span>
+            <label className="block text-xs font-semibold text-[#1C1710]">
+              3. Email <span className="text-[#DBB42C]">*</span>
               <input
                 type="email"
                 required
@@ -237,14 +237,14 @@ export default function SellerRegistrationCard({
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="seller@example.com"
                 maxLength={180}
-                className="mt-1.5 w-full rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2.5 text-sm font-normal text-[#152423] focus:border-[#0E8C84] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#E6DEC8] bg-white px-3.5 py-2.5 text-sm font-normal text-[#1C1710] focus:border-[#926C15] focus:outline-none"
               />
             </label>
           </div>
 
           <div className="grid gap-3.5 sm:grid-cols-2">
-            <label className="block text-xs font-semibold text-[#152423]">
-              4. Password <span className="text-[#E85D4A]">*</span>
+            <label className="block text-xs font-semibold text-[#1C1710]">
+              4. Password <span className="text-[#DBB42C]">*</span>
               <input
                 type="password"
                 required
@@ -253,12 +253,12 @@ export default function SellerRegistrationCard({
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 8 characters"
                 autoComplete="new-password"
-                className="mt-1.5 w-full rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2.5 text-sm font-normal text-[#152423] focus:border-[#0E8C84] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#E6DEC8] bg-white px-3.5 py-2.5 text-sm font-normal text-[#1C1710] focus:border-[#926C15] focus:outline-none"
               />
             </label>
 
-            <label className="block text-xs font-semibold text-[#152423]">
-              5. Re-enter Password <span className="text-[#E85D4A]">*</span>
+            <label className="block text-xs font-semibold text-[#1C1710]">
+              5. Re-enter Password <span className="text-[#DBB42C]">*</span>
               <input
                 type="password"
                 required
@@ -267,14 +267,14 @@ export default function SellerRegistrationCard({
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Confirm password"
                 autoComplete="new-password"
-                className="mt-1.5 w-full rounded-xl border border-[#CFE3E0] bg-white px-3.5 py-2.5 text-sm font-normal text-[#152423] focus:border-[#0E8C84] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#E6DEC8] bg-white px-3.5 py-2.5 text-sm font-normal text-[#1C1710] focus:border-[#926C15] focus:outline-none"
               />
             </label>
           </div>
 
-          <fieldset className="rounded-2xl border border-[#CFE3E0] bg-[#EAF4F2]/65 p-4">
-            <legend className="px-2 text-xs font-semibold text-[#152423]">
-              6. Required Verification Documents <span className="text-[#E85D4A]">*</span>
+          <fieldset className="rounded-2xl border border-[#E6DEC8] bg-[#FFFFFF]/65 p-4">
+            <legend className="px-2 text-xs font-semibold text-[#1C1710]">
+              6. Required Verification Documents <span className="text-[#DBB42C]">*</span>
             </legend>
             <div className="mt-2 grid gap-3 sm:grid-cols-2">
               {DOC_INPUTS.map((doc) => {
@@ -284,26 +284,26 @@ export default function SellerRegistrationCard({
                     key={doc.key}
                     className={`flex cursor-pointer flex-col justify-between rounded-xl border p-3 transition ${
                       file
-                        ? 'border-[#0E8C84] bg-white'
-                        : 'border-dashed border-[#CFE3E0] bg-white/80 hover:border-[#0E8C84]'
+                        ? 'border-[#926C15] bg-white'
+                        : 'border-dashed border-[#E6DEC8] bg-white/80 hover:border-[#926C15]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="block text-[11px] font-bold text-[#0E8C84]">
+                        <span className="block text-[11px] font-bold text-[#926C15]">
                           {doc.code}
                         </span>
-                        <span className="mt-0.5 block text-xs font-semibold text-[#152423]">
+                        <span className="mt-0.5 block text-xs font-semibold text-[#1C1710]">
                           {doc.label}
                         </span>
                       </div>
                       {file ? (
-                        <FileCheck2 size={16} className="shrink-0 text-[#0E8C84]" />
+                        <FileCheck2 size={16} className="shrink-0 text-[#926C15]" />
                       ) : (
-                        <Upload size={15} className="shrink-0 text-[#48605E]" />
+                        <Upload size={15} className="shrink-0 text-[#6B5E48]" />
                       )}
                     </div>
-                    <span className="mt-2 truncate text-[11px] text-[#48605E]">
+                    <span className="mt-2 truncate text-[11px] text-[#6B5E48]">
                       {file ? `${file.name} (${Math.ceil(file.size / 1024)} KB)` : doc.hint}
                     </span>
                     <input
@@ -318,12 +318,12 @@ export default function SellerRegistrationCard({
             </div>
           </fieldset>
 
-          <label className="block text-xs font-semibold text-[#152423]">
-            7. Location <span className="text-[#E85D4A]">*</span>
+          <label className="block text-xs font-semibold text-[#1C1710]">
+            7. Location <span className="text-[#DBB42C]">*</span>
             <div className="relative mt-1.5">
               <MapPin
                 size={15}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0E8C84]"
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#926C15]"
               />
               <input
                 type="text"
@@ -332,7 +332,7 @@ export default function SellerRegistrationCard({
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="Enter property location (locality, district, city)"
                 maxLength={300}
-                className="w-full rounded-xl border border-[#CFE3E0] bg-white py-2.5 pl-10 pr-3.5 text-sm font-normal text-[#152423] focus:border-[#0E8C84] focus:outline-none"
+                className="w-full rounded-xl border border-[#E6DEC8] bg-white py-2.5 pl-10 pr-3.5 text-sm font-normal text-[#1C1710] focus:border-[#926C15] focus:outline-none"
               />
             </div>
           </label>

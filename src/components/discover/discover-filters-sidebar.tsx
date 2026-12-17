@@ -79,7 +79,7 @@ function PillCheckboxGroup<T extends string>({
 }) {
   return (
     <fieldset className="m-0 border-0 p-0">
-      <legend className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#48605E]">
+      <legend className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#6B5E48]">
         {label}
       </legend>
       <div className="flex flex-wrap gap-1.5">
@@ -90,8 +90,8 @@ function PillCheckboxGroup<T extends string>({
               key={opt}
               className={`relative inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-all duration-150 ${
                 active
-                  ? 'border-[#0E8C84] bg-[#0E8C84] text-white shadow-xs'
-                  : 'border-[#CFE3E0] bg-[#EAF4F2]/55 text-[#152423] hover:border-[#0E8C84]/60 hover:bg-[#EAF4F2]'
+                  ? 'border-[#926C15] bg-[#926C15] text-white shadow-xs'
+                  : 'border-[#E6DEC8] bg-[#FFFFFF]/55 text-[#1C1710] hover:border-[#926C15]/60 hover:bg-[#FFFFFF]'
               }`}
             >
               <input
@@ -266,16 +266,16 @@ export default function DiscoverFiltersSidebar({
   const sidebarContent = (
     <div className="flex h-full min-h-0 flex-col">
       {/* Header */}
-      <div className="flex shrink-0 items-center justify-between border-b border-[#CFE3E0] px-4 py-3.5">
+      <div className="flex shrink-0 items-center justify-between border-b border-[#E6DEC8] px-4 py-3.5">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EAF4F2] text-[#0E8C84]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFFFFF] text-[#926C15]">
             <Search size={16} />
           </span>
           <div>
-            <h2 className="!m-0 !text-base !font-semibold text-[#152423]">
+            <h2 className="!m-0 !text-base !font-semibold text-[#1C1710]">
               Filter &amp; Match
             </h2>
-            <span className="text-[11px] text-[#48605E]">
+            <span className="text-[11px] text-[#6B5E48]">
               Dynamic {filters.type === 'All' ? 'all-category' : filters.type} filters · 7 sections
             </span>
           </div>
@@ -284,7 +284,7 @@ export default function DiscoverFiltersSidebar({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#0E8C84] transition hover:bg-[#EAF4F2] hover:text-[#E85D4A]"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#926C15] transition hover:bg-[#FFFFFF] hover:text-[#DBB42C]"
           >
             <RotateCcw size={13} />
             Reset
@@ -294,7 +294,7 @@ export default function DiscoverFiltersSidebar({
               type="button"
               onClick={onMobileClose}
               aria-label="Close filter drawer"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#CFE3E0] text-[#152423] lg:hidden"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#E6DEC8] text-[#1C1710] lg:hidden"
             >
               <X size={15} />
             </button>
@@ -382,10 +382,10 @@ export default function DiscoverFiltersSidebar({
           </div>
 
           {/* Interactive Budget Range Slider & Inputs */}
-          <div className="rounded-xl border border-[#CFE3E0] bg-[#EAF4F2]/55 p-3">
-            <div className="mb-2 flex items-center justify-between text-xs font-semibold text-[#152423]">
+          <div className="rounded-xl border border-[#E6DEC8] bg-[#FFFFFF]/55 p-3">
+            <div className="mb-2 flex items-center justify-between text-xs font-semibold text-[#1C1710]">
               <span>Budget Range</span>
-              <span className="text-[11px] font-medium text-[#0E8C84]">
+              <span className="text-[11px] font-medium text-[#926C15]">
                 {formatBudgetShort(filters.minBudget || '0', isRent)} –{' '}
                 {formatBudgetShort(filters.maxBudget, isRent)}
               </span>
@@ -416,7 +416,7 @@ export default function DiscoverFiltersSidebar({
 
             <div className="mt-2 space-y-1.5">
               <div className="flex items-center gap-2">
-                <span className="w-8 text-[10px] font-semibold uppercase text-[#48605E]">Min</span>
+                <span className="w-8 text-[10px] font-semibold uppercase text-[#6B5E48]">Min</span>
                 <input
                   type="range"
                   aria-label="Minimum budget slider"
@@ -427,11 +427,11 @@ export default function DiscoverFiltersSidebar({
                   onChange={(e) =>
                     patch({ minBudget: Number(e.target.value) > 0 ? e.target.value : '' })
                   }
-                  className="h-1.5 w-full cursor-pointer accent-[#0E8C84]"
+                  className="h-1.5 w-full cursor-pointer accent-[#926C15]"
                 />
               </div>
               <div className="flex items-center gap-2">
-                <span className="w-8 text-[10px] font-semibold uppercase text-[#48605E]">Max</span>
+                <span className="w-8 text-[10px] font-semibold uppercase text-[#6B5E48]">Max</span>
                 <input
                   type="range"
                   aria-label="Maximum budget slider"
@@ -448,7 +448,7 @@ export default function DiscoverFiltersSidebar({
                       maxBudget: Number(e.target.value) >= sliderMax ? '' : e.target.value,
                     })
                   }
-                  className="h-1.5 w-full cursor-pointer accent-[#0E8C84]"
+                  className="h-1.5 w-full cursor-pointer accent-[#926C15]"
                 />
               </div>
             </div>
@@ -470,7 +470,7 @@ export default function DiscoverFiltersSidebar({
                   key={label}
                   type="button"
                   onClick={() => patch({ minBudget: minVal, maxBudget: maxVal })}
-                  className="rounded-md border border-[#CFE3E0] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#0E8C84] transition hover:border-[#0E8C84] hover:bg-[#0E8C84] hover:text-white"
+                  className="rounded-md border border-[#E6DEC8] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#926C15] transition hover:border-[#926C15] hover:bg-[#926C15] hover:text-white"
                 >
                   {label}
                 </button>
@@ -478,7 +478,7 @@ export default function DiscoverFiltersSidebar({
             </div>
 
             {!budgetCheck.valid && (
-              <p className="mt-1.5 text-[11px] font-semibold text-[#E85D4A]" role="alert">
+              <p className="mt-1.5 text-[11px] font-semibold text-[#DBB42C]" role="alert">
                 {budgetCheck.message}
               </p>
             )}
@@ -503,8 +503,8 @@ export default function DiscoverFiltersSidebar({
 
           {/* PLOT-SPECIFIC FIELDS */}
           {(isPlot || isAll) && (
-            <div className="space-y-2.5 rounded-xl border border-[#CFE3E0] bg-[#EAF4F2]/40 p-2.5">
-              <span className="block text-[11px] font-bold uppercase tracking-wide text-[#0E8C84]">
+            <div className="space-y-2.5 rounded-xl border border-[#E6DEC8] bg-[#FFFFFF]/40 p-2.5">
+              <span className="block text-[11px] font-bold uppercase tracking-wide text-[#926C15]">
                 Plot Specifications
               </span>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
@@ -563,8 +563,8 @@ export default function DiscoverFiltersSidebar({
 
           {/* VILLA / APARTMENT FIELDS */}
           {(isVilla || isApartment || isAll) && (
-            <div className="space-y-2.5 rounded-xl border border-[#CFE3E0] bg-[#EAF4F2]/40 p-2.5">
-              <span className="block text-[11px] font-bold uppercase tracking-wide text-[#0E8C84]">
+            <div className="space-y-2.5 rounded-xl border border-[#E6DEC8] bg-[#FFFFFF]/40 p-2.5">
+              <span className="block text-[11px] font-bold uppercase tracking-wide text-[#926C15]">
                 {isVilla
                   ? 'Villa Configuration'
                   : isApartment
@@ -650,8 +650,8 @@ export default function DiscoverFiltersSidebar({
 
           {/* COMMERCIAL / OFFICE FIELDS */}
           {(isCommercial || isAll) && (
-            <div className="space-y-2.5 rounded-xl border border-[#CFE3E0] bg-[#EAF4F2]/40 p-2.5">
-              <span className="block text-[11px] font-bold uppercase tracking-wide text-[#0E8C84]">
+            <div className="space-y-2.5 rounded-xl border border-[#E6DEC8] bg-[#FFFFFF]/40 p-2.5">
+              <span className="block text-[11px] font-bold uppercase tracking-wide text-[#926C15]">
                 Commercial &amp; Office Specs
               </span>
               <div className="grid grid-cols-2 gap-2">
@@ -787,7 +787,7 @@ export default function DiscoverFiltersSidebar({
           <div className="space-y-2.5">
             <label className="!mb-0">
               Max workplace distance:{' '}
-              <span className="font-semibold text-[#0E8C84]">
+              <span className="font-semibold text-[#926C15]">
                 {filters.maxWorkplaceDistance ? `${filters.maxWorkplaceDistance} km` : 'Any'}
               </span>
               <input
@@ -802,13 +802,13 @@ export default function DiscoverFiltersSidebar({
                     maxWorkplaceDistance: Number(e.target.value) >= 45 ? '' : e.target.value,
                   })
                 }
-                className="mt-1 h-1.5 w-full cursor-pointer accent-[#0E8C84]"
+                className="mt-1 h-1.5 w-full cursor-pointer accent-[#926C15]"
               />
             </label>
 
             <label className="!mb-0">
               Max metro station distance:{' '}
-              <span className="font-semibold text-[#0E8C84]">
+              <span className="font-semibold text-[#926C15]">
                 {filters.maxMetroDistance ? `${filters.maxMetroDistance} km` : 'Any'}
               </span>
               <input
@@ -823,13 +823,13 @@ export default function DiscoverFiltersSidebar({
                     maxMetroDistance: Number(e.target.value) >= 40 ? '' : e.target.value,
                   })
                 }
-                className="mt-1 h-1.5 w-full cursor-pointer accent-[#0E8C84]"
+                className="mt-1 h-1.5 w-full cursor-pointer accent-[#926C15]"
               />
             </label>
 
             <label className="!mb-0">
               Max airport distance:{' '}
-              <span className="font-semibold text-[#0E8C84]">
+              <span className="font-semibold text-[#926C15]">
                 {filters.maxAirportDistance ? `${filters.maxAirportDistance} km` : 'Any'}
               </span>
               <input
@@ -844,7 +844,7 @@ export default function DiscoverFiltersSidebar({
                     maxAirportDistance: Number(e.target.value) >= 80 ? '' : e.target.value,
                   })
                 }
-                className="mt-1 h-1.5 w-full cursor-pointer accent-[#0E8C84]"
+                className="mt-1 h-1.5 w-full cursor-pointer accent-[#926C15]"
               />
             </label>
 
@@ -879,8 +879,8 @@ export default function DiscoverFiltersSidebar({
               </label>
             </div>
 
-            <div className="space-y-1.5 rounded-lg border border-[#CFE3E0] bg-[#EAF4F2]/40 p-2.5">
-              <span className="block text-[11px] font-semibold uppercase text-[#48605E]">
+            <div className="space-y-1.5 rounded-lg border border-[#E6DEC8] bg-[#FFFFFF]/40 p-2.5">
+              <span className="block text-[11px] font-semibold uppercase text-[#6B5E48]">
                 Nearby Essential Facilities
               </span>
               {(
@@ -890,7 +890,7 @@ export default function DiscoverFiltersSidebar({
                   ['nearbyMalls', 'Nearby Shopping Malls'],
                 ] as const
               ).map(([key, label]) => (
-                <label key={key} className="check-label !mb-0 text-xs font-medium text-[#152423]">
+                <label key={key} className="check-label !mb-0 text-xs font-medium text-[#1C1710]">
                   <input
                     type="checkbox"
                     checked={filters[key]}
@@ -1092,7 +1092,7 @@ export default function DiscoverFiltersSidebar({
             }
           />
 
-          <p className="!m-0 text-[11px] leading-relaxed text-[#48605E]">
+          <p className="!m-0 text-[11px] leading-relaxed text-[#6B5E48]">
             Live seller badges require Admin approval. Sample properties keep synthetic demo flags separate from production records.
           </p>
         </FilterAccordion>
@@ -1237,7 +1237,7 @@ export default function DiscoverFiltersSidebar({
 
           <label className="!mb-0">
             Minimum AI Property Match Score:{' '}
-            <span className="font-semibold text-[#0E8C84]">
+            <span className="font-semibold text-[#926C15]">
               {filters.minAiMatchScore && Number(filters.minAiMatchScore) > 0
                 ? `${filters.minAiMatchScore}%`
                 : 'Any'}
@@ -1252,7 +1252,7 @@ export default function DiscoverFiltersSidebar({
               onChange={(e) =>
                 patch({ minAiMatchScore: Number(e.target.value) > 0 ? e.target.value : '' })
               }
-              className="mt-1 h-1.5 w-full cursor-pointer accent-[#0E8C84]"
+              className="mt-1 h-1.5 w-full cursor-pointer accent-[#926C15]"
             />
           </label>
 
@@ -1272,7 +1272,7 @@ export default function DiscoverFiltersSidebar({
       </div>
 
       {/* Sticky Footer Action Controls */}
-      <div className="shrink-0 space-y-2 border-t border-[#CFE3E0] bg-white px-4 py-3.5">
+      <div className="shrink-0 space-y-2 border-t border-[#E6DEC8] bg-white px-4 py-3.5">
         <button
           type="button"
           onClick={() => {
@@ -1280,7 +1280,7 @@ export default function DiscoverFiltersSidebar({
             if (mobileOpen) onMobileClose();
           }}
           disabled={!budgetCheck.valid || busy}
-          className="button primary w-full justify-center !bg-[#0E8C84] hover:!bg-[#E85D4A]"
+          className="button primary w-full justify-center !bg-[#926C15] hover:!bg-[#DBB42C]"
         >
           <Compass size={16} />
           {busy ? 'Filtering properties…' : 'Apply Filters'}
@@ -1298,7 +1298,7 @@ export default function DiscoverFiltersSidebar({
         </div>
 
         {statusNotice && (
-          <p className="!m-0 text-xs text-[#0E8C84]" role="status">
+          <p className="!m-0 text-xs text-[#926C15]" role="status">
             {statusNotice}
           </p>
         )}
@@ -1311,7 +1311,7 @@ export default function DiscoverFiltersSidebar({
       {/* Desktop Sticky Sidebar */}
       <aside
         aria-label="Property discovery filters"
-        className="hidden overflow-clip rounded-2xl border border-[#CFE3E0] bg-white shadow-sm lg:sticky lg:top-[92px] lg:col-span-4 lg:flex lg:max-h-[calc(100vh-110px)] lg:flex-col"
+        className="hidden overflow-clip rounded-2xl border border-[#E6DEC8] bg-white shadow-sm lg:sticky lg:top-[92px] lg:col-span-4 lg:flex lg:max-h-[calc(100vh-110px)] lg:flex-col"
       >
         {sidebarContent}
       </aside>
@@ -1319,7 +1319,7 @@ export default function DiscoverFiltersSidebar({
       {/* Mobile Slide-Over Filter Drawer */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 flex bg-[#152423]/55 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-50 flex bg-[#926C15]/55 backdrop-blur-xs lg:hidden"
           onClick={onMobileClose}
         >
           <aside
