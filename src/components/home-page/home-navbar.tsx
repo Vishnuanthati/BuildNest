@@ -14,23 +14,10 @@ const HOME_DROPDOWN_ITEMS = [
   { label: 'Process', target: 'process' },
 ];
 
-const BUY_DROPDOWN_ITEMS = [
-  { label: 'Buy plots', href: '/plots', note: 'Telangana residential & corner plots' },
-  { label: 'Buy villas', href: '/villas', note: 'Ready & under-construction villas' },
-];
-
 const POST_BUY_LINKS = [
   { label: 'Sell a Property', href: '/sell' },
   { label: 'Building Studio', href: '/studio' },
   { label: 'Compare', href: '/compare' },
-];
-
-const PROJECTS_DROPDOWN_ITEMS = [
-  {
-    label: 'Create Your Project',
-    href: '/create-project',
-    note: 'AI 2D/3D Building Design Studio',
-  },
 ];
 
 export default function HomeNavbar({
@@ -47,26 +34,13 @@ export default function HomeNavbar({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [homeDropdownOpen, setHomeDropdownOpen] = useState(false);
-  const [buyDropdownOpen, setBuyDropdownOpen] = useState(false);
-  const [projectsDropdownOpen, setProjectsDropdownOpen] = useState(false);
   const [mobileHomeOpen, setMobileHomeOpen] = useState(false);
-  const [mobileBuyOpen, setMobileBuyOpen] = useState(false);
-  const [mobileProjectsOpen, setMobileProjectsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('hero');
 
   const homeCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const buyCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const projectsCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const homeWrapperRef = useRef<HTMLDivElement>(null);
-  const buyWrapperRef = useRef<HTMLDivElement>(null);
-  const projectsWrapperRef = useRef<HTMLDivElement>(null);
   const homeButtonRef = useRef<HTMLButtonElement>(null);
-  const buyButtonRef = useRef<HTMLButtonElement>(null);
-  const projectsLinkRef = useRef<HTMLAnchorElement>(null);
   const homeItemRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const buyItemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
-  const projectsItemRef = useRef<HTMLAnchorElement>(null);
-  const buyHoverOpenedRef = useRef(false);
 
   // Track currently visible Home section so the dropdown highlights it
   useEffect(() => {
@@ -103,28 +77,12 @@ export default function HomeNavbar({
       if (homeWrapperRef.current && !homeWrapperRef.current.contains(target)) {
         setHomeDropdownOpen(false);
       }
-      if (buyWrapperRef.current && !buyWrapperRef.current.contains(target)) {
-        setBuyDropdownOpen(false);
-      }
-      if (projectsWrapperRef.current && !projectsWrapperRef.current.contains(target)) {
-        setProjectsDropdownOpen(false);
-      }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (homeDropdownOpen) {
-          setHomeDropdownOpen(false);
-          homeButtonRef.current?.focus();
-        }
-        if (buyDropdownOpen) {
-          setBuyDropdownOpen(false);
-          buyButtonRef.current?.focus();
-        }
-        if (projectsDropdownOpen) {
-          setProjectsDropdownOpen(false);
-          projectsLinkRef.current?.focus();
-        }
+      if (e.key === 'Escape' && homeDropdownOpen) {
+        setHomeDropdownOpen(false);
+        homeButtonRef.current?.focus();
       }
     };
 
@@ -134,13 +92,11 @@ export default function HomeNavbar({
       document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [homeDropdownOpen, buyDropdownOpen, projectsDropdownOpen]);
+  }, [homeDropdownOpen]);
 
   useEffect(() => {
     return () => {
       if (homeCloseTimerRef.current) clearTimeout(homeCloseTimerRef.current);
-      if (buyCloseTimerRef.current) clearTimeout(buyCloseTimerRef.current);
-      if (projectsCloseTimerRef.current) clearTimeout(projectsCloseTimerRef.current);
     };
   }, []);
 
@@ -149,7 +105,6 @@ export default function HomeNavbar({
       clearTimeout(homeCloseTimerRef.current);
       homeCloseTimerRef.current = null;
     }
-    setBuyDropdownOpen(false);
     setHomeDropdownOpen(true);
   }
 
@@ -160,57 +115,16 @@ export default function HomeNavbar({
     }, 120);
   }
 
-  function openBuyDropdown() {
-    if (buyCloseTimerRef.current) {
-      clearTimeout(buyCloseTimerRef.current);
-      buyCloseTimerRef.current = null;
-    }
-    setHomeDropdownOpen(false);
-    if (!buyDropdownOpen) {
-      buyHoverOpenedRef.current = true;
-    }
-    setBuyDropdownOpen(true);
-  }
-
-  function scheduleCloseBuyDropdown() {
-    if (buyCloseTimerRef.current) clearTimeout(buyCloseTimerRef.current);
-    buyCloseTimerRef.current = setTimeout(() => {
-      buyHoverOpenedRef.current = false;
-      setBuyDropdownOpen(false);
-    }, 120);
-  }
-
-  function openProjectsDropdown() {
-    if (projectsCloseTimerRef.current) {
-      clearTimeout(projectsCloseTimerRef.current);
-      projectsCloseTimerRef.current = null;
-    }
-    setHomeDropdownOpen(false);
-    setBuyDropdownOpen(false);
-    setProjectsDropdownOpen(true);
-  }
-
-  function scheduleCloseProjectsDropdown() {
-    if (projectsCloseTimerRef.current) clearTimeout(projectsCloseTimerRef.current);
-    projectsCloseTimerRef.current = setTimeout(() => {
-      setProjectsDropdownOpen(false);
-    }, 120);
-  }
-
   function goSection(id: string) {
     setMobileOpen(false);
     setHomeDropdownOpen(false);
-    setBuyDropdownOpen(false);
-    setProjectsDropdownOpen(false);
     setActiveSection(id);
     onScrollTo(id);
   }
 
   function handleProtectedRouteClick(e: React.MouseEvent, href: string) {
     setMobileOpen(false);
-    setBuyDropdownOpen(false);
     setHomeDropdownOpen(false);
-    setProjectsDropdownOpen(false);
     if (!user && onOpenAuth) {
       e.preventDefault();
       onOpenAuth(href);
@@ -232,21 +146,6 @@ export default function HomeNavbar({
     }
   }
 
-  function handleBuyTriggerKeyDown(e: React.KeyboardEvent<HTMLButtonElement>) {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setBuyDropdownOpen(true);
-      requestAnimationFrame(() => buyItemRefs.current[0]?.focus());
-    } else if (e.key === 'Enter' || e.key === ' ') {
-      if (!buyDropdownOpen) {
-        e.preventDefault();
-        setBuyDropdownOpen(true);
-      }
-    } else if (e.key === 'Escape') {
-      setBuyDropdownOpen(false);
-    }
-  }
-
   function handleHomeItemKeyDown(e: React.KeyboardEvent<HTMLButtonElement>, idx: number) {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
@@ -263,25 +162,6 @@ export default function HomeNavbar({
       e.preventDefault();
       setHomeDropdownOpen(false);
       homeButtonRef.current?.focus();
-    }
-  }
-
-  function handleBuyItemKeyDown(e: React.KeyboardEvent<HTMLAnchorElement>, idx: number) {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      buyItemRefs.current[(idx + 1) % BUY_DROPDOWN_ITEMS.length]?.focus();
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      if (idx === 0) {
-        setBuyDropdownOpen(false);
-        buyButtonRef.current?.focus();
-      } else {
-        buyItemRefs.current[idx - 1]?.focus();
-      }
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      setBuyDropdownOpen(false);
-      buyButtonRef.current?.focus();
     }
   }
 
@@ -404,90 +284,18 @@ export default function HomeNavbar({
             />
           </Link>
 
-          {/* Buy Dropdown Wrapper (Buy plots / Buy villas) */}
-          <div
-            ref={buyWrapperRef}
-            className="relative flex h-full items-center"
-            onMouseEnter={openBuyDropdown}
-            onMouseLeave={scheduleCloseBuyDropdown}
-            onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-                setBuyDropdownOpen(false);
-              }
-            }}
+          {/* Buy Route Link */}
+          <Link
+            href="/buy"
+            onClick={(e) => handleProtectedRouteClick(e, '/buy')}
+            className="group relative flex h-full items-center whitespace-nowrap text-[14px] font-medium text-[#6B5E48] transition-colors hover:text-[#1C1710]"
           >
-            <button
-              ref={buyButtonRef}
-              type="button"
-              onClick={() => {
-                if (buyHoverOpenedRef.current) {
-                  buyHoverOpenedRef.current = false;
-                  setBuyDropdownOpen(true);
-                  return;
-                }
-                setBuyDropdownOpen((prev) => !prev);
-              }}
-              onKeyDown={handleBuyTriggerKeyDown}
-              aria-expanded={buyDropdownOpen}
-              aria-haspopup="menu"
-              className="group relative flex h-full items-center gap-1.5 whitespace-nowrap text-[14px] font-medium text-[#6B5E48] transition-colors hover:text-[#1C1710]"
-            >
-              <span>Buy</span>
-              <ChevronDown
-                size={14}
-                strokeWidth={2.2}
-                className={`transition-transform duration-200 ${
-                  buyDropdownOpen ? 'rotate-180 text-[#DBB42C]' : 'text-[#6B5E48]'
-                }`}
-              />
-              <span
-                aria-hidden="true"
-                className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${
-                  buyDropdownOpen
-                    ? 'scale-x-100 bg-[#DBB42C]'
-                    : 'scale-x-0 bg-[#926C15] group-hover:scale-x-100 group-hover:bg-[#DBB42C]'
-                }`}
-              />
-            </button>
-
-            <div
-              role="menu"
-              aria-label="Buy property categories"
-              className={`absolute left-0 top-full w-60 pt-2 transition-all duration-200 ease-out ${
-                buyDropdownOpen
-                  ? 'pointer-events-auto translate-y-0 opacity-100'
-                  : 'pointer-events-none -translate-y-2 opacity-0'
-              }`}
-            >
-              <div className="overflow-hidden rounded-2xl border border-[#E6DEC8] bg-white p-1.5 shadow-[0_18px_40px_rgba(146,108,21,0.14)]">
-                {BUY_DROPDOWN_ITEMS.map((item, idx) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    ref={(el) => {
-                      buyItemRefs.current[idx] = el;
-                    }}
-                    role="menuitem"
-                    tabIndex={buyDropdownOpen ? 0 : -1}
-                    onClick={(e) => handleProtectedRouteClick(e, item.href)}
-                    onKeyDown={(e) => handleBuyItemKeyDown(e, idx)}
-                    className="group/item flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition hover:bg-[#FFFFFF]/80"
-                  >
-                    <span>
-                      <span className="block text-[13px] font-semibold text-[#1C1710] group-hover/item:text-[#926C15]">
-                        {item.label}
-                      </span>
-                      <span className="block text-[11px] text-[#6B5E48]">{item.note}</span>
-                    </span>
-                    <ArrowUpRight
-                      size={14}
-                      className="shrink-0 text-[#926C15] transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#DBB42C]"
-                    />
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
+            <span>Buy</span>
+            <span
+              aria-hidden="true"
+              className="absolute bottom-0 left-0 right-0 h-[3px] origin-left scale-x-0 rounded-t-full bg-[#926C15] transition-transform duration-200 group-hover:scale-x-100 group-hover:bg-[#DBB42C]"
+            />
+          </Link>
 
           {/* Remaining Route Links + Compare */}
           {POST_BUY_LINKS.map((item) => (
@@ -505,104 +313,18 @@ export default function HomeNavbar({
             </Link>
           ))}
 
-          {/* Projects Tab (Direct Click -> /projects, Hover/Keyboard -> Create Your Project) */}
-          <div
-            ref={projectsWrapperRef}
-            className="relative flex h-full items-center"
-            onMouseEnter={openProjectsDropdown}
-            onMouseLeave={scheduleCloseProjectsDropdown}
-            onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-                setProjectsDropdownOpen(false);
-              }
-            }}
+          {/* Projects Route Link */}
+          <Link
+            href="/projects"
+            onClick={(e) => handleProtectedRouteClick(e, '/projects')}
+            className="group relative flex h-full items-center whitespace-nowrap text-[14px] font-medium text-[#6B5E48] transition-colors hover:text-[#1C1710]"
           >
-            <div className="group relative flex h-full items-center gap-1 whitespace-nowrap">
-              <Link
-                ref={projectsLinkRef}
-                href="/projects"
-                onClick={(e) => handleProtectedRouteClick(e, '/projects')}
-                onKeyDown={(e) => {
-                  if (e.key === 'ArrowDown') {
-                    e.preventDefault();
-                    setProjectsDropdownOpen(true);
-                    requestAnimationFrame(() => projectsItemRef.current?.focus());
-                  } else if (e.key === 'Escape') {
-                    setProjectsDropdownOpen(false);
-                  }
-                }}
-                className="flex h-full items-center text-[14px] font-medium text-[#6B5E48] transition-colors hover:text-[#1C1710]"
-              >
-                Projects
-              </Link>
-              <button
-                type="button"
-                aria-label="Open Projects menu"
-                aria-expanded={projectsDropdownOpen}
-                aria-haspopup="menu"
-                onClick={() => setProjectsDropdownOpen((prev) => !prev)}
-                className="flex items-center text-[#6B5E48] transition-colors hover:text-[#DBB42C]"
-              >
-                <ChevronDown
-                  size={14}
-                  strokeWidth={2.2}
-                  className={`transition-transform duration-200 ${
-                    projectsDropdownOpen ? 'rotate-180 text-[#DBB42C]' : ''
-                  }`}
-                />
-              </button>
-              <span
-                aria-hidden="true"
-                className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left rounded-t-full transition-transform duration-200 ${
-                  projectsDropdownOpen
-                    ? 'scale-x-100 bg-[#DBB42C]'
-                    : 'scale-x-0 bg-[#926C15] group-hover:scale-x-100 group-hover:bg-[#DBB42C]'
-                }`}
-              />
-            </div>
-
-            <div
-              role="menu"
-              aria-label="Projects actions"
-              className={`absolute right-0 top-full w-64 pt-2 transition-all duration-200 ease-out ${
-                projectsDropdownOpen
-                  ? 'pointer-events-auto translate-y-0 opacity-100'
-                  : 'pointer-events-none -translate-y-2 opacity-0'
-              }`}
-            >
-              <div className="overflow-hidden rounded-2xl border border-[#E6DEC8] bg-white p-1.5 shadow-[0_18px_40px_rgba(146,108,21,0.14)]">
-                {PROJECTS_DROPDOWN_ITEMS.map((item) => (
-                  <Link
-                    key={item.href}
-                    ref={projectsItemRef}
-                    href={item.href}
-                    role="menuitem"
-                    tabIndex={projectsDropdownOpen ? 0 : -1}
-                    onClick={(e) => handleProtectedRouteClick(e, item.href)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Escape' || e.key === 'ArrowUp') {
-                        e.preventDefault();
-                        setProjectsDropdownOpen(false);
-                        projectsLinkRef.current?.focus();
-                      }
-                    }}
-                    className="group/item flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition hover:bg-[#FFFFFF]/85"
-                  >
-                    <span>
-                      <span className="block text-[13px] font-semibold text-[#1C1710] group-hover/item:text-[#926C15]">
-                        {item.label}
-                      </span>
-                      <span className="block text-[11px] text-[#6B5E48]">{item.note}</span>
-                    </span>
-                    <ArrowUpRight
-                      size={14}
-                      className="shrink-0 text-[#926C15] transition-transform group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#DBB42C]"
-                    />
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
+            <span>Projects</span>
+            <span
+              aria-hidden="true"
+              className="absolute bottom-0 left-0 right-0 h-[3px] origin-left scale-x-0 rounded-t-full bg-[#926C15] transition-transform duration-200 group-hover:scale-x-100 group-hover:bg-[#DBB42C]"
+            />
+          </Link>
         </nav>
 
         {/* Right: Sign In Button (opens inline modal) or Active Account + Mobile Menu Toggle */}
@@ -719,36 +441,13 @@ export default function HomeNavbar({
               Discover
             </Link>
 
-            {/* Mobile Buy Accordion */}
-            <button
-              type="button"
-              onClick={() => setMobileBuyOpen((prev) => !prev)}
-              aria-expanded={mobileBuyOpen}
-              className="flex items-center justify-between rounded-xl px-4 py-2.5 text-left text-sm font-medium text-[#1C1710] transition hover:bg-[#FFFFFF] hover:text-[#926C15]"
+            <Link
+              href="/buy"
+              onClick={(e) => handleProtectedRouteClick(e, '/buy')}
+              className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#1C1710] transition hover:bg-[#FFFFFF] hover:text-[#926C15]"
             >
-              <span>Buy</span>
-              <ChevronDown
-                size={16}
-                className={`transition-transform duration-200 ${
-                  mobileBuyOpen ? 'rotate-180 text-[#DBB42C]' : ''
-                }`}
-              />
-            </button>
-
-            {mobileBuyOpen && (
-              <div className="ml-3 flex flex-col gap-0.5 border-l-2 border-[#E6DEC8] py-1 pl-3">
-                {BUY_DROPDOWN_ITEMS.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={(e) => handleProtectedRouteClick(e, item.href)}
-                    className="rounded-lg px-3 py-2 text-left text-xs font-medium text-[#1C1710] transition hover:bg-[#FFFFFF] hover:text-[#926C15]"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
-            )}
+              Buy
+            </Link>
 
             {POST_BUY_LINKS.map((item) => (
               <Link
@@ -761,46 +460,13 @@ export default function HomeNavbar({
               </Link>
             ))}
 
-            {/* Mobile Projects Accordion */}
-            <div className="flex flex-col gap-1">
-              <div className="flex items-center justify-between rounded-xl px-4 py-2.5 hover:bg-[#FFFFFF]">
-                <Link
-                  href="/projects"
-                  onClick={(e) => handleProtectedRouteClick(e, '/projects')}
-                  className="flex-1 text-sm font-medium text-[#1C1710] hover:text-[#926C15]"
-                >
-                  Projects
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setMobileProjectsOpen((prev) => !prev)}
-                  aria-label="Toggle Projects submenu"
-                  aria-expanded={mobileProjectsOpen}
-                  className="p-1 text-[#6B5E48]"
-                >
-                  <ChevronDown
-                    size={16}
-                    className={`transition-transform duration-200 ${
-                      mobileProjectsOpen ? 'rotate-180 text-[#DBB42C]' : ''
-                    }`}
-                  />
-                </button>
-              </div>
-              {mobileProjectsOpen && (
-                <div className="ml-3 flex flex-col gap-0.5 border-l-2 border-[#E6DEC8] py-1 pl-3">
-                  {PROJECTS_DROPDOWN_ITEMS.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={(e) => handleProtectedRouteClick(e, item.href)}
-                      className="rounded-lg px-3 py-2 text-left text-xs font-medium text-[#1C1710] transition hover:bg-[#FFFFFF] hover:text-[#926C15]"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
+            <Link
+              href="/projects"
+              onClick={(e) => handleProtectedRouteClick(e, '/projects')}
+              className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#1C1710] transition hover:bg-[#FFFFFF] hover:text-[#926C15]"
+            >
+              Projects
+            </Link>
           </div>
         </div>
       )}

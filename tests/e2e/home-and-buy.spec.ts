@@ -36,12 +36,13 @@ test('home navbar RealHouz wordmark, fixed header positioning, inline Sign In ga
     (window as unknown as { __persistentLogoNode?: Element | null }).__persistentLogoNode =
       document.querySelector('header .realhouz-wordmark');
   });
-  const homeLogoBox = await page.locator('header img').first().boundingBox();
-  const homeWordmarkBox = await page.locator('header .realhouz-wordmark').first().boundingBox();
-  const homeBuyBox = await page.getByRole('button', { name: 'Buy', exact: true }).boundingBox();
+  const homeLogoBox = await page.locator('header a[aria-label="RealHouz Home"]').first().boundingBox();
+  const homeWordmarkBox = await page.locator('header .realhouz-slide-mask').first().boundingBox();
+  const homeBuyBox = await page.getByRole('link', { name: 'Buy', exact: true }).boundingBox();
   const homeNavBox = await page.locator('header nav').boundingBox();
   await page.getByRole('button', { name: /Continue as demo buyer/ }).click();
   await expect(page).toHaveURL(/\/discover$/);
+  await expect(page.locator('main > section').first()).toBeVisible();
 
   // Verify fixed navbar, persistent logo node (no remount/change), wordmark and nav position across tabs
   const sameLogoAfterDiscover = await page.evaluate(
@@ -57,8 +58,8 @@ test('home navbar RealHouz wordmark, fixed header positioning, inline Sign In ga
 
   const discoverPosition = await page.locator('header').first().evaluate((el) => getComputedStyle(el).position);
   expect(discoverPosition).toBe('fixed');
-  const discoverLogoBox = await page.locator('header img').first().boundingBox();
-  const discoverWordmarkBox = await page.locator('header .realhouz-wordmark').first().boundingBox();
+  const discoverLogoBox = await page.locator('header a[aria-label="RealHouz Home"]').first().boundingBox();
+  const discoverWordmarkBox = await page.locator('header .realhouz-slide-mask').first().boundingBox();
   const discoverBuyBox = await page.getByRole('button', { name: 'Buy', exact: true }).boundingBox();
   const discoverNavBox = await page.locator('header nav').boundingBox();
   expect(Math.abs((homeLogoBox?.x ?? 0) - (discoverLogoBox?.x ?? 0))).toBeLessThanOrEqual(2);
@@ -72,28 +73,37 @@ test('home navbar RealHouz wordmark, fixed header positioning, inline Sign In ga
   await expect(page.getByLabel('Property discovery filters')).toBeVisible();
   await expect(page.locator('.discover-page video')).toBeVisible();
 
-  // 6. Buy dropdown has Buy plots and Buy villas separate pages with full non-compressed menu spacing
+  // 6. Clicking Buy opens the Buy parent page with horizontal secondary tabs (Buy Plots | Buy Villas)
   await page.getByRole('button', { name: 'Buy', exact: true }).click();
-  const buyPlotsItem = page.getByRole('menuitem', { name: /Buy plots/i });
-  const buyPlotsStyles = await buyPlotsItem.evaluate((el) => {
-    const cs = getComputedStyle(el);
-    return {
-      paddingTop: parseFloat(cs.paddingTop),
-      paddingLeft: parseFloat(cs.paddingLeft),
-      width: el.getBoundingClientRect().width,
-    };
-  });
-  expect(buyPlotsStyles.paddingTop).toBeGreaterThanOrEqual(8);
-  expect(buyPlotsStyles.paddingLeft).toBeGreaterThanOrEqual(12);
-  expect(buyPlotsStyles.width).toBeGreaterThanOrEqual(210);
-  await buyPlotsItem.click();
-  await expect(page).toHaveURL(/\/plots$/);
+  await expect(page).toHaveURL(/\/buy$/);
+
+  const buyPlotsTab = page.getByRole('tab', { name: 'Buy Plots', exact: true });
+  const buyVillasTab = page.getByRole('tab', { name: 'Buy Villas', exact: true });
+  await expect(buyPlotsTab).toBeVisible();
+  await expect(buyVillasTab).toBeVisible();
+  await expect(buyPlotsTab).toHaveAttribute('aria-selected', 'true');
+
+  // Verify Buy Plots and Buy Villas appear horizontally side by side
+  const plotsTabBox = await buyPlotsTab.boundingBox();
+  const villasTabBox = await buyVillasTab.boundingBox();
+  expect(Math.abs((plotsTabBox?.y ?? 0) - (villasTabBox?.y ?? 0))).toBeLessThanOrEqual(4);
+  expect((villasTabBox?.x ?? 0)).toBeGreaterThan((plotsTabBox?.x ?? 0));
+
+  // Buy Plots content is shown by default / when clicked
+  await buyPlotsTab.click();
   await expect(page.getByRole('heading', { name: /Your next chapter starts here/i })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Buy', exact: true }).click();
-  await page.getByRole('menuitem', { name: /Buy villas/i }).click();
+  // Clicking Buy Villas switches inside Buy page to Villas content
+  await buyVillasTab.click();
   await expect(page).toHaveURL(/\/villas$/);
+  await expect(buyVillasTab).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('heading', { name: /Find a place that feels like you/i })).toBeVisible();
+
+  // Clicking Buy Plots switches back cleanly
+  await buyPlotsTab.click();
+  await expect(page).toHaveURL(/\/plots$/);
+  await expect(buyPlotsTab).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('heading', { name: /Your next chapter starts here/i })).toBeVisible();
 
   // 7. Switching to Sell a Property, Building Studio, and back to Home preserves the exact same logo node with smooth tab rendering
   await page.getByRole('button', { name: 'Sell a Property', exact: true }).click();

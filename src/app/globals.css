@@ -3388,6 +3388,7 @@ td {
 @media screen and (prefers-reduced-motion:no-preference) {
   .home-tab-enter,.studio-shell-enter > .demo-bar {animation:tab-fade-enter .38s cubic-bezier(.22,1,.36,1) both;}
   main:not(.home-tab-enter) > section,.modal {animation:studio-enter .42s cubic-bezier(.22,1,.36,1) both;}
+  .studio-tab-content-enter {animation:studio-enter .28s cubic-bezier(.22,1,.36,1) both;}
   .hero-copy > * {animation:studio-enter .55s cubic-bezier(.2,.65,.3,1) both;}
   .hero-copy > p {animation-delay:.08s;}
   .hero-copy > .hero-actions {animation-delay:.14s;}

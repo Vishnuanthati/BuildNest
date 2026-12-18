@@ -30,18 +30,97 @@ import { ALL_DISCOVER_SAMPLES } from '@/lib/discover-samples';
 import type { GeneratedBuildingPlan, ProjectDesignBrief } from '@/lib/design-studio';
 import { calculateConstructionBudget, calculateConstructionTimeline11, createDefaultRooms, createInitialStudioConfig, generateSynchronizedFloorPlan, type StudioConfig } from '@/lib/studio-architect';
 import { type RoomInteriorConfig } from '@/lib/interior-catalog';
+import SecondaryNavBar from './secondary-nav-bar';
+import MyProjectsSection, { type SavedProject } from './projects/my-projects-section';
 const DevelopmentScene = dynamic(() => import('./room-view').then(m => m.DevelopmentScene), { ssr: false });
 const Scene = dynamic(() => import('./scene'), { ssr: false, loading: () => <div className="scene-fallback">Preparing your 3D studio…</div> });
-type Project = { id: string; name: string; site: Site; design: Design; result: Feasibility; rule_version: string; studio_config?: StudioConfig; interior_config?: Record<string, RoomInteriorConfig>; budget_estimate?: unknown; timeline_estimate?: unknown };
+type Project = SavedProject;
 type Visit = { id: string; property_id: string; requested_date: string; message: string; shared_concept: Design | null; status: string; seller_reply: string; buyer_id?: string };
 type DemoData = { projects: Project[]; favorites: string[]; visits: Visit[]; applications: { id: string; property_description: string; status: string }[] };
 const emptyDemo: DemoData = { projects: [], favorites: [], visits: [], applications: [] };
 const COMPARE_STORAGE_KEY = 'buildvista-compare-v1';
 const initialListings: Listing[] = [...listings, ...(ALL_DISCOVER_SAMPLES as unknown as Listing[]).filter(s => !listings.some(l => l.id === s.id))];
+
+function isMissingColumnError(err: { code?: string; message?: string } | null | undefined): boolean {
+  if (!err) return false;
+  const msg = err.message ?? '';
+  return err.code === 'PGRST204' || err.code === '42703' || /schema cache|column .* of 'projects'|does not exist/i.test(msg);
+}
+
+function stripStudioMetaFromSchedule(schedule: unknown): ScheduleInput {
+  if (!schedule || typeof schedule !== 'object') return defaultSchedule;
+  const raw = { ...(schedule as Record<string, unknown>) };
+  delete raw.__studioMeta;
+  return { ...defaultSchedule, ...raw } as ScheduleInput;
+}
+
+function normalizeProjectRow(row: Record<string, unknown>): Project {
+  const scheduleObj = (row.schedule && typeof row.schedule === 'object' ? row.schedule : {}) as Record<string, unknown>;
+  const meta = (scheduleObj.__studioMeta && typeof scheduleObj.__studioMeta === 'object' ? scheduleObj.__studioMeta : {}) as Record<string, unknown>;
+  return {
+    id: String(row.id),
+    owner_id: row.owner_id ? String(row.owner_id) : undefined,
+    name: String(row.name ?? 'Untitled project'),
+    site: row.site as Site,
+    design: row.design as Design,
+    result: row.result as Feasibility,
+    rule_version: String(row.rule_version ?? RULE_VERSION),
+    schedule: row.schedule as Project['schedule'],
+    studio_config: (row.studio_config ?? meta.studio_config) as StudioConfig | undefined,
+    interior_config: (row.interior_config ?? meta.interior_config) as Record<string, RoomInteriorConfig> | undefined,
+    budget_estimate: row.budget_estimate ?? meta.budget_estimate,
+    timeline_estimate: row.timeline_estimate ?? meta.timeline_estimate,
+    created_at: row.created_at ? String(row.created_at) : undefined,
+    updated_at: row.updated_at ? String(row.updated_at) : (meta.updated_at ? String(meta.updated_at) : undefined),
+  };
+}
+
+async function upsertSupabaseProject(
+  ownerId: string,
+  project: Project,
+  scheduleInput: ScheduleInput
+): Promise<{ error: { message: string } | null }> {
+  const db = browserDb();
+  const now = new Date().toISOString();
+  const scheduleWithMeta = {
+    ...scheduleInput,
+    __studioMeta: {
+      studio_config: project.studio_config ?? null,
+      interior_config: project.interior_config ?? null,
+      budget_estimate: project.budget_estimate ?? null,
+      timeline_estimate: project.timeline_estimate ?? null,
+      updated_at: now,
+    },
+  };
+  const basePayload = {
+    id: project.id,
+    owner_id: ownerId,
+    name: project.name,
+    site: project.site,
+    design: project.design,
+    result: project.result,
+    rule_version: project.rule_version,
+    schedule: scheduleWithMeta,
+  };
+  const fullPayload = {
+    ...basePayload,
+    studio_config: project.studio_config ?? null,
+    interior_config: project.interior_config ?? null,
+    budget_estimate: project.budget_estimate ?? null,
+    timeline_estimate: project.timeline_estimate ?? null,
+  };
+  const first = await db.from('projects').upsert(fullPayload, { onConflict: 'id' });
+  if (!first.error) return { error: null };
+  if (isMissingColumnError(first.error)) {
+    const fallback = await db.from('projects').upsert(basePayload, { onConflict: 'id' });
+    return { error: fallback.error };
+  }
+  return { error: first.error };
+}
 export default function StudioApp({ initialPage = 'home' }: { initialPage?: string }) {
   const { user, setUser, tell, openAuth, setStudioPage, registerStudioNavigator } = useSiteShell();
   const [showcase, setShowcase] = useState(0);
-  const [page, setPage] = useState(initialPage), [demo, setDemo] = useState<DemoData>(emptyDemo), [authUrlError, setAuthUrlError] = useState(''), [modal, setModal] = useState<'visit' | 'detail' | null>(null), [active, setActive] = useState<Listing>(listings[0]), [site, setSite] = useState<Site>(sampleSite), [design, setDesign] = useState<Design>(concepts[0]), [studioConfig, setStudioConfig] = useState<StudioConfig>(() => createInitialStudioConfig(sampleSite, concepts[0])), [interiorRooms, setInteriorRooms] = useState<Record<string, RoomInteriorConfig>>({}), [interiorSavedCost, setInteriorSavedCost] = useState<number | undefined>(undefined), [compareSelection, setCompareSelection] = useState<{ plotIds: string[]; villaIds: string[] }>({ plotIds: [], villaIds: [] }), [scheduleInput, setScheduleInput] = useState<ScheduleInput>(defaultSchedule), [allListings, setAllListings] = useState<Listing[]>(initialListings), [liveProjects, setLiveProjects] = useState<Project[]>([]), [liveVisits, setLiveVisits] = useState<Visit[]>([]), [liveFavorites, setLiveFavorites] = useState<string[]>([]);
+  const [page, setPage] = useState(initialPage), [demo, setDemo] = useState<DemoData>(emptyDemo), [authUrlError, setAuthUrlError] = useState(''), [modal, setModal] = useState<'visit' | 'detail' | null>(null), [active, setActive] = useState<Listing>(listings[0]), [site, setSite] = useState<Site>(sampleSite), [design, setDesign] = useState<Design>(concepts[0]), [studioConfig, setStudioConfig] = useState<StudioConfig>(() => createInitialStudioConfig(sampleSite, concepts[0])), [interiorRooms, setInteriorRooms] = useState<Record<string, RoomInteriorConfig>>({}), [interiorSavedCost, setInteriorSavedCost] = useState<number | undefined>(undefined), [activeProjectId, setActiveProjectId] = useState<string | null>(null), [activeProjectName, setActiveProjectName] = useState<string | null>(null), [projectsLoading, setProjectsLoading] = useState(false), [compareSelection, setCompareSelection] = useState<{ plotIds: string[]; villaIds: string[] }>({ plotIds: [], villaIds: [] }), [scheduleInput, setScheduleInput] = useState<ScheduleInput>(defaultSchedule), [allListings, setAllListings] = useState<Listing[]>(initialListings), [liveProjects, setLiveProjects] = useState<Project[]>([]), [liveVisits, setLiveVisits] = useState<Visit[]>([]), [liveFavorites, setLiveFavorites] = useState<string[]>([]);
   const result = calculate(site, undefined, geometry(calculate(site), design).height);
   const go = useCallback((p: string) => {
     setPage(p);
@@ -59,22 +138,222 @@ export default function StudioApp({ initialPage = 'home' }: { initialPage?: stri
   }, [initialPage, setStudioPage]);
   useEffect(() => { const fn = () => { const next = location.pathname.split('/')[1] || 'home'; setPage(next); setStudioPage(next); }; window.addEventListener('popstate', fn); const sp = new URLSearchParams(window.location.search); const errParam = sp.get('auth_error') || sp.get('error_description'); if (errParam) setAuthUrlError(errParam); try { const stored = localStorage.getItem('buildscope-demo-v1'); if (stored) setDemo({ ...emptyDemo, ...JSON.parse(stored) }) } catch { } try { const cmp = localStorage.getItem(COMPARE_STORAGE_KEY); if (cmp) { const p = JSON.parse(cmp); setCompareSelection({ plotIds: Array.isArray(p.plotIds) ? p.plotIds : [], villaIds: Array.isArray(p.villaIds) ? p.villaIds : [] }) } } catch { } return () => window.removeEventListener('popstate', fn) }, [setStudioPage]);
   function updateDemo(next: DemoData) { setDemo(next); localStorage.setItem('buildscope-demo-v1', JSON.stringify(next)) }
-  async function refresh() { if (!configured) return; const db = browserDb(); try { const { data: { user: u } } = await db.auth.getUser(); if (u) { const [p, v, f] = await Promise.all([db.from('projects').select('*').order('created_at', { ascending: false }), db.from('visits').select('*').order('created_at', { ascending: false }), db.from('favorites').select('property_id')]); setLiveProjects(p.data ?? []); setLiveVisits(v.data ?? []); setLiveFavorites(f.data?.map(x => x.property_id) ?? []) } const { data: props } = await db.from('properties').select('*').eq('publication', 'published'); if (props && props.length > 0) { const mapped = props.map(p => { const base = listings.find(l => l.id === p.id); return { ...(base ?? {}), id: p.id, name: p.name, district: p.district, locality: p.locality, kind: p.kind, status: p.status, price: Number(p.price), area: Number(p.area), sample: p.sample, ...p.details, image: base?.image ?? p.details?.image ?? '/images/home/residential-plot.jpg' } as Listing }); setAllListings([...mapped, ...listings.filter(b => !mapped.some(m => m.id === b.id))]) } } catch { } }
-  useEffect(() => { if (!configured) return; void refresh() }, [user?.id, user?.demo]);
+  async function refresh() {
+    if (!user || user.demo) {
+      setLiveProjects([]);
+      setLiveVisits([]);
+      setLiveFavorites([]);
+    }
+    setProjectsLoading(Boolean(user && !user.demo));
+    try {
+      let loadedFromSupabase = false;
+      if (configured) {
+        const db = browserDb();
+        try {
+          const { data: { user: u } } = await db.auth.getUser();
+          if (u) {
+            loadedFromSupabase = true;
+            const [p, v, f] = await Promise.all([
+              db.from('projects').select('*').eq('owner_id', u.id).order('created_at', { ascending: false }),
+              db.from('visits').select('*').order('created_at', { ascending: false }),
+              db.from('favorites').select('property_id'),
+            ]);
+            setLiveProjects((p.data ?? []).map((row) => normalizeProjectRow(row as Record<string, unknown>)));
+            setLiveVisits(v.data ?? []);
+            setLiveFavorites(f.data?.map((x) => x.property_id) ?? []);
+          }
+          const { data: props } = await db.from('properties').select('*').eq('publication', 'published');
+          if (props && props.length > 0) {
+            const mapped = props.map((p) => {
+              const base = listings.find((l) => l.id === p.id);
+              return {
+                ...(base ?? {}),
+                id: p.id,
+                name: p.name,
+                district: p.district,
+                locality: p.locality,
+                kind: p.kind,
+                status: p.status,
+                price: Number(p.price),
+                area: Number(p.area),
+                sample: p.sample,
+                ...p.details,
+                image: base?.image ?? p.details?.image ?? '/images/home/residential-plot.jpg',
+              } as Listing;
+            });
+            setAllListings([...mapped, ...listings.filter((b) => !mapped.some((m) => m.id === b.id))]);
+          }
+        } catch {
+          // ignore Supabase network failures and allow session API fallback below
+        }
+      }
+      if (!loadedFromSupabase && user && !user.demo) {
+        const res = await fetch('/api/projects', { cache: 'no-store' });
+        if (res.ok) {
+          const data = (await res.json()) as { projects?: Record<string, unknown>[] };
+          setLiveProjects((data.projects ?? []).map((row) => normalizeProjectRow(row)));
+        }
+      }
+    } finally {
+      setProjectsLoading(false);
+    }
+  }
+  useEffect(() => { void refresh() }, [user?.id, user?.demo]);
   function requireUser() { if (!user) { openAuth({ initialError: authUrlError || undefined }); return false } return true }
   function toggleCompareItem(l: Listing) { const category = l.kind === 'villa' ? 'villa' : 'plot'; const existingRaw = (() => { try { return JSON.parse(localStorage.getItem(COMPARE_STORAGE_KEY) || '{}') } catch { return {} } })(); const curPlots = Array.isArray(existingRaw.plotIds) ? existingRaw.plotIds as string[] : compareSelection.plotIds; const curVillas = Array.isArray(existingRaw.villaIds) ? existingRaw.villaIds as string[] : compareSelection.villaIds; const list = category === 'plot' ? curPlots : curVillas; const exists = list.includes(l.id); const nextList = exists ? list.filter(id => id !== l.id) : [...list, l.id]; const nextState = { category, plotIds: category === 'plot' ? nextList : curPlots, villaIds: category === 'villa' ? nextList : curVillas, savedSnapshots: Array.isArray(existingRaw.savedSnapshots) ? existingRaw.savedSnapshots : [] }; setCompareSelection({ plotIds: nextState.plotIds, villaIds: nextState.villaIds }); try { localStorage.setItem(COMPARE_STORAGE_KEY, JSON.stringify(nextState)) } catch { } tell(exists ? `Removed ${l.name} from Compare.` : `Added ${l.name} to Compare (${nextList.length} ${category}s selected).`) }
-  function openStudio(listing?: Listing) { if (listing) { const nextSite: Site = { ...sampleSite, address: `${listing.name}, ${listing.locality}, Telangana`, width: listing.width || 40, depth: listing.depth || 50, road: listing.roadWidthFt || 40, frontage: (['North', 'South', 'East', 'West'].includes(listing.facing) ? listing.facing : 'East') as Site['frontage'], sample: listing.sample && listing.id === listings[0].id, confirmed: false, zone: 'Unknown' }; setActive(listing); setSite(nextSite); setStudioConfig(prev => { const next = createInitialStudioConfig(nextSite, design); return { ...next, plot: { ...next.plot, location: `${listing.locality}, ${listing.district}, Telangana`, width: listing.width || 40, depth: listing.depth || 50, facing: listing.facing || 'East', roadWidthFt: listing.roadWidthFt || 40, cornerPlot: Boolean((listing as unknown as { cornerPlot?: boolean }).cornerPlot), linkedPropertyId: listing.id, linkedPropertyName: listing.name }, buildingType: listing.kind === 'villa' ? 'Residential villa' : 'Independent house', rooms: prev.rooms, exterior: prev.exterior, outdoor: prev.outdoor, vastu: prev.vastu, materials: prev.materials, budget: prev.budget } }) } go('studio') }
-  async function saveProject() { if (!requireUser()) return; const budgetEstimate = calculateConstructionBudget(studioConfig, site, design, interiorSavedCost); const timelineEstimate = calculateConstructionTimeline11(studioConfig, scheduleInput, budgetEstimate); const p: Project = { id: crypto.randomUUID(), name: `${design.name} · ${site.survey}`, site, design, result, rule_version: result.version, studio_config: studioConfig, interior_config: interiorRooms, budget_estimate: budgetEstimate, timeline_estimate: timelineEstimate }; if (user!.demo || !configured) { updateDemo({ ...demo, projects: [p, ...demo.projects] }); tell('Concept, building requirements & budget saved to your local projects.') } else { const { error } = await browserDb().from('projects').insert({ ...p, schedule: scheduleInput }); if (error) return tell(error.message); await refresh(); tell('Private concept saved.') } }
+  function openStudio(listing?: Listing) { setActiveProjectId(null); setActiveProjectName(null); if (listing) { const nextSite: Site = { ...sampleSite, address: `${listing.name}, ${listing.locality}, Telangana`, width: listing.width || 40, depth: listing.depth || 50, road: listing.roadWidthFt || 40, frontage: (['North', 'South', 'East', 'West'].includes(listing.facing) ? listing.facing : 'East') as Site['frontage'], sample: listing.sample && listing.id === listings[0].id, confirmed: false, zone: 'Unknown' }; setActive(listing); setSite(nextSite); setStudioConfig(prev => { const next = createInitialStudioConfig(nextSite, design); return { ...next, plot: { ...next.plot, location: `${listing.locality}, ${listing.district}, Telangana`, width: listing.width || 40, depth: listing.depth || 50, facing: listing.facing || 'East', roadWidthFt: listing.roadWidthFt || 40, cornerPlot: Boolean((listing as unknown as { cornerPlot?: boolean }).cornerPlot), linkedPropertyId: listing.id, linkedPropertyName: listing.name }, buildingType: listing.kind === 'villa' ? 'Residential villa' : 'Independent house', rooms: prev.rooms, exterior: prev.exterior, outdoor: prev.outdoor, vastu: prev.vastu, materials: prev.materials, budget: prev.budget } }) } go('studio') }
+  async function persistProjectRecord(p: Project, scheduleToSave: ScheduleInput, successMsg: string) {
+    if (!user) return;
+    if (user.demo) {
+      const exists = demo.projects.some((item) => item.id === p.id);
+      const nextProjects = exists ? demo.projects.map((item) => (item.id === p.id ? p : item)) : [p, ...demo.projects];
+      updateDemo({ ...demo, projects: nextProjects });
+      tell(successMsg);
+      return;
+    }
+    if (configured) {
+      const db = browserDb();
+      const { data: { user: sbUser } } = await db.auth.getUser();
+      if (sbUser) {
+        const { error } = await upsertSupabaseProject(sbUser.id, p, scheduleToSave);
+        if (error) {
+          tell(error.message);
+          return;
+        }
+        await refresh();
+        tell(successMsg);
+        return;
+      }
+    }
+    const res = await fetch('/api/projects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...p, schedule: scheduleToSave }),
+    });
+    if (!res.ok) {
+      const errData = (await res.json().catch(() => ({}))) as { error?: string };
+      tell(errData.error || 'Unable to save project.');
+      return;
+    }
+    await refresh();
+    tell(successMsg);
+  }
+  async function saveProject() {
+    if (!requireUser()) return;
+    const budgetEstimate = calculateConstructionBudget(studioConfig, site, design, interiorSavedCost);
+    const timelineEstimate = calculateConstructionTimeline11(studioConfig, scheduleInput, budgetEstimate);
+    const projectId = activeProjectId ?? crypto.randomUUID();
+    const projectName = activeProjectName || `${design.name} · ${studioConfig.plot.linkedPropertyName || site.survey}`;
+    const p: Project = {
+      id: projectId,
+      owner_id: user!.id,
+      name: projectName,
+      site,
+      design,
+      result,
+      rule_version: result.version,
+      studio_config: studioConfig,
+      interior_config: interiorRooms,
+      budget_estimate: budgetEstimate,
+      timeline_estimate: timelineEstimate,
+    };
+    setActiveProjectId(projectId);
+    setActiveProjectName(projectName);
+    await persistProjectRecord(
+      p,
+      scheduleInput,
+      user!.demo
+        ? `"${projectName}" saved to My Projects (local demo).`
+        : `"${projectName}" saved to My Projects.`
+    );
+  }
+  async function updateSavedProject(updated: Project) {
+    if (!requireUser()) return;
+    const scheduleToSave = stripStudioMetaFromSchedule(updated.schedule);
+    await persistProjectRecord(updated, scheduleToSave, `"${updated.name}" updated.`);
+  }
+  async function deleteSavedProject(projectId: string) {
+    if (!requireUser()) return;
+    if (user!.demo) {
+      updateDemo({ ...demo, projects: demo.projects.filter((p) => p.id !== projectId) });
+      if (activeProjectId === projectId) {
+        setActiveProjectId(null);
+        setActiveProjectName(null);
+      }
+      tell('Project removed from My Projects.');
+      return;
+    }
+    if (configured) {
+      const db = browserDb();
+      const { data: { user: sbUser } } = await db.auth.getUser();
+      if (sbUser) {
+        const { error } = await db.from('projects').delete().eq('id', projectId).eq('owner_id', sbUser.id);
+        if (error) {
+          tell(error.message);
+          return;
+        }
+        if (activeProjectId === projectId) {
+          setActiveProjectId(null);
+          setActiveProjectName(null);
+        }
+        await refresh();
+        tell('Project deleted.');
+        return;
+      }
+    }
+    const res = await fetch(`/api/projects?id=${encodeURIComponent(projectId)}`, { method: 'DELETE' });
+    if (!res.ok) {
+      tell('Unable to delete project.');
+      return;
+    }
+    if (activeProjectId === projectId) {
+      setActiveProjectId(null);
+      setActiveProjectName(null);
+    }
+    await refresh();
+    tell('Project deleted.');
+  }
+  function continueSavedProject(p: Project) {
+    const parsedSite = siteSchema.parse(p.site);
+    const parsedDesign = designSchema.parse(p.design);
+    setSite(parsedSite);
+    setDesign(parsedDesign);
+    setStudioConfig(p.studio_config ?? createInitialStudioConfig(parsedSite, parsedDesign));
+    setInteriorRooms(p.interior_config ?? {});
+    setInteriorSavedCost(undefined);
+    setScheduleInput(stripStudioMetaFromSchedule(p.schedule));
+    setActiveProjectId(p.id);
+    setActiveProjectName(p.name);
+    go('studio');
+  }
   async function favorite(l: Listing) { if (!requireUser()) return; if (user!.demo || !configured) { updateDemo({ ...demo, favorites: demo.favorites.includes(l.id) ? demo.favorites.filter(id => id !== l.id) : [...demo.favorites, l.id] }); return } const db = browserDb(); const response = liveFavorites.includes(l.id) ? await db.from('favorites').delete().eq('property_id', l.id).eq('owner_id', user!.id) : await db.from('favorites').insert({ property_id: l.id }); if (response.error) tell(response.error.message); else await refresh() }
   const favorites = (user?.demo || !configured) ? demo.favorites : liveFavorites;
-  const projects = (user?.demo || !configured) ? demo.projects : liveProjects;
+  const projects = user?.demo ? demo.projects : liveProjects;
   const visits = (user?.demo || !configured) ? demo.visits : liveVisits;
   function requestVisit(l: Listing) { setActive(l); if (requireUser()) setModal('visit') }
   function exportReport() { const report = document.getElementById('report'); if (report) { report.innerHTML = ''; } window.print() }
-  async function saveCreatedProject(payload: { id: string; name: string; brief: ProjectDesignBrief; plan: GeneratedBuildingPlan }) { const nextSite: Site = { width: payload.brief.widthFt, depth: payload.brief.lengthFt, road: payload.brief.roadAccessFt, unit: 'ft', zone: 'R1', frontage: payload.brief.facing, use: 'Independent residential', address: payload.brief.location, survey: `STUDIO-${payload.id.slice(0, 6).toUpperCase()}`, confirmed: payload.brief.plotDimensionsConfirmed, sample: true }; const nextDesign: Design = { name: payload.name, width: Number((payload.plan.footprintWidthFt * 0.3048).toFixed(2)), depth: Number((payload.plan.footprintDepthFt * 0.3048).toFixed(2)), floors: payload.plan.floors, bedrooms: Math.max(1, Math.min(8, payload.brief.bedrooms || 3)), stilt: false, rotation: 0, x: 0, y: 0, style: 'courtyard' }; const nextResult = calculate(nextSite, undefined, geometry(calculate(nextSite), nextDesign).height); const entry: Project = { id: payload.id, name: payload.name, site: nextSite, design: nextDesign, result: nextResult, rule_version: nextResult.version }; const existingIdx = demo.projects.findIndex(p => p.id === payload.id); const nextList = existingIdx >= 0 ? demo.projects.map(p => p.id === payload.id ? entry : p) : [entry, ...demo.projects]; updateDemo({ ...demo, projects: nextList }); if (user && !user.demo && configured) { try { await browserDb().from('projects').insert({ id: entry.id, name: entry.name, site: entry.site, design: entry.design, result: entry.result, rule_version: entry.rule_version, schedule: scheduleInput }); await refresh() } catch { } } }
+  async function saveCreatedProject(payload: { id: string; name: string; brief: ProjectDesignBrief; plan: GeneratedBuildingPlan }) {
+    const nextSite: Site = { width: payload.brief.widthFt, depth: payload.brief.lengthFt, road: payload.brief.roadAccessFt, unit: 'ft', zone: 'R1', frontage: payload.brief.facing, use: 'Independent residential', address: payload.brief.location, survey: `STUDIO-${payload.id.slice(0, 6).toUpperCase()}`, confirmed: payload.brief.plotDimensionsConfirmed, sample: true };
+    const nextDesign: Design = { name: payload.name, width: Number((payload.plan.footprintWidthFt * 0.3048).toFixed(2)), depth: Number((payload.plan.footprintDepthFt * 0.3048).toFixed(2)), floors: payload.plan.floors, bedrooms: Math.max(1, Math.min(8, payload.brief.bedrooms || 3)), stilt: false, rotation: 0, x: 0, y: 0, style: 'courtyard' };
+    const nextResult = calculate(nextSite, undefined, geometry(calculate(nextSite), nextDesign).height);
+    const nextCfg = createInitialStudioConfig(nextSite, nextDesign);
+    nextCfg.buildingType = payload.brief.buildingType === 'Villa' ? 'Residential villa' : payload.brief.buildingType === 'Commercial' ? 'Commercial building' : payload.brief.buildingType === 'Apartment' ? 'Apartment building' : 'Independent house';
+    const budgetEstimate = calculateConstructionBudget(nextCfg, nextSite, nextDesign);
+    const entry: Project = { id: payload.id, owner_id: user?.id, name: payload.name, site: nextSite, design: nextDesign, result: nextResult, rule_version: nextResult.version, studio_config: nextCfg, budget_estimate: budgetEstimate };
+    if (user) {
+      await persistProjectRecord(entry, scheduleInput, `"${payload.name}" saved to My Projects.`);
+    } else {
+      const existingIdx = demo.projects.findIndex((p) => p.id === payload.id);
+      const nextList = existingIdx >= 0 ? demo.projects.map((p) => (p.id === payload.id ? entry : p)) : [entry, ...demo.projects];
+      updateDemo({ ...demo, projects: nextList });
+    }
+  }
+  const mainKey = page === 'buy' || page === 'plots' || page === 'villas' ? 'buy-group' : page === 'projects' || page === 'create-project' ? 'projects-group' : page;
+  const activeBuyTab = page === 'villas' ? 'villas' : 'plots';
+  const activeProjectsTab = page === 'create-project' ? 'create-project' : 'projects';
   return <div className="studio-shell-enter">
     <div className="demo-bar"><span className="status-dot" />{user?.demo ? `Local demo · ${user.role} workspace` : 'Preview release · fictional sample properties'}<span className="demo-note">Live planning coverage awaits verification</span><button onClick={() => { const demoBuyer: Identity = { id: 'demo-buyer', name: 'Vishnu', role: 'buyer', demo: true }; setUser(demoBuyer); try { sessionStorage.setItem(DEMO_IDENTITY_KEY, JSON.stringify(demoBuyer)) } catch { } tell('Demo buyer active. Data stays in this browser; no real enquiry is sent.') }}>Try buyer demo <ArrowRight size={12} /></button></div>
-    <main key={page}>
+    <main key={mainKey}>
       {page === 'home' && <>
         <section className="hero" aria-labelledby="home-title">
           <div className="hero-copy">
@@ -114,15 +393,99 @@ export default function StudioApp({ initialPage = 'home' }: { initialPage?: stri
           <button className="button primary" onClick={() => openStudio()}>Start with your address <ArrowUpRight size={17} /></button>
         </section>
       </>}
-      {(page === 'plots' || page === 'villas') && <Marketplace kind={page === 'plots' ? 'plot' : 'villa'} data={allListings} favorites={favorites} compareIds={page === 'plots' ? compareSelection.plotIds : compareSelection.villaIds} onToggleCompare={toggleCompareItem} onSave={favorite} onOpen={l => { setActive(l); setModal('detail') }} onStudio={openStudio} />}
-      {page === 'studio' && <Studio site={site} setSite={setSite} design={design} setDesign={setDesign} config={studioConfig} setConfig={setStudioConfig} scheduleInput={scheduleInput} interiorSavedCost={interiorSavedCost} result={result} onResetAll={() => { setInteriorSavedCost(undefined); setInteriorRooms({}) }} onSave={saveProject} onVisit={() => requestVisit(active)} onExport={exportReport} onSchedule={setScheduleInput} onOpenInteriorPage={() => go('interior')} tell={tell} />}
+      {(page === 'buy' || page === 'plots' || page === 'villas') && (
+        <section className="w-full">
+          <SecondaryNavBar
+            ariaLabel="Buy property categories"
+            activeId={activeBuyTab}
+            onSelect={(id) => go(id)}
+            tabs={[
+              { id: 'plots', label: 'Buy Plots', icon: <Map size={16} /> },
+              { id: 'villas', label: 'Buy Villas', icon: <House size={16} /> },
+            ]}
+          />
+          <div key={activeBuyTab} className="studio-tab-content-enter">
+            <Marketplace
+              key={activeBuyTab}
+              kind={activeBuyTab === 'villas' ? 'villa' : 'plot'}
+              data={allListings}
+              favorites={favorites}
+              compareIds={activeBuyTab === 'villas' ? compareSelection.villaIds : compareSelection.plotIds}
+              onToggleCompare={toggleCompareItem}
+              onSave={favorite}
+              onOpen={(l) => {
+                setActive(l);
+                setModal('detail');
+              }}
+              onStudio={openStudio}
+            />
+          </div>
+        </section>
+      )}
+      {page === 'studio' && <Studio site={site} setSite={setSite} design={design} setDesign={setDesign} config={studioConfig} setConfig={setStudioConfig} scheduleInput={scheduleInput} interiorSavedCost={interiorSavedCost} result={result} onResetAll={() => { setInteriorSavedCost(undefined); setInteriorRooms({}); setActiveProjectId(null); setActiveProjectName(null); }} onSave={saveProject} onVisit={() => requestVisit(active)} onExport={exportReport} onSchedule={setScheduleInput} onOpenInteriorPage={() => go('interior')} tell={tell} />}
       {page === 'interior' && <InteriorStudioModal mode="page" open={true} design={design} studioConfig={studioConfig} initialRoomConfigs={interiorRooms} onDesignChange={setDesign} onSaveInterior={(configs, total) => { setInteriorRooms(configs); setInteriorSavedCost(total); tell('Interior design & room budget synced with Building Studio without double-counting.') }} onReturnToDesign={(configs, total) => { setInteriorRooms(configs); setInteriorSavedCost(total); go('studio') }} onCloseCancel={() => go('studio')} />}
       {page === 'discover' && <><Discovery admin={user?.role === 'admin' && !user.demo} favorites={favorites} onSave={favorite} properties={allListings} onOpenStudio={openStudio} onOpen={l => { setActive(l); setModal('detail') }} onScheduleVisit={l => requestVisit(l)} onContactSeller={l => { setActive(l); setModal('detail') }} /><div className="section"><button className="button secondary" onClick={() => go('sales')}>Sales and bookings</button> <button className="button secondary" onClick={() => go('services')}>Property services</button></div></>}
       {page === 'services' && <PropertyServices key={user?.id ?? 'guest'} user={user} properties={allListings} />}
       {page === 'sales' && <SalesDesk key={user?.id ?? 'guest'} user={user} properties={allListings} />}
       {page === 'compare' && <ComparePropertiesPage ownerId={user?.id ?? 'guest-local'} properties={allListings} favorites={favorites} onSaveFavorite={l => void favorite(l)} onViewProperty={l => { setActive(l); setModal('detail') }} onScheduleVisit={l => requestVisit(l)} onBack={() => go('discover')} tell={tell} />}
-      {page === 'create-project' && <CreateProjectStudio ownerId={user?.id ?? 'guest-local'} onSaveToProjects={p => void saveCreatedProject(p)} onBackToProjects={() => go('projects')} tell={tell} />}
-      {page === 'projects' && <section className="section page-section"><span className="eyebrow">YOUR PERSONAL WORKSPACE</span><div className="section-heading"><h1>My projects</h1><button className="button primary" onClick={() => openStudio()}><Plus size={17} /> New concept</button></div>{!user ? <Empty icon={<Bookmark />} title="Keep your ideas together" text="Sign in to privately save concepts, properties and construction estimates." action={() => openAuth()} label="Sign in" /> : <><h3>Saved concepts</h3>{!projects.length ? <Empty icon={<Box />} title="A blank canvas, for now" text="Save a concept from Building Studio to find it here." action={() => openStudio()} label="Open studio" /> : <div className="property-grid">{projects.map(p => <article className="project-card" key={p.id}><PlotPlan result={p.result} design={p.design} /><div><span className="tag">Private concept</span><h3>{p.name}</h3><p>{p.rule_version === RULE_VERSION ? 'Rule version saved' : 'Rule version changed — recalculate'} · {p.result.sample ? 'Sample' : 'Live'}</p><button className="text-button" onClick={() => { setSite(siteSchema.parse(p.site)); setDesign(designSchema.parse(p.design)); if (p.studio_config) setStudioConfig(p.studio_config); if (p.interior_config) setInteriorRooms(p.interior_config); go('studio') }}>Continue in studio <ArrowUpRight size={16} /></button></div></article>)}</div>}<h3 className="space-top">Saved properties</h3><div className="property-grid">{allListings.filter(l => favorites.includes(l.id)).map(l => <PropertyCard listing={l} key={l.id} saved onSave={() => favorite(l)} onOpen={() => { setActive(l); setModal('detail') }} />)}</div>{!favorites.length && <p className="muted">Tap the heart on a property to save it.</p>}<h3 className="space-top">Site visit requests</h3>{visits.map(v => <div className="request-card" key={v.id}><div><b>{allListings.find(l => l.id === v.property_id)?.name ?? v.property_id}</b><p>{v.requested_date} · {v.status}</p><small>{v.shared_concept ? `Shared concept: ${v.shared_concept.name}` : 'No concept shared'}</small></div><p>{v.seller_reply || 'Awaiting seller response'}</p></div>)}{!visits.length && <p className="muted">Your site visit requests will appear here.</p>}<DocumentUpload user={user} tell={tell} /></>}</section>}
+      {(page === 'projects' || page === 'create-project') && (
+        <section className="w-full">
+          <SecondaryNavBar
+            ariaLabel="Projects sections"
+            activeId={activeProjectsTab}
+            onSelect={(id) => go(id)}
+            tabs={[
+              { id: 'projects', label: 'My Projects', icon: <Bookmark size={16} /> },
+              { id: 'create-project', label: 'Create My Own Project', icon: <Layers size={16} /> },
+            ]}
+          />
+          {activeProjectsTab === 'create-project' ? (
+            <div key="create-project" className="studio-tab-content-enter">
+              <CreateProjectStudio
+                ownerId={user?.id ?? 'guest-local'}
+                onSaveToProjects={(p) => void saveCreatedProject(p)}
+                onBackToProjects={() => go('projects')}
+                tell={tell}
+              />
+            </div>
+          ) : (
+            <div key="projects" className="studio-tab-content-enter">
+              <MyProjectsSection
+                user={user}
+                projects={projects}
+                loading={projectsLoading}
+                favorites={favorites}
+                visits={visits}
+                allListings={allListings}
+                renderPropertyCard={(l) => (
+                  <PropertyCard
+                    listing={l}
+                    key={l.id}
+                    saved
+                    onSave={() => favorite(l)}
+                    onOpen={() => {
+                      setActive(l);
+                      setModal('detail');
+                    }}
+                  />
+                )}
+                documentUploadNode={user ? <DocumentUpload user={user} tell={tell} /> : null}
+                onOpenAuth={() => openAuth()}
+                onOpenStudio={() => openStudio()}
+                onOpenCreateProject={() => go('create-project')}
+                onContinueProject={continueSavedProject}
+                onUpdateProject={updateSavedProject}
+                onDeleteProject={deleteSavedProject}
+                onOpenListing={(l) => {
+                  setActive(l);
+                  setModal('detail');
+                }}
+                onToggleFavorite={favorite}
+              />
+            </div>
+          )}
+        </section>
+      )}
       {page === 'sell' && <Sell user={user} demo={demo} updateDemo={updateDemo} tell={tell} signIn={() => openAuth()} onOpenDashboard={() => go('dashboard')} />}
       {page === 'dashboard' && <SellerDashboard user={user} visits={visits} demo={demo} updateDemo={updateDemo} refresh={refresh} tell={tell} />}
       {page === 'admin' && <Admin user={user} tell={tell} refresh={refresh} />}
