@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import BrandWordmark from '@/components/brand-wordmark';
 import {
   Mail,
   Phone,
@@ -51,16 +52,10 @@ export default function FooterSection({
           <div className="lg:col-span-4">
             <button
               onClick={backToTop}
-              className="flex items-center text-left"
+              className="inline-flex items-center rounded-xl bg-white px-3.5 py-2 text-left shadow-sm transition hover:shadow-md"
               aria-label="Back to top"
             >
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm">
-                <img
-                  src="/images/realhouz-icon.svg"
-                  alt="RealHouz"
-                  className="h-full w-full object-contain"
-                />
-              </span>
+              <BrandWordmark />
             </button>
 
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#E6DEC8]">

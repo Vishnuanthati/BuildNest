@@ -10,6 +10,8 @@ const SECTIONS = [
   'villas',
   'sell',
   'studio',
+  'estimation',
+  'buildconnect',
   'interior',
   'compare',
   'projects',

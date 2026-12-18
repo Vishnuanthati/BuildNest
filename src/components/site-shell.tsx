@@ -29,6 +29,8 @@ const HOME_DROPDOWN_ITEMS = [
 const POST_BUY_LINKS = [
   { id: 'sell', label: 'Sell a Property', href: '/sell' },
   { id: 'studio', label: 'Building Studio', href: '/studio' },
+  { id: 'estimation', label: 'Estimation', href: '/estimation' },
+  { id: 'buildconnect', label: 'BuildConnect', href: '/buildconnect' },
   { id: 'compare', label: 'Compare', href: '/compare' },
 ] as const;
 

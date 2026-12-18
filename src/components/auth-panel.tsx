@@ -862,17 +862,19 @@ export default function AuthPanel({
         </>
       )}
 
-      <div className="demo-auth">
-        <span>EXPLORE WITHOUT A LIVE ACCOUNT</span>
-        <button
-          type="button"
-          className="button secondary full"
-          onClick={() => onDone({ id: 'demo-buyer', name: 'Vishnu', role: 'buyer', demo: true })}
-        >
-          Continue as demo buyer <ArrowUpRight size={17} />
-        </button>
-        <small>Local sample data only. No real requests are sent.</small>
-      </div>
+      {role === 'buyer' && (
+        <div className="demo-auth">
+          <span>EXPLORE WITHOUT A LIVE ACCOUNT</span>
+          <button
+            type="button"
+            className="button secondary full"
+            onClick={() => onDone({ id: 'demo-buyer', name: 'Vishnu', role: 'buyer', demo: true })}
+          >
+            Continue as demo buyer <ArrowUpRight size={17} />
+          </button>
+          <small>Local sample data only. No real requests are sent.</small>
+        </div>
+      )}
     </div>
   );
 }
