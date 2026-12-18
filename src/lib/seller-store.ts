@@ -3,7 +3,35 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export type SellerDocKey = 'aadhaar' | 'pan' | 'buildingPermit' | 'encumbrance';
-export type SellerRegistrationStatus = 'Pending' | 'Accepted' | 'Declined';
+export type SellerRegistrationStatus =
+  | 'Pending'
+  | 'Under Review'
+  | 'Accepted'
+  | 'Declined'
+  | 'Additional Documents Required';
+
+export type SellerDocReviewStatus =
+  | 'Pending'
+  | 'Reviewed'
+  | 'Verified'
+  | 'Invalid'
+  | 'Replacement Requested';
+
+export interface SellerDocumentReviewMeta {
+  status: SellerDocReviewStatus;
+  notes?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+}
+
+export interface SellerApprovalHistoryItem {
+  id: string;
+  adminName: string;
+  adminEmail: string;
+  decision: string;
+  remarks: string;
+  timestamp: string;
+}
 
 export const SELLER_DOC_LABELS: Record<SellerDocKey, string> = {
   aadhaar: 'Aadhaar Card',
@@ -38,6 +66,13 @@ export interface SellerRegistrationRecord {
   location: string;
   documents: Record<SellerDocKey, StoredSellerDocument>;
   status: SellerRegistrationStatus;
+  accountStatus?: 'Active' | 'Inactive' | 'Deactivated' | 'Suspended' | 'Blocked' | 'Archived';
+  statusReason?: string;
+  requestedCorrections?: string;
+  lastLoginAt?: string;
+  rating?: number;
+  documentReviews?: Partial<Record<SellerDocKey, SellerDocumentReviewMeta>>;
+  approvalHistory?: SellerApprovalHistoryItem[];
   createdAt: string;
   reviewedAt?: string;
   reviewedBy?: string;
@@ -51,6 +86,13 @@ export interface AdminSellerRegistrationDTO {
   email: string;
   location: string;
   status: SellerRegistrationStatus;
+  accountStatus: 'Active' | 'Inactive' | 'Deactivated' | 'Suspended' | 'Blocked' | 'Archived';
+  statusReason?: string;
+  requestedCorrections?: string;
+  lastLoginAt?: string;
+  rating?: number;
+  documentReviews?: Partial<Record<SellerDocKey, SellerDocumentReviewMeta>>;
+  approvalHistory: SellerApprovalHistoryItem[];
   createdAt: string;
   reviewedAt?: string;
   reviewedBy?: string;
@@ -119,6 +161,14 @@ export function toAdminRegistrationDTO(
     email: record.email,
     location: record.location,
     status: record.status,
+    accountStatus:
+      record.accountStatus ?? (record.status === 'Accepted' ? 'Active' : 'Inactive'),
+    statusReason: record.statusReason,
+    requestedCorrections: record.requestedCorrections,
+    lastLoginAt: record.lastLoginAt,
+    rating: record.rating ?? 4.6,
+    documentReviews: record.documentReviews ?? {},
+    approvalHistory: record.approvalHistory ?? [],
     createdAt: record.createdAt,
     reviewedAt: record.reviewedAt,
     reviewedBy: record.reviewedBy,
@@ -211,9 +261,15 @@ export async function createSellerRegistration(input: {
 
 export function reviewSellerRegistration(
   id: string,
-  decision: 'Accepted' | 'Declined',
+  decision: SellerRegistrationStatus,
   reviewedBy: string,
-  emailNotification: EmailNotificationMeta
+  emailNotification?: EmailNotificationMeta,
+  options?: {
+    adminName?: string;
+    remarks?: string;
+    requestedCorrections?: string;
+    allowReReview?: boolean;
+  }
 ): AdminSellerRegistrationDTO {
   const records = readAllRaw();
   const idx = records.findIndex((r) => r.id === id);
@@ -221,20 +277,135 @@ export function reviewSellerRegistration(
     throw new Error('Seller registration request not found.');
   }
   const current = records[idx];
-  if (current.status !== 'Pending') {
+  if (
+    !options?.allowReReview &&
+    current.status !== 'Pending' &&
+    current.status !== 'Under Review' &&
+    current.status !== 'Additional Documents Required'
+  ) {
     throw new Error(`Registration request has already been ${current.status.toLowerCase()}.`);
   }
+
+  const now = new Date().toISOString();
+  const historyEntry: SellerApprovalHistoryItem = {
+    id: crypto.randomUUID(),
+    adminName: options?.adminName || 'RealHouz Admin',
+    adminEmail: reviewedBy,
+    decision,
+    remarks:
+      options?.remarks ||
+      options?.requestedCorrections ||
+      (decision === 'Accepted' ? 'Approved after identity & document verification' : decision),
+    timestamp: now,
+  };
+
+  const nextAccountStatus =
+    decision === 'Accepted'
+      ? 'Active'
+      : decision === 'Declined'
+        ? 'Inactive'
+        : current.accountStatus ?? 'Inactive';
 
   const updated: SellerRegistrationRecord = {
     ...current,
     status: decision,
-    reviewedAt: new Date().toISOString(),
+    accountStatus: nextAccountStatus,
+    statusReason: options?.remarks ?? current.statusReason,
+    requestedCorrections:
+      decision === 'Additional Documents Required'
+        ? options?.requestedCorrections || options?.remarks || 'Please re-upload clearer verification documents.'
+        : undefined,
+    reviewedAt: now,
     reviewedBy,
-    emailNotification,
+    ...(emailNotification ? { emailNotification } : {}),
+    approvalHistory: [historyEntry, ...(current.approvalHistory ?? [])],
   };
   records[idx] = updated;
   writeAllRaw(records);
   return toAdminRegistrationDTO(updated);
+}
+
+export function updateSellerAccountByAdmin(
+  id: string,
+  patch: {
+    name?: string;
+    phone?: string;
+    location?: string;
+    status?: SellerRegistrationStatus;
+    accountStatus?: SellerRegistrationRecord['accountStatus'];
+    statusReason?: string;
+    requestedCorrections?: string;
+    adminName?: string;
+    adminEmail?: string;
+    historyNote?: string;
+  }
+): AdminSellerRegistrationDTO | null {
+  const records = readAllRaw();
+  const idx = records.findIndex((r) => r.id === id);
+  if (idx < 0) return null;
+  const cur = records[idx];
+  const now = new Date().toISOString();
+  const nextHistory = patch.historyNote
+    ? [
+        {
+          id: crypto.randomUUID(),
+          adminName: patch.adminName || 'RealHouz Admin',
+          adminEmail: patch.adminEmail || 'admin@realhouz.in',
+          decision: patch.accountStatus || patch.status || 'Updated',
+          remarks: patch.historyNote,
+          timestamp: now,
+        },
+        ...(cur.approvalHistory ?? []),
+      ]
+    : cur.approvalHistory ?? [];
+
+  records[idx] = {
+    ...cur,
+    ...(patch.name !== undefined ? { name: patch.name.trim() } : {}),
+    ...(patch.phone !== undefined ? { phone: patch.phone.trim() } : {}),
+    ...(patch.location !== undefined ? { location: patch.location.trim() } : {}),
+    ...(patch.status !== undefined ? { status: patch.status } : {}),
+    ...(patch.accountStatus !== undefined ? { accountStatus: patch.accountStatus } : {}),
+    ...(patch.statusReason !== undefined ? { statusReason: patch.statusReason } : {}),
+    ...(patch.requestedCorrections !== undefined
+      ? { requestedCorrections: patch.requestedCorrections }
+      : {}),
+    approvalHistory: nextHistory,
+  };
+  writeAllRaw(records);
+  return toAdminRegistrationDTO(records[idx]);
+}
+
+export function updateSellerDocVerification(
+  sellerId: string,
+  docKey: SellerDocKey,
+  meta: SellerDocumentReviewMeta
+): AdminSellerRegistrationDTO | null {
+  const records = readAllRaw();
+  const idx = records.findIndex((r) => r.id === sellerId);
+  if (idx < 0) return null;
+  const cur = records[idx];
+  records[idx] = {
+    ...cur,
+    documentReviews: {
+      ...(cur.documentReviews ?? {}),
+      [docKey]: meta,
+    },
+  };
+  writeAllRaw(records);
+  return toAdminRegistrationDTO(records[idx]);
+}
+
+export function recordSellerLogin(email: string): void {
+  const normalized = email.trim().toLowerCase();
+  const records = readAllRaw();
+  const idx = records.findIndex((r) => r.email.trim().toLowerCase() === normalized);
+  if (idx < 0) return;
+  records[idx] = {
+    ...records[idx],
+    lastLoginAt: new Date().toISOString(),
+  };
+  writeAllRaw(records);
 }
 
 export function readSellerDocument(

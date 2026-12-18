@@ -11,6 +11,9 @@ export interface SessionUser {
   name: string;
   email: string;
   role: 'buyer' | 'seller' | 'admin';
+  adminRole?: string;
+  iat?: number;
+  rememberMe?: boolean;
   exp: number;
   sv?: number;
 }
@@ -195,10 +198,19 @@ export function bumpSessionVersion(role: SessionUser['role'], email: string): nu
   return next;
 }
 
-export function signSessionToken(payload: Omit<SessionUser, 'exp' | 'sv'>): string {
+export function signSessionToken(
+  payload: Omit<SessionUser, 'exp' | 'sv'>,
+  customTtlSeconds?: number
+): string {
+  const ttl =
+    typeof customTtlSeconds === 'number' && customTtlSeconds > 0
+      ? customTtlSeconds
+      : SESSION_TTL_SECONDS;
+  const nowSec = Math.floor(Date.now() / 1000);
   const session: SessionUser = {
     ...payload,
-    exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
+    iat: payload.iat ?? nowSec,
+    exp: nowSec + ttl,
     sv: getSessionVersion(payload.role, payload.email),
   };
   const encoded = Buffer.from(JSON.stringify(session), 'utf8').toString('base64url');

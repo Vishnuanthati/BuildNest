@@ -4,10 +4,10 @@ import {
   getSessionCookieOptions,
   SESSION_COOKIE_NAME,
   signSessionToken,
-  verifyAdminCredentials,
   verifyPassword,
 } from '@/lib/auth-server';
-import { findSellerByEmail } from '@/lib/seller-store';
+import { authenticateAdminAccount } from '@/lib/admin-store';
+import { findSellerByEmail, recordSellerLogin } from '@/lib/seller-store';
 
 const signInSchema = z.object({
   role: z.enum(['seller', 'admin']),
@@ -41,19 +41,38 @@ export async function POST(req: Request) {
     const { role, email, password } = parsed.data;
 
     if (role === 'admin') {
-      const check = verifyAdminCredentials(email, password);
-      if (!check.valid) {
+      const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || '127.0.0.1';
+      const ua = req.headers.get('user-agent') || 'Browser';
+      const authRes = authenticateAdminAccount({
+        identifier: email,
+        password,
+        ipAddress: ip,
+        userAgent: ua,
+      });
+
+      if (!authRes.ok) {
+        if (authRes.requiresTwoFactor) {
+          return NextResponse.json(
+            {
+              error: 'Two-factor authentication is enabled. Sign in via /admin/signin to enter your 2FA code.',
+              requiresTwoFactor: true,
+              redirectTo: '/admin/signin',
+            },
+            { status: 403 }
+          );
+        }
         return NextResponse.json(
-          { error: 'Invalid administrator email or password.' },
-          { status: 401 }
+          { error: authRes.status === 401 ? 'Invalid administrator email or password.' : authRes.error },
+          { status: authRes.status }
         );
       }
 
       const user = {
-        id: 'admin-realhouz',
-        name: check.adminName,
-        email: check.adminEmail,
+        id: authRes.account.id,
+        name: authRes.account.fullName,
+        email: authRes.account.email,
         role: 'admin' as const,
+        adminRole: authRes.account.adminRole,
       };
       const token = signSessionToken(user);
       return buildCookieResponse(req, { user, redirectTo: '/admin' }, token);
@@ -68,11 +87,34 @@ export async function POST(req: Request) {
       );
     }
 
-    if (seller.status === 'Pending') {
+    if (
+      seller.accountStatus === 'Suspended' ||
+      seller.accountStatus === 'Blocked' ||
+      seller.accountStatus === 'Deactivated' ||
+      seller.accountStatus === 'Archived'
+    ) {
+      return NextResponse.json(
+        {
+          error: `Your seller account is currently ${seller.accountStatus.toLowerCase()}${seller.statusReason ? ` (${seller.statusReason})` : ''}. Please contact RealHouz support.`,
+        },
+        { status: 403 }
+      );
+    }
+
+    if (seller.status === 'Pending' || seller.status === 'Under Review') {
       return NextResponse.json(
         {
           error:
             'Your registration request is currently Pending admin approval. You cannot sign in until an administrator reviews and accepts your account.',
+        },
+        { status: 403 }
+      );
+    }
+
+    if (seller.status === 'Additional Documents Required') {
+      return NextResponse.json(
+        {
+          error: `Additional verification documents required: ${seller.requestedCorrections || 'Check your email for details.'}`,
         },
         { status: 403 }
       );
@@ -87,6 +129,8 @@ export async function POST(req: Request) {
         { status: 403 }
       );
     }
+
+    recordSellerLogin(seller.email);
 
     const user = {
       id: seller.id,

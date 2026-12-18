@@ -18,6 +18,7 @@ import {
   createLocalUser,
   findUserByEmail,
   normalizeEmail,
+  recordLocalUserLogin,
   syncPasswordAccountFromAuth,
   updateLocalUserPassword,
   verifyLocalUserCredentials,
@@ -321,6 +322,18 @@ export async function POST(req: Request) {
       const email = normalizeEmail(input.email);
       const localRecord = findUserByEmail(email);
       if (localRecord) {
+        if (
+          localRecord.accountStatus &&
+          localRecord.accountStatus !== 'Active'
+        ) {
+          return NextResponse.json(
+            {
+              error: `Your account is currently ${localRecord.accountStatus.toLowerCase()}${localRecord.statusReason ? `: ${localRecord.statusReason}` : ''}. Contact RealHouz Support for assistance.`,
+            },
+            { status: 403 }
+          );
+        }
+
         if (localRecord.provider === 'google' && !localRecord.passwordHash) {
           return NextResponse.json(
             {
@@ -338,6 +351,8 @@ export async function POST(req: Request) {
             { status: 401 }
           );
         }
+
+        recordLocalUserLogin(verified.email);
 
         const user = {
           id: verified.id,

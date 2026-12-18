@@ -15,7 +15,6 @@ const SECTIONS = [
   'projects',
   'create-project',
   'dashboard',
-  'admin',
   'auth',
 ] as const;
 

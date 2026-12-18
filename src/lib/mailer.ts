@@ -2,36 +2,177 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { EmailNotificationMeta } from './seller-store';
 
+export function buildBrandedRealHouzHtml(params: {
+  title: string;
+  paragraphs: string[];
+  ctaLabel?: string;
+  ctaUrl?: string;
+  callout?: string;
+  footerUrlNote?: string;
+}): string {
+  const safeTitle = escapeHtml(params.title);
+  const bodyHtml = params.paragraphs
+    .map(
+      (line) =>
+        `<p style="margin: 0 0 14px; font-size: 15px; line-height: 1.6; color: #4F4535;">${escapeHtml(line)}</p>`
+    )
+    .join('\n');
+  const ctaHtml =
+    params.ctaLabel && params.ctaUrl
+      ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin: 8px 0 24px;">
+          <tr>
+            <td align="center" style="background-color: #926C15; border-radius: 8px;">
+              <a href="${escapeHtml(params.ctaUrl)}" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 13px 28px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none; border-radius: 8px;">
+                ${escapeHtml(params.ctaLabel)}
+              </a>
+            </td>
+          </tr>
+        </table>`
+      : '';
+  const calloutHtml = params.callout
+    ? `<div style="margin: 0 0 20px; padding: 12px 16px; background-color: #F5EFE0; border-left: 3px solid #926C15; border-radius: 4px;">
+        <p style="margin: 0; font-size: 13px; font-weight: 600; color: #1C1710;">
+          ${escapeHtml(params.callout)}
+        </p>
+      </div>`
+    : '';
+  const urlNoteHtml =
+    params.footerUrlNote && params.ctaUrl
+      ? `<hr style="border: 0; border-top: 1px solid #E6DEC8; margin: 16px 0 14px;" />
+         <p style="margin: 0 0 6px; font-size: 12px; color: #6B5E48;">${escapeHtml(params.footerUrlNote)}</p>
+         <p style="margin: 0; font-size: 12px; word-break: break-all; color: #926C15;">${escapeHtml(params.ctaUrl)}</p>`
+      : '';
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${safeTitle}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #FBF8F1; font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, Helvetica, sans-serif; color: #1C1710;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #FBF8F1; padding: 32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 560px; background-color: #FFFFFF; border: 1px solid #E6DEC8; border-radius: 14px; overflow: hidden;">
+          <tr>
+            <td style="background: linear-gradient(90deg, #926C15, #DBB42C); height: 5px; line-height: 5px; font-size: 0;">&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding: 26px 32px 18px; border-bottom: 1px solid #E6DEC8; background-color: #FFFFFF;">
+              <table role="presentation" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="padding-right: 12px; vertical-align: middle;">
+                    <div style="width: 38px; height: 38px; border-radius: 10px; background-color: #926C15; color: #FFFFFF; font-weight: 800; font-size: 18px; line-height: 38px; text-align: center;">R</div>
+                  </td>
+                  <td style="vertical-align: middle;">
+                    <div style="font-size: 21px; font-weight: 700; letter-spacing: -0.02em; color: #1C1710; line-height: 1.1;">
+                      Real<span style="color: #926C15;">Houz</span>
+                    </div>
+                    <div style="margin-top: 3px; font-size: 11px; font-weight: 600; color: #5C4A26; letter-spacing: 0.02em;">
+                      From finding land to building dreams
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 28px 32px 32px;">
+              <h1 style="margin: 0 0 18px; font-size: 21px; font-weight: 700; color: #1C1710;">${safeTitle}</h1>
+              ${bodyHtml}
+              ${ctaHtml}
+              ${calloutHtml}
+              <p style="margin: 18px 0 0; font-size: 14px; line-height: 1.6; color: #1C1710;">
+                Regards,<br />
+                <strong>RealHouz Team</strong> · Support Team
+              </p>
+              ${urlNoteHtml}
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
 export function buildApprovalEmail(sellerName: string) {
-  return {
-    subject: 'Seller Registration Approved – RealHouz',
-    text: `Dear ${sellerName},
+  const subject = 'Your Seller Registration Has Been Approved – RealHouz';
+  const text = `Dear ${sellerName},
 
-Congratulations! Your seller registration request has been successfully verified and accepted by the RealHouz admin.
+Congratulations! Your seller registration request has been successfully reviewed and approved.
 
-You can now sign in to the RealHouz website using your registered email address and password.
+You can now sign in to RealHouz using your registered email address and password and start listing your properties.
 
 Welcome to RealHouz!
 
 Regards,
-RealHouz Team`,
-  };
+RealHouz Team`;
+  const html = buildBrandedRealHouzHtml({
+    title: 'Seller Registration Approved',
+    paragraphs: [
+      `Dear ${sellerName},`,
+      'Congratulations! Your seller registration request has been successfully reviewed and approved.',
+      'You can now sign in to RealHouz using your registered email address and password and start listing your properties.',
+      'Welcome to RealHouz!',
+    ],
+  });
+  return { subject, text, html };
 }
 
-export function buildDeclinedEmail(sellerName: string) {
-  return {
-    subject: 'Seller Registration Declined – RealHouz',
-    text: `Dear ${sellerName},
+export function buildDeclinedEmail(sellerName: string, reason = 'Submitted verification documents or details could not be validated.') {
+  const subject = 'Seller Registration Update – RealHouz';
+  const text = `Dear ${sellerName},
 
 Thank you for registering with RealHouz.
 
-We regret to inform you that your seller registration request has been declined after reviewing your submitted details and documents.
+We regret to inform you that your seller registration request has not been approved following our review.
 
-We appreciate your interest in RealHouz.
+Reason: ${reason}
+
+Please contact our support team if you require further assistance.
 
 Regards,
-RealHouz Team`,
-  };
+RealHouz Team`;
+  const html = buildBrandedRealHouzHtml({
+    title: 'Seller Registration Update',
+    paragraphs: [
+      `Dear ${sellerName},`,
+      'Thank you for registering with RealHouz.',
+      'We regret to inform you that your seller registration request has not been approved following our review.',
+      'Please contact our support team if you require further assistance.',
+    ],
+    callout: `Reason: ${reason}`,
+  });
+  return { subject, text, html };
+}
+
+export function buildAdditionalDocsEmail(sellerName: string, requestedItems: string) {
+  const subject = 'Additional Documents Required for Seller Verification – RealHouz';
+  const text = `Dear ${sellerName},
+
+Thank you for registering as a seller on RealHouz.
+
+During our verification review, we noted the following corrections or additional documents required to complete your approval:
+
+${requestedItems}
+
+Please sign in or contact our verification desk to resubmit the requested documents.
+
+Regards,
+RealHouz Team`;
+  const html = buildBrandedRealHouzHtml({
+    title: 'Additional Information Required',
+    paragraphs: [
+      `Dear ${sellerName},`,
+      'Thank you for registering as a seller on RealHouz.',
+      'During our verification review, we noted the following corrections or additional documents required to complete your approval:',
+    ],
+    callout: requestedItems,
+  });
+  return { subject, text, html };
 }
 
 function escapeHtml(value: string): string {
@@ -349,18 +490,52 @@ async function deliverEmail(params: {
 export async function sendSellerDecisionEmail(params: {
   to: string;
   sellerName: string;
-  decision: 'Accepted' | 'Declined';
+  decision: 'Accepted' | 'Declined' | 'Additional Documents Required';
+  reason?: string;
 }): Promise<EmailNotificationMeta> {
   const email =
     params.decision === 'Accepted'
       ? buildApprovalEmail(params.sellerName)
-      : buildDeclinedEmail(params.sellerName);
+      : params.decision === 'Additional Documents Required'
+        ? buildAdditionalDocsEmail(
+            params.sellerName,
+            params.reason || 'Please re-upload legible identity and encumbrance documents.'
+          )
+        : buildDeclinedEmail(params.sellerName, params.reason);
 
   return deliverEmail({
     to: params.to,
     subject: email.subject,
     text: email.text,
-    outboxMeta: { decision: params.decision },
+    html: email.html,
+    outboxMeta: { decision: params.decision, reason: params.reason },
+  });
+}
+
+export async function sendAdminPlatformEmail(params: {
+  to: string;
+  subject: string;
+  title: string;
+  paragraphs: string[];
+  callout?: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+  meta?: Record<string, unknown>;
+}): Promise<EmailNotificationMeta> {
+  const text = `${params.paragraphs.join('\n\n')}${params.callout ? `\n\n${params.callout}` : ''}\n\nRegards,\nRealHouz Team`;
+  const html = buildBrandedRealHouzHtml({
+    title: params.title,
+    paragraphs: params.paragraphs,
+    callout: params.callout,
+    ctaLabel: params.ctaLabel,
+    ctaUrl: params.ctaUrl,
+  });
+  return deliverEmail({
+    to: params.to,
+    subject: params.subject,
+    text,
+    html,
+    outboxMeta: params.meta,
   });
 }
 

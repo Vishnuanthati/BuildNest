@@ -12,6 +12,11 @@ import {
   validateBudgetBounds,
 } from './discover-types';
 import { listSellerRegistrations } from './seller-store';
+import {
+  getAdminCustomProperties,
+  getPropertyOverridesMap,
+  recordDiscoverSearchTelemetry,
+} from './admin-store';
 import { serverDb } from './supabase-server';
 
 function mapDbRowToProperty(
@@ -158,8 +163,23 @@ export async function loadDiscoverCatalog(clientProductionListings: Listing[] = 
 }> {
   const registrations = listSellerRegistrations();
   const approvedEmails = new Set(
-    registrations.filter((r) => r.status === 'Accepted').map((r) => r.email.toLowerCase())
+    registrations
+      .filter(
+        (r) =>
+          r.status === 'Accepted' &&
+          r.accountStatus !== 'Suspended' &&
+          r.accountStatus !== 'Blocked' &&
+          r.accountStatus !== 'Deactivated'
+      )
+      .map((r) => r.email.toLowerCase())
   );
+  const restrictedSellerEmails = new Set(
+    registrations
+      .filter((r) => r.accountStatus === 'Suspended' || r.accountStatus === 'Blocked')
+      .map((r) => r.email.toLowerCase())
+  );
+  const adminCustomProps = getAdminCustomProperties();
+  const propertyOverrides = getPropertyOverridesMap();
 
   let dbItems: DiscoverProperty[] = [];
   let source: 'supabase+samples' | 'samples-catalog' = 'samples-catalog';
@@ -215,6 +235,48 @@ export async function loadDiscoverCatalog(clientProductionListings: Listing[] = 
   // 5. Any additional sample DB rows not already covered
   const byId = new Map<string, DiscoverProperty>();
 
+  // 0. Live admin/seller approved & published properties
+  for (const cp of adminCustomProps) {
+    if (cp.publicationStatus !== 'Published') continue;
+    if (!cp.sample && restrictedSellerEmails.has(cp.sellerEmail.toLowerCase())) continue;
+    const mapped = normalizeBaseListing(
+      {
+        id: cp.id,
+        name: cp.name,
+        district: cp.district,
+        locality: cp.locality,
+        kind: cp.kind,
+        purpose: cp.purpose,
+        status: cp.availabilityStatus === 'Rented' ? 'Sold' : cp.availabilityStatus,
+        price: cp.price,
+        area: cp.plotAreaSqFt,
+        builtUpArea: cp.builtUpAreaSqFt,
+        width: cp.widthFt,
+        depth: cp.depthFt,
+        facing: cp.facing as any,
+        roadWidthFt: cp.roadWidthFt,
+        floors: cp.floors,
+        bedrooms: cp.bedrooms,
+        bathrooms: cp.bathrooms,
+        amenities: cp.amenities,
+        description: cp.description,
+        image: cp.images[0] || '/images/properties/plot-corner.jpg',
+        approvalAuthority: cp.approvalAuthority as any,
+        reraRegistered: cp.reraRegistered,
+        buildingPermitStatus: cp.buildingPermitStatus,
+        encumbranceStatus: cp.encumbranceStatus,
+        sellerId: cp.sellerId,
+        sellerEmail: cp.sellerEmail,
+        verifiedSeller: cp.verificationStatus === 'Verified',
+        verifiedSellerSource: cp.sample ? 'sample-demo' : 'admin-approved',
+        sample: cp.sample,
+        sampleLabel: cp.sample ? 'Fictional Sample' : 'Verified Listing',
+      },
+      approvedEmails
+    );
+    byId.set(cp.id, mapped);
+  }
+
   for (const item of dbItems.filter((x) => !x.sample)) {
     byId.set(item.id, item);
   }
@@ -256,8 +318,45 @@ export async function loadDiscoverCatalog(clientProductionListings: Listing[] = 
     }
   }
 
+  // Apply admin property overrides & hide unpublished/archived/rejected items
+  const finalItems: DiscoverProperty[] = [];
+  for (const item of byId.values()) {
+    const ov = propertyOverrides[item.id];
+    if (ov?.publicationStatus && ov.publicationStatus !== 'Published') {
+      continue;
+    }
+    if (!item.sample && item.sellerEmail && restrictedSellerEmails.has(item.sellerEmail.toLowerCase())) {
+      continue;
+    }
+    if (ov) {
+      const nextPrice = ov.price ?? item.price;
+      finalItems.push({
+        ...item,
+        ...(ov.name !== undefined ? { name: ov.name } : {}),
+        ...(ov.locality !== undefined ? { locality: ov.locality } : {}),
+        ...(ov.district !== undefined ? { district: ov.district } : {}),
+        ...(ov.price !== undefined
+          ? {
+              price: nextPrice,
+              pricePerSqFt: Math.round(nextPrice / Math.max(1, item.builtUpArea || item.area)),
+            }
+          : {}),
+        ...(ov.availabilityStatus !== undefined
+          ? { status: ov.availabilityStatus === 'Rented' ? 'Sold' : ov.availabilityStatus }
+          : {}),
+        ...(ov.description !== undefined ? { description: ov.description } : {}),
+        ...(ov.amenities !== undefined ? { amenities: ov.amenities } : {}),
+        ...(ov.images && ov.images[0] ? { image: ov.images[0] } : {}),
+        ...(ov.approvalAuthority !== undefined ? { approvalAuthority: ov.approvalAuthority as any } : {}),
+        ...(ov.reraRegistered !== undefined ? { reraRegistered: ov.reraRegistered } : {}),
+      });
+    } else {
+      finalItems.push(item);
+    }
+  }
+
   return {
-    items: Array.from(byId.values()),
+    items: finalItems,
     source,
     approvedSellerCount: approvedEmails.size,
   };
@@ -287,6 +386,17 @@ export async function queryDiscoverProperties(
   }
 
   const catalog = await loadDiscoverCatalog(extraListings);
+  if (filters.query || filters.type !== 'All' || filters.maxBudget) {
+    try {
+      recordDiscoverSearchTelemetry({
+        query: filters.query,
+        type: filters.type,
+        maxBudget: filters.maxBudget ? Number(filters.maxBudget) : undefined,
+      });
+    } catch {
+      // ignore read-only telemetry errors
+    }
+  }
   const { items, budgetScopeNote } = applyDiscoverFilters(catalog.items, filters);
 
   const countsByKind = catalog.items.reduce(

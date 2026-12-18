@@ -804,11 +804,20 @@ export interface ConstructionBudgetReport {
   rateDisclosure: string;
 }
 
+export interface StudioLiveRateOverrides {
+  qualityRatesPerSqFt?: Partial<Record<'Economy' | 'Standard' | 'Premium' | 'Luxury', number>>;
+  cementUnitPrice?: number;
+  steelTonnePrice?: number;
+  brickUnitPrice?: number;
+  labourDailyRates?: Record<string, number>;
+}
+
 export function calculateConstructionBudget(
   config: StudioConfig,
   site: Site,
   design: Design,
-  syncedInteriorCostInr?: number
+  syncedInteriorCostInr?: number,
+  rateOverrides?: StudioLiveRateOverrides
 ): ConstructionBudgetReport {
   const plotSqFt = Math.max(200, config.plot.width * config.plot.depth);
   const g = geometry(calculate(site), design);
@@ -819,10 +828,10 @@ export function calculateConstructionBudget(
   );
 
   const qualityBaseRate: Record<ConstructionQuality, number> = {
-    Economy: 1650,
-    Standard: 2050,
-    Premium: 2650,
-    Luxury: 3350,
+    Economy: rateOverrides?.qualityRatesPerSqFt?.Economy ?? 1650,
+    Standard: rateOverrides?.qualityRatesPerSqFt?.Standard ?? 2050,
+    Premium: rateOverrides?.qualityRatesPerSqFt?.Premium ?? 2650,
+    Luxury: rateOverrides?.qualityRatesPerSqFt?.Luxury ?? 3350,
     Custom: 2350,
   };
 
@@ -913,10 +922,14 @@ export function calculateConstructionBudget(
   const electricalPoints = Math.max(40, Math.round(builtUpSqFt / 22));
   const plumbingPoints = Math.max(12, config.rooms.filter((r) => r.type.includes('bathroom') || r.type === 'Kitchen').length * 6);
 
+  const cementRate = rateOverrides?.cementUnitPrice ?? 395;
+  const steelRate = rateOverrides?.steelTonnePrice ?? 68500;
+  const brickRate = rateOverrides?.brickUnitPrice ?? 9;
+
   const materials = [
-    { name: `Cement (${config.materials.cementGrade})`, quantity: cementBags.toLocaleString('en-IN'), unit: 'Bags (50 kg)', unitCostInr: 395, totalInr: cementBags * 395 },
-    { name: `Steel (${config.materials.steelType})`, quantity: (steelKg / 1000).toFixed(2), unit: 'Tonnes', unitCostInr: 68500, totalInr: Math.round((steelKg / 1000) * 68500) },
-    { name: config.materials.brickType, quantity: bricksCount.toLocaleString('en-IN'), unit: 'Units', unitCostInr: 9, totalInr: bricksCount * 9 },
+    { name: `Cement (${config.materials.cementGrade})`, quantity: cementBags.toLocaleString('en-IN'), unit: 'Bags (50 kg)', unitCostInr: cementRate, totalInr: cementBags * cementRate },
+    { name: `Steel (${config.materials.steelType})`, quantity: (steelKg / 1000).toFixed(2), unit: 'Tonnes', unitCostInr: steelRate, totalInr: Math.round((steelKg / 1000) * steelRate) },
+    { name: config.materials.brickType, quantity: bricksCount.toLocaleString('en-IN'), unit: 'Units', unitCostInr: brickRate, totalInr: bricksCount * brickRate },
     { name: 'River / M-Sand', quantity: sandCft.toLocaleString('en-IN'), unit: 'Cu.ft', unitCostInr: 58, totalInr: sandCft * 58 },
     { name: 'Crushed Aggregate (20mm / 12mm)', quantity: aggregateCft.toLocaleString('en-IN'), unit: 'Cu.ft', unitCostInr: 44, totalInr: aggregateCft * 44 },
     { name: `Flooring (${config.materials.flooringMaterial})`, quantity: flooringSqFt.toLocaleString('en-IN'), unit: 'Sq.ft', unitCostInr: config.materials.flooringMaterial === 'Italian Marble' ? 280 : 125, totalInr: flooringSqFt * (config.materials.flooringMaterial === 'Italian Marble' ? 280 : 125) },
@@ -925,17 +938,18 @@ export function calculateConstructionBudget(
     { name: 'Plumbing CPVC/UPVC & Sanitary', quantity: String(plumbingPoints), unit: 'Fixture Units', unitCostInr: 4200, totalInr: plumbingPoints * 4200 },
   ];
 
+  const lw = (role: string, fallback: number) => rateOverrides?.labourDailyRates?.[role] ?? fallback;
   const durationScale = Math.max(0.75, builtUpSqFt / 2000);
   const labour = [
-    { role: 'Civil engineers', count: 1, days: Math.round(120 * durationScale), dailyWageInr: 1900, totalInr: Math.round(120 * durationScale) * 1900 },
-    { role: 'Site supervisors', count: 1, days: Math.round(210 * durationScale), dailyWageInr: 1200, totalInr: Math.round(210 * durationScale) * 1200 },
-    { role: 'Masons', count: Math.max(4, Math.round(5 * durationScale)), days: Math.round(95 * durationScale), dailyWageInr: 950, totalInr: Math.max(4, Math.round(5 * durationScale)) * Math.round(95 * durationScale) * 950 },
-    { role: 'Carpenters', count: Math.max(2, Math.round(3 * durationScale)), days: Math.round(55 * durationScale), dailyWageInr: 980, totalInr: Math.max(2, Math.round(3 * durationScale)) * Math.round(55 * durationScale) * 980 },
-    { role: 'Electricians', count: 2, days: Math.round(38 * durationScale), dailyWageInr: 920, totalInr: 2 * Math.round(38 * durationScale) * 920 },
-    { role: 'Plumbers', count: 2, days: Math.round(36 * durationScale), dailyWageInr: 920, totalInr: 2 * Math.round(36 * durationScale) * 920 },
-    { role: 'Painters', count: Math.max(3, Math.round(4 * durationScale)), days: Math.round(32 * durationScale), dailyWageInr: 820, totalInr: Math.max(3, Math.round(4 * durationScale)) * Math.round(32 * durationScale) * 820 },
-    { role: 'General construction workers', count: Math.max(6, Math.round(8 * durationScale)), days: Math.round(135 * durationScale), dailyWageInr: 620, totalInr: Math.max(6, Math.round(8 * durationScale)) * Math.round(135 * durationScale) * 620 },
-    { role: 'Tile installation workers', count: Math.max(2, Math.round(3 * durationScale)), days: Math.round(28 * durationScale), dailyWageInr: 960, totalInr: Math.max(2, Math.round(3 * durationScale)) * Math.round(28 * durationScale) * 960 },
+    { role: 'Civil engineers', count: 1, days: Math.round(120 * durationScale), dailyWageInr: lw('Civil engineers', 1900), totalInr: Math.round(120 * durationScale) * lw('Civil engineers', 1900) },
+    { role: 'Site supervisors', count: 1, days: Math.round(210 * durationScale), dailyWageInr: lw('Site supervisors', 1200), totalInr: Math.round(210 * durationScale) * lw('Site supervisors', 1200) },
+    { role: 'Masons', count: Math.max(4, Math.round(5 * durationScale)), days: Math.round(95 * durationScale), dailyWageInr: lw('Masons', 950), totalInr: Math.max(4, Math.round(5 * durationScale)) * Math.round(95 * durationScale) * lw('Masons', 950) },
+    { role: 'Carpenters', count: Math.max(2, Math.round(3 * durationScale)), days: Math.round(55 * durationScale), dailyWageInr: lw('Carpenters', 980), totalInr: Math.max(2, Math.round(3 * durationScale)) * Math.round(55 * durationScale) * lw('Carpenters', 980) },
+    { role: 'Electricians', count: 2, days: Math.round(38 * durationScale), dailyWageInr: lw('Electricians', 920), totalInr: 2 * Math.round(38 * durationScale) * lw('Electricians', 920) },
+    { role: 'Plumbers', count: 2, days: Math.round(36 * durationScale), dailyWageInr: lw('Plumbers', 920), totalInr: 2 * Math.round(36 * durationScale) * lw('Plumbers', 920) },
+    { role: 'Painters', count: Math.max(3, Math.round(4 * durationScale)), days: Math.round(32 * durationScale), dailyWageInr: lw('Painters', 820), totalInr: Math.max(3, Math.round(4 * durationScale)) * Math.round(32 * durationScale) * lw('Painters', 820) },
+    { role: 'General construction workers', count: Math.max(6, Math.round(8 * durationScale)), days: Math.round(135 * durationScale), dailyWageInr: lw('General workers', 620), totalInr: Math.max(6, Math.round(8 * durationScale)) * Math.round(135 * durationScale) * lw('General workers', 620) },
+    { role: 'Tile installation workers', count: Math.max(2, Math.round(3 * durationScale)), days: Math.round(28 * durationScale), dailyWageInr: lw('Tile installation workers', 960), totalInr: Math.max(2, Math.round(3 * durationScale)) * Math.round(28 * durationScale) * lw('Tile installation workers', 960) },
   ];
 
   const estimatedMaterialCostInr = materials.reduce((s, m) => s + m.totalInr, 0);

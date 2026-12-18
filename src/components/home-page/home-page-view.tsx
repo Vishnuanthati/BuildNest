@@ -28,6 +28,16 @@ export default function HomePageView() {
   const [plotSize, setPlotSize] = useState('40 × 50 ft');
   const [buildingType, setBuildingType] = useState('Independent Residence');
   const [timeline, setTimeline] = useState('9–12 Months');
+  const [liveCms, setLiveCms] = useState<Record<string, any> | null>(null);
+
+  useEffect(() => {
+    fetch('/api/public/platform-sync', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.cms) setLiveCms(d.cms);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
@@ -127,6 +137,14 @@ export default function HomePageView() {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#FFFFFF] text-[#1C1710] selection:bg-[#DBB42C] selection:text-white">
+      {liveCms?.promotional_banners?.bannerEnabled && (
+        <div className="mt-[76px] border-b border-[#E6DEC8] bg-[#F5EFE0] px-4 py-2.5 text-center text-xs font-medium text-[#1C1710]">
+          <span className="mr-2 rounded bg-[#926C15] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+            {liveCms.promotional_banners.badge || 'ANNOUNCEMENT'}
+          </span>
+          <span>{liveCms.promotional_banners.bannerText}</span>
+        </div>
+      )}
       <main className="home-tab-enter">
         {/* 1. First Screen – Hero Section */}
         <HeroSection
@@ -368,8 +386,10 @@ export default function HomePageView() {
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-[#4F4535]">
                   {modal.topic === 'Privacy Policy'
-                    ? 'Form entries and sample configurations submitted in this preview stay local to your browser session unless you sign in to save private projects.'
-                    : 'All AI architectural concepts, 2D floor plans, material recommendations, labour projections and cost estimates on the homepage are indicative planning aids and must be reviewed and certified by licensed architects and engineers prior to construction.'}
+                    ? liveCms?.privacy_policy?.body ||
+                      'Form entries and sample configurations submitted in this preview stay local to your browser session unless you sign in to save private projects.'
+                    : liveCms?.terms_and_conditions?.body ||
+                      'All AI architectural concepts, 2D floor plans, material recommendations, labour projections and cost estimates on the homepage are indicative planning aids and must be reviewed and certified by licensed architects and engineers prior to construction.'}
                 </p>
                 <div className="mt-6 flex justify-end">
                   <button

@@ -7,10 +7,27 @@ export interface LocalUserRecord {
   id: string;
   name: string;
   email: string;
+  phone?: string;
+  avatarUrl?: string;
   passwordHash: string;
   provider: 'local' | 'google';
   googleSub?: string;
   emailVerified?: boolean;
+  accountStatus?: 'Active' | 'Deactivated' | 'Suspended' | 'Blocked' | 'Archived' | 'Deleted';
+  statusReason?: string;
+  lastLoginAt?: string;
+  savedPropertyIds?: string[];
+  deletionRequested?: boolean;
+  communicationPreferences?: {
+    transactional: boolean;
+    promotional: boolean;
+  };
+  activityHistory?: Array<{
+    id: string;
+    action: string;
+    timestamp: string;
+    detail?: string;
+  }>;
   passwordUpdatedAt?: string;
   createdAt: string;
   updatedAt: string;
@@ -69,6 +86,7 @@ export function createLocalUser(input: {
     passwordHash: hashPassword(input.password),
     provider: 'local',
     emailVerified: true,
+    accountStatus: 'Active',
     passwordUpdatedAt: now,
     createdAt: now,
     updatedAt: now,
@@ -149,6 +167,7 @@ export function upsertGoogleUser(input: {
     provider: 'google',
     googleSub: input.googleSub,
     emailVerified: true,
+    accountStatus: 'Active',
     createdAt: now,
     updatedAt: now,
   };
@@ -190,6 +209,7 @@ export function syncPasswordAccountFromAuth(input: {
     passwordHash: hashed,
     provider: 'local',
     emailVerified: true,
+    accountStatus: 'Active',
     passwordUpdatedAt: now,
     createdAt: now,
     updatedAt: now,
@@ -197,4 +217,85 @@ export function syncPasswordAccountFromAuth(input: {
   users.push(record);
   writeUsers(users);
   return record;
+}
+
+export function listAllLocalUsersSafe(): Array<Omit<LocalUserRecord, 'passwordHash' | 'googleSub'>> {
+  return readUsers()
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
+    .map(({ passwordHash: _pw, googleSub: _sub, ...safe }) => ({
+      ...safe,
+      accountStatus: safe.accountStatus ?? 'Active',
+      phone: safe.phone ?? '',
+      communicationPreferences: safe.communicationPreferences ?? {
+        transactional: true,
+        promotional: true,
+      },
+      activityHistory: safe.activityHistory ?? [],
+    }));
+}
+
+export function findLocalUserById(id: string): LocalUserRecord | undefined {
+  return readUsers().find((u) => u.id === id);
+}
+
+export function recordLocalUserLogin(email: string, detail = 'Signed in to RealHouz'): void {
+  const normalized = normalizeEmail(email);
+  const users = readUsers();
+  const idx = users.findIndex((u) => normalizeEmail(u.email) === normalized);
+  if (idx < 0) return;
+  const now = new Date().toISOString();
+  const history = users[idx].activityHistory ?? [];
+  users[idx] = {
+    ...users[idx],
+    lastLoginAt: now,
+    updatedAt: now,
+    activityHistory: [
+      { id: crypto.randomUUID(), action: 'Login', timestamp: now, detail },
+      ...history,
+    ].slice(0, 50),
+  };
+  writeUsers(users);
+}
+
+export function updateLocalUserByAdmin(
+  id: string,
+  patch: {
+    name?: string;
+    phone?: string;
+    accountStatus?: LocalUserRecord['accountStatus'];
+    statusReason?: string;
+    deletionRequested?: boolean;
+    communicationPreferences?: { transactional: boolean; promotional: boolean };
+    activityNote?: string;
+  }
+): Omit<LocalUserRecord, 'passwordHash' | 'googleSub'> | null {
+  const users = readUsers();
+  const idx = users.findIndex((u) => u.id === id);
+  if (idx < 0) return null;
+  const now = new Date().toISOString();
+  const cur = users[idx];
+  const history = cur.activityHistory ?? [];
+  const nextHistory = patch.activityNote
+    ? [
+        { id: crypto.randomUUID(), action: 'Admin Action', timestamp: now, detail: patch.activityNote },
+        ...history,
+      ].slice(0, 50)
+    : history;
+
+  users[idx] = {
+    ...cur,
+    ...(patch.name !== undefined ? { name: patch.name.trim() } : {}),
+    ...(patch.phone !== undefined ? { phone: patch.phone.trim() } : {}),
+    ...(patch.accountStatus !== undefined ? { accountStatus: patch.accountStatus } : {}),
+    ...(patch.statusReason !== undefined ? { statusReason: patch.statusReason } : {}),
+    ...(patch.deletionRequested !== undefined ? { deletionRequested: patch.deletionRequested } : {}),
+    ...(patch.communicationPreferences !== undefined
+      ? { communicationPreferences: patch.communicationPreferences }
+      : {}),
+    activityHistory: nextHistory,
+    updatedAt: now,
+  };
+  writeUsers(users);
+  const { passwordHash: _pw, googleSub: _sub, ...safe } = users[idx];
+  return safe;
 }
